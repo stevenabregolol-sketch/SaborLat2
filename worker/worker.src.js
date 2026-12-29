@@ -28,8 +28,13 @@ export default {
       if (Date.now() - ddLast < 10000) return json({ok: true, wait: 'try again in 10 seconds'}, 200, cors);
       ddLast = Date.now();
       try { const r = await pullDoorDash(env), c = await (await firebase(env)).get('config/cron').catch(() => null);
-        return json({ok: true, ...r, timerLastRan: c && c.at ? new Date(c.at).toISOString() : null}, 200, cors); }
+        return json({ok: true, ...r, timerLastRan: c && c.at ? new Date(c.at).toISOString() : null, newest: ddShape}, 200, cors); }
       catch (e) { console.error('doordash', e); return json({ok: false, error: e.code || 'failed'}, 500, cors); }
+    }
+    if (req.method === 'GET' && url.pathname === '/ddstatus') {
+      if (!cors['access-control-allow-origin']) return json({error: 'origin_not_allowed'}, 403, cors);
+      try { return json(await ddStatus(env, url.searchParams.get('id') || ''), 200, cors); }
+      catch (e) { console.error('ddstatus', e); return json({ok: false, error: String(e.message || e).slice(0, 160)}, e.status || 500, cors); }
     }
     // register card sales: has Square taken the money for this one?
     if (req.method === 'GET' && url.pathname === '/settle') {
@@ -87,22 +92,88 @@ async function recentOrders(env) {
   return j.orders || [];
 }
 const ddDone = new Map();
+let ddShape = null;   // what Square sent for the newest DoorDash order (times and states only, nothing about the customer)
+const ddFul = o => (o.fulfillments || [])[0] || {};
+const ddTimes = o => { const f = ddFul(o); return f.delivery_details || f.pickup_details || {}; };
+// when the food has to be ready: when the driver comes, else the pickup time, else the delivery time
+const ddDue = o => { const d = ddTimes(o); return Date.parse(d.courier_pickup_at || d.pickup_at || d.deliver_at || '') || 0; };
+const SQ_STEP = ['PROPOSED', 'RESERVED', 'PREPARED', 'COMPLETED'], POS_STEP = ['new', 'cooking', 'ready', 'done'];
+
 async function pullDoorDash(env, recent) {
-  const now = Date.now();
+  const now = Date.now(), cron = !!recent;
   const list = (recent || await recentOrders(env)).filter(isDoorDash).slice(0, 25);
-  const out = {found: list.length, added: 0, canceled: 0};
+  const out = {found: list.length, added: 0, canceled: 0, sent: 0, moved: 0};
   if (!list.length) return out;
+  const n = list[0], f0 = ddFul(n), d0 = ddTimes(n);
+  ddShape = {created: n.created_at, order: n.state, type: f0.type, state: f0.state, now: new Date(now).toISOString(), ...Object.fromEntries(Object.entries(d0).filter(([k, v]) => /(_at|duration|schedule_type|managed_delivery)$/.test(k) && typeof v !== 'object'))};
   const fb = await firebase(env);
   for (const o of list) {
-    const id = 'dd-' + o.id;
-    if (ddDone.get(id) === o.state) continue;   // already handled in this state: no database read needed
+    const id = 'dd-' + o.id, st = ddFul(o).state, seen = [o.state, st, ddDue(o)].join('/');
+    const open = SQ_STEP.indexOf(st) >= 0 && st !== 'COMPLETED' && o.state === 'OPEN';
+    // already handled like this: no database read needed. The every-minute run still looks at open orders, in case a tap on the POS never reached Square
+    if (ddDone.get(id) === seen && !(cron && open)) continue;
     const have = await fb.get('orders/' + id);
     if (o.state === 'CANCELED') {
       if (have && have.status !== 'void' && have.status !== 'done') { await fb.voidOrder(id); out.canceled++; }
-    } else if (!have && now - Date.parse(o.created_at) < DD_WINDOW) { await fb.saveWithNumber(fromSquare(o, id, now)); out.added++; }
-    ddDone.set(id, o.state); if (ddDone.size > 500) ddDone.clear();
+    } else if (!have) {
+      if (now - Date.parse(o.created_at) < DD_WINDOW) { await fb.saveWithNumber(fromSquare(o, id, now)); out.added++; }
+    } else {
+      const r = await ddSync(env, fb, o, id, have);
+      if (r.sent) out.sent++; if (r.moved) out.moved++;
+    }
+    ddDone.set(id, seen); if (ddDone.size > 500) ddDone.clear();
   }
   return out;
+}
+/* Keeps one DoorDash order at the same step on the POS and in Square.
+   doc.sqState = the step Square had when we last looked. If Square moved since then, somebody tapped it there and the POS follows.
+   If it did not and the POS is further along, the POS wins and Square is updated. Neither side is ever moved backwards. */
+async function ddSync(env, fb, o, id, doc, direct) {
+  const st = ddFul(o).state, sq = SQ_STEP.indexOf(st), our = POS_STEP.indexOf(doc.status), due = ddDue(o), p = {}, r = {ok: true};
+  if (due && due !== doc.due) p.due = due;
+  let now = st;
+  if (sq >= 0 && our >= 0) {
+    // "completed" in Square only clears a ticket that is already ready, so food can never vanish from the kitchen half made
+    if (doc.sqState && st !== doc.sqState && sq > our && (sq < 3 || our === 2)) { p.status = POS_STEP[sq]; p['at_' + POS_STEP[sq]] = Date.now(); r.moved = true; }
+    else if (our > sq && (direct || !(doc.sqErr && doc.sqTry >= our))) {
+      try { await ddPush(env, o, our); now = SQ_STEP[our]; r.sent = true; if (doc.sqErr) p.sqErr = null; }
+      catch (e) { console.error('doordash status', e); r.ok = false; r.error = String(e.message || e).slice(0, 160); p.sqErr = r.error; p.sqTry = our; }
+    }
+  }
+  if (now && now !== doc.sqState) p.sqState = now;
+  if (Object.keys(p).length) await fb.patch('orders/' + id, p);
+  return r;
+}
+const sqHead = env => ({authorization: 'Bearer ' + env.SQUARE_TOKEN, 'content-type': 'application/json', 'square-version': '2025-01-23'});
+async function sqOrder(env, id) {
+  const r = await fetch(sqBase(env) + '/v2/orders/' + id, {headers: sqHead(env)}), j = await r.json();
+  if (!r.ok || !j.order) throw bad(((j.errors && j.errors[0]) || {}).detail || 'Square order not found', 'square_error', 502);
+  return j.order;
+}
+async function ddPush(env, o, step) {
+  const put = async (x, to) => {
+    const order = {location_id: x.location_id || env.SQUARE_LOCATION, version: x.version, fulfillments: [{uid: ddFul(x).uid, state: SQ_STEP[to]}]};
+    if (to === 3 && x.state === 'OPEN') order.state = 'COMPLETED';
+    const r = await fetch(sqBase(env) + '/v2/orders/' + x.id, {method: 'PUT', headers: sqHead(env), body: JSON.stringify({idempotency_key: crypto.randomUUID(), order})}), j = await r.json();
+    if (!r.ok || !j.order) throw bad(((j.errors && j.errors[0]) || {}).detail || 'Square did not take the update', 'square_error', 502);
+    return j.order;
+  };
+  try { return await put(o, step); }
+  catch (first) {   // changed meanwhile, or Square wants every step in order: read it again and walk up one at a time
+    let x = await sqOrder(env, o.id), at = SQ_STEP.indexOf(ddFul(x).state);
+    if (at < 0) throw first;
+    while (at < step) x = await put(x, ++at);
+    return x;
+  }
+}
+// the POS calls this right after somebody taps a DoorDash order. It takes no status from the caller: it reads the one staff saved
+async function ddStatus(env, id) {
+  if (!/^dd-[\w-]{10,80}$/.test(id)) throw bad('Bad order', 'bad_request', 400);
+  const fb = await firebase(env), doc = await fb.get('orders/' + id);
+  if (!doc || !doc.sqOrder) throw bad('No such order', 'not_found', 404);
+  const o = await sqOrder(env, doc.sqOrder);
+  if (!isDoorDash(o) || (o.location_id && o.location_id !== env.SQUARE_LOCATION)) throw bad('Not a DoorDash order', 'bad_request', 400);
+  return ddSync(env, fb, o, id, doc, true);
 }
 
 /* ---------- register card sales ----------
@@ -164,7 +235,7 @@ function fromSquare(o, id, now) {
   const total = cents(o.total_money), tax = cents(o.total_tax_money), tip = cents(o.total_tip_money);
   return {id, num: 0, day: localDay(at), at, source: 'doordash', type: 'DoorDash', name: String((d.recipient && d.recipient.display_name) || o.ticket_name || '').slice(0, 40), phone: '',
     pickup: due ? new Intl.DateTimeFormat('en-US', {timeZone: TZ, hour: 'numeric', minute: '2-digit'}).format(new Date(due)) : '',
-    lines, sub: total - tax - tip, tax, tip, total, pay: 'doordash', status: 'new', sqOrder: o.id};
+    lines, sub: total - tax - tip, tax, tip, total, pay: 'doordash', status: 'new', sqOrder: o.id, due: ddDue(o) || null, sqState: f.state || null};
 }
 
 /* ---------- Star CloudPRNT (TSP143IV on the counter) ----------

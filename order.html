@@ -667,6 +667,10 @@ body[data-view=kitchen] .pad#v-kitchen{padding-top:14px}
 .ktk.ky .kt{background:#ffcf33;color:#14181d}
 .ktk.kr .kt{background:#fff;color:#b71c1c}
 .ktk .kmeta{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;align-items:center;font:700 16px/1.2 "Barlow Condensed",system-ui,sans-serif;text-transform:uppercase;letter-spacing:.03em}
+.kdue{display:flex;justify-content:space-between;align-items:center;gap:10px;border-radius:6px;padding:7px 10px;background:#14181d;color:#fff;font:700 20px/1 "Barlow Condensed",system-ui,sans-serif;text-transform:uppercase;letter-spacing:.03em}
+.ktk .kdue{grid-column:1/-1;margin-top:6px}.orow .kdue{display:inline-flex;margin-top:8px}
+.kdue b{font-weight:800;font-size:24px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.kdue.soon{background:#ffcf33;color:#14181d}.kdue.late{background:#fff;color:#b71c1c;box-shadow:inset 0 0 0 3px #b71c1c}
 .ktag{background:rgba(0,0,0,.28);color:#fff;border-radius:4px;padding:3px 7px}
 .ktag.newt{background:var(--sun);color:#14181d}
 .ktk ul{list-style:none;margin:0;padding:4px 0;flex:1}
@@ -1246,6 +1250,7 @@ const PES = {
   'Turn the iPad around. The customer picks a tip and pays on their side.': 'Voltea el iPad. El cliente escoge la propina y paga de su lado.', 'Show customer screen': 'Mostrar pantalla del cliente',
   'Reset': 'Reiniciar', 'No changes. Made the usual way.': 'Sin cambios. Como siempre.', 'In': 'Con', 'Lite': 'Poco', 'Side': 'Aparte', 'Only': 'Solo', 'No': 'Sin',
   'Kitchen': 'Cocina', 'Phone order': 'Orden por teléfono', 'Over 5 min': 'Más de 5 min', 'DoorDash (not in totals)': 'DoorDash (fuera del total)', 'Over 10 min': 'Más de 10 min', 'Test sound': 'Probar sonido', 'Full screen': 'Pantalla completa', 'Exit full screen': 'Salir de pantalla completa',
+  'Due': 'Para las', 'left': 'quedan', 'late': 'tarde', 'NOW': 'YA', 'Square did not take the change for': 'Square no aceptó el cambio de', 'Change it in Square too.': 'Cámbialo también en Square.',
   'Ready for pickup': 'Listas para recoger', 'Tap one to bring it back': 'Toca una para regresarla', 'Nothing ready yet': 'Nada listo todavía', 'on the line': 'en la línea', 'new': 'nuevas', 'START': 'EMPEZAR', 'BUMP · READY': 'LISTO',
   'No orders on the line': 'No hay órdenes en la línea', 'New orders from the register, the phone and the online store show up here with a chime.': 'Las órdenes nuevas de la caja, el teléfono y la tienda en línea aparecen aquí con un timbre.',
   'NEW': 'NUEVA', 'ONLINE': 'EN LÍNEA', 'PHONE': 'TELÉFONO', 'IN STORE': 'EN TIENDA', 'TO GO': 'PARA LLEVAR', 'FOR HERE': 'PARA AQUÍ', 'PICKUP': 'RECOGER', 'back on the line': 'regresó a la línea',
@@ -1383,8 +1388,17 @@ async function addOrder(o) {
   else { local.orders.push(o); saveLocal(); orders = localDay(today()); onOrders(); }
 }
 async function patchOrder(id, p) {
-  if (db) { try { await db.doc('orders/' + id).update(p); } catch (e) { fail(e); } }
+  if (db) { try { await db.doc('orders/' + id).update(p); if (p.status && /^dd-/.test(id)) ddTell(id, p.status); } catch (e) { fail(e); } }
   else { const o = local.orders.find(x => x.id === id); if (o) Object.assign(o, p); saveLocal(); orders = localDay(today()); onOrders(); }
+}
+// a DoorDash order moved on the POS: the payment server puts the same step on it in Square
+async function ddTell(id, st) {
+  if (st === 'void' || !(window.SQUARE && SQUARE.workerUrl)) return;
+  const n = (orders.find(x => x.id === id) || {}).num;
+  try {
+    const r = await fetch(SQUARE.workerUrl.replace(/\/$/, '') + '/ddstatus?id=' + encodeURIComponent(id), {cache: 'no-store'}), j = await r.json();
+    if (j.ok === false) toast(p('Square did not take the change for') + ' #' + n + '. ' + p('Change it in Square too.'));
+  } catch {}   // no internet: the server tries again by itself every minute
 }
 async function saveCfg(p) {
   cfg = {...cfg, ...p};
@@ -1890,7 +1904,7 @@ let P = null;
    3. Square always answers in Safari, even when the register runs from the home screen icon, and those two share nothing.
       So this app does not wait for that answer: it asks our server, which looks the payment up at Square. The server also
       checks by itself every minute, so a charged card always ends up in the kitchen. */
-const VER = '60b61d41';   // stamped by tools/make_store_page.py
+const VER = '233dfb41';   // stamped by tools/make_store_page.py
 const SQ = {
   KEY: 'sabor-sq-pending', busy: false, timer: 0,
   // with Square set up, never fake an approval: every card sale goes through the Square app
@@ -2243,7 +2257,7 @@ function orderRow(o) {
     <div>
       <div class="oh"><b>#${o.num}${o.name ? ' · ' + esc(o.name) : ''}</b>
         <span style="display:flex;gap:6px;flex-wrap:wrap"><span class="tag ${w ? 'web' : isDD(o) ? 'dd' : o.callin ? 'call' : ''}">${p(srcName(o))}${o.lang === 'es' ? ' · ES' : ''}</span>${unpaid ? `<span class="tag unpaid">${p('Not paid')}</span>` : ''}</span></div>
-      <div class="who">${when} · ${ago(o.at)}${o.phone ? ' · ' + esc(o.phone) : ''}</div>
+      <div class="who">${when} · ${ago(o.at)}${o.phone ? ' · ' + esc(o.phone) : ''}</div>${/new|cooking/.test(o.status) ? kDue(o) : ''}
       <ul>${items}</ul>
     </div>
     <div class="oside">
@@ -2614,11 +2628,18 @@ const kCounts = n => !/^(fried|scrambled|over (easy|medium|hard)|sunny.*|salsa o
 const kAge = o => Date.now() - (o.at || Date.now());
 const kCls = ms => ms < 5 * 60e3 ? 'kg' : ms < 10 * 60e3 ? 'ky' : 'kr';
 const kClock = ms => { const t = Math.max(0, Math.floor(ms / 1000)); return Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'); };
+// DoorDash orders: when Square says the food is due, and how long is left
+const kDue = o => { if (!o.due || !isDD(o)) return ''; const [c, t] = kLeft(o.due); return `<span class="kdue ${c}" data-due="${o.due}"><span>${p('Due')} ${tfmt(o.due)}</span><b>${t}</b></span>`; };
+function kLeft(due) {
+  const m = Math.ceil((due - Date.now()) / 60e3), h = x => x >= 60 ? Math.floor(x / 60) + ' h ' + (x % 60) + ' min' : x + ' min';
+  return m <= 0 ? ['late', m > -1 ? p('NOW') : h(-m) + ' ' + p('late')] : [m <= 5 ? 'soon' : '', h(m) + ' ' + p('left')];
+}
+setInterval(() => document.querySelectorAll('.kdue').forEach(el => { const [c, t] = kLeft(Number(el.dataset.due)), b = el.lastElementChild; if (b.textContent !== t) b.textContent = t; if (el.className !== ('kdue ' + c)) el.className = 'kdue ' + c; }), 5000);
 const kName = l => M.items[l.id] && !l.custom ? iName(M.items[l.id], 'pos') : l.name;
 const kType = o => isDD(o) ? 'DOORDASH' : o.source === 'online' ? 'PICKUP' : o.callin ? 'PICKUP' : o.type === 'For here' ? 'FOR HERE' : o.type === 'To go' ? 'TO GO' : '';
 function kTicket(o) {
   const ms = kAge(o), src = isDD(o) ? '' : o.source === 'online' ? 'ONLINE' : o.callin ? 'PHONE' : 'IN STORE';
-  const when = o.pickup && o.pickup !== 'ASAP' ? o.pickup : '';
+  const when = o.pickup && o.pickup !== 'ASAP' && !kDue(o) ? o.pickup : '';
   const items = o.lines.map((l, i) => {
     const k = o.id + ':' + i, x = S.kx.has(k);
     const picks = l.mods.filter(m => !m.fee).map(m => {
@@ -2634,7 +2655,7 @@ function kTicket(o) {
     : `<button class="kgo bump" data-act="kgo" data-id="${esc(o.id)}" data-s="ready">${p('BUMP · READY')}</button>`;
   return `<article class="ktk k-${kKind(o)} ${kCls(ms)} ${o.status === 'new' ? 'knew' : ''} ${S.fresh.has(o.id) ? 'fresh' : ''}" data-at="${o.at}" data-hold="${esc(o.id)}" aria-label="${p('Order #')}${o.num}">
     <div class="kh"><span class="kn1">#${o.num}${kType(o) ? ' · ' + p(kType(o)) : ''}</span><span class="kt">${kClock(ms)}</span>
-      <span class="kmeta">${o.status === 'new' ? `<span class="ktag newt">${p('NEW')}</span>` : ''}${src ? `<span class="ktag">${p(src)}</span>` : ''}${o.name ? `<span>${esc(o.name)}</span>` : ''}${when ? `<span>· ${esc(p(when))}</span>` : ''}</span></div>
+      <span class="kmeta">${o.status === 'new' ? `<span class="ktag newt">${p('NEW')}</span>` : ''}${src ? `<span class="ktag">${p(src)}</span>` : ''}${o.name ? `<span>${esc(o.name)}</span>` : ''}${when ? `<span>· ${esc(p(when))}</span>` : ''}</span>${kDue(o)}</div>
     <ul>${items}</ul>${go}</article>`;
 }
 // "Clear" hides everything on the ready rail up to now. It is saved in the settings so every kitchen screen agrees.
