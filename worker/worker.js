@@ -220,7 +220,7 @@
   ].map(([name, subs]) => ({ name, subs: subs.map(s => categories.find(c => c.name === s)) }));
 
   // Items with a photo in img/<id>.jpg (from the restaurant's own photo library).
-  const photos = 'chocoflan rana tres-leches rings hashbrown beans side-salad curtido salsa apple-pie asada-fries bagel-c bagel baleada-c baleada banana-shake bbq-c bbq bk-burger-c bk-burger caldo canadian cebada ch-salad cheesecake chicharron chick-sw-c chick-sw cinnamon coconut coffee cookie country croissant-c croissant double-c double dozen fries full-bk-c full-bk glass gr-chick half-doz half-plant horchata hot-choc house-bur-c house-bur jalapeno-c jalapeno kola kola2l las machomen mango mega-c mega meringues mocha kid-burger monster muffin-c muffin mush-om-c mush-om oj pancake plantain-pl plantains pup-meal pupusa sabor-c saborburger salmon soda16 soda32 steak-bk steak-om-c steak-om steak straw-shake sup-om-c sup-om sweet-bread tipico two-horch'.split(' ');
+  const photos = 'chocoflan rana tres-leches rings hashbrown beans side-salad curtido salsa apple-pie asada-fries bagel-c bagel baleada-c baleada banana-shake bbq-c bbq bk-burger-c bk-burger caldo canadian cebada ch-salad cheesecake chicharron chick-sw-c chick-sw cinnamon coconut coffee cookie country croissant-c croissant double-c double dozen fries full-bk-c full-bk glass gr-chick half-doz half-plant horchata hot-choc house-bur-c house-bur jalapeno-c jalapeno kola kola2l las machomen mango mega-c mega meringues mocha kid-burger monster muffin-c muffin mush-om-c mush-om oj pancake plantain-pl plantains pup-meal pupusa sabor-c saborburger salmon soda16 soda32 steak-bk steak-om-c steak-om steak straw-shake sup-om-c sup-om sweet-bread tipico two-horch water'.split(' ');
   photos.forEach(id => { if (items[id]) items[id].img = 'img/' + id + '.jpg'; });
   ['jalapeno', 'jalapeno-c'].forEach(id => { items[id].isNew = true; });
 
@@ -243,7 +243,7 @@
 })(globalThis);
 
 const MENU = globalThis.MENU;
-const BUILD = 'c4d35096';   // changes with every build, so GET / shows which version is live
+const BUILD = 'fb44ebe0';   // changes with every build, so GET / shows which version is live
 
 const TZ = 'America/Denver';
 const json = (o, status, cors) => new Response(JSON.stringify(o), {status: status || 200, headers: {'content-type': 'application/json', ...cors}});
