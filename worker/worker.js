@@ -37,11 +37,11 @@
     salm: { label: 'Comes with', n: 1, opts: [['Rice & fries', 0], ['Salad', 0]] },
     cook: { label: 'Cookie flavor', n: 1, opts: [['Red Velvet', 0], ['Triple Chocolate', 0], ['Peanut', 0], ['Choco Chip', 0], ['Oatmeal', 0], ['Marshmallow', 0]] },
     // Drinks: same choices and upcharges as the Square menu.
-    sd:   { label: 'Soft drink', n: 1, opts: [...soft, ['Glass Coke instead', GLASS_UP, 'g'], ['Glass Dr Pepper instead', GLASS_UP, 'g'], ...glassPop] },   // combos
+    sd:   { label: 'Soft drink', n: 1, opts: [...soft, ['Glass Coke instead', GLASS_UP, 'g'], ['Glass Dr Pepper instead', GLASS_UP, 'g'], ...glassPop, ['Glass Fanta instead', GLASS_UP, 'g']] },   // combos
     sdp:  { label: 'Soft drink', n: 1, opts: soft },   // a soft drink on its own
     sd16: { label: 'Drink (16 oz)', n: 1, opts: [['Coke', 0], ['Diet Coke', 0], ['Sprite', 0], ['Blue Powerade', 0], ['Lemonade', 0], ['Dr Pepper', 0], ['Glass Coke instead', GLASS_UP, 'g'], ['Glass Dr Pepper instead', GLASS_UP, 'g'], ['Glass Fanta instead', GLASS_UP, 'g'], ['Horchata instead', 350], ['Cebada instead', 350], ...glassPop] },
     glc:  { label: 'Glass drink', n: 1, opts: [['Glass Coke', 0], ['Glass Dr Pepper', 0], ['Jarritos Mandarin', 0], ['Jarritos Mango', 0], ['Jarritos Pineapple', 0], ['Jarritos Tamarind', 0], ['Jarritos Mexican Cola', 0], ['Mundet Apple', 0], ['Glass Fanta', 0], ['Sangria', 0]] },
-    gls:  { label: 'Soda flavor', n: 1, opts: [['Coke', 0], ['Dr Pepper', 0], ['Jarritos Mango', 0], ['Jarritos Tamarind', 0], ['Sangria', 0], ['Jarritos Pineapple', 0], ['Jarritos Mandarin', 0], ['Jarritos Mexican Cola', 0], ['Mundet Apple', 0]] },
+    gls:  { label: 'Soda flavor', n: 1, opts: [['Coke', 0], ['Dr Pepper', 0], ['Jarritos Mango', 0], ['Jarritos Tamarind', 0], ['Sangria', 0], ['Jarritos Pineapple', 0], ['Jarritos Mandarin', 0], ['Jarritos Mexican Cola', 0], ['Mundet Apple', 0], ['Fanta', 0]] },
     coco: { label: 'Coconut milk flavor', n: 0, max: 1, opts: [['Coconut', 0], ['Mango', 0], ['Strawberry', 0]] },
     eggs: { label: 'Eggs', n: 1, opts: [['Fried', 0], ['Scrambled', 0], ['Over easy', 0], ['Over medium', 0], ['Over hard', 0]] },
     caf:  { label: 'Changes', n: 0, max: 14, opts: [['No beans', 0], ['No shredded cheese', 0], ['No ranch', 0], ['No pico', 0], ['No sour cream', 0], ['No ribeye steak', 0], ['No avocado', 0],
