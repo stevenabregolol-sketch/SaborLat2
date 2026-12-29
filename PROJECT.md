@@ -28,7 +28,7 @@ Go-live: **Friday Jan 1, 2027**. Square stays the card processor.
 ## Data (Firestore, project sabor-latino-pos, us-west3)
 - `orders/{id}`: `{id,num,day:'YYYY-MM-DD',at,source:'pos'|'online'|'phone',type,name,phone,pickup,lines[],sub,tax,tip,total,pay,status,at_<status>,sqTxn?,sqPayment?}`
   status: new → cooking → ready → done (or void). Money is integer cents.
-- `config/main` {taxRate 7.75, prepMin, soldOut{}, status, online}. `nums/{day}` {last} order counter. `archive/{day}-{n}` orders older than 30 days.
+- `config/main` {taxRate 6.75, prepMin, soldOut{}, status, online}. `nums/{day}` {last} order counter. `archive/{day}-{n}` orders older than 30 days.
 
 - Ingredients taken off by online customers live in the line's `picks._no`, e.g. `{Tomato: 1}` (POS lines use `ing`). `priceLine()` ignores it and the
   worker saves `picks` untouched, so keep passing `picks` through. `ingText()` turns both into the kitchen's NO tags.
