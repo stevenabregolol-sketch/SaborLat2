@@ -1,4 +1,5 @@
 <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sabor Latino Café & Pupusería | Order online</title>
 <meta name="claude:search" content="A working point-of-sale system for a Salvadoran restaurant: a photo-tile register for ringing up pupusas, breakfast and plates, a kitchen order board, sales reports and a menu manager. Its bilingual English and Spanish pickup store opens on a short pixel-art beach day: a quick scroll walks a 3D voxel sun mascot across the sky from sunrise to a sunset over the sea with the Salvadoran emblem, and he turns to face you when you stop. Online orders pop up on the register with a chime, and customers watch the sun hop their order from received to ready.">
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -612,21 +613,26 @@ body[data-view=kitchen] .pad#v-kitchen{padding-top:14px}
 .kbtn:focus-visible,.kgo:focus-visible,.krail button:focus-visible,.ktk li:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
 .krail{display:flex;flex-wrap:wrap;align-items:center;gap:8px;background:#1a2027;border-radius:8px;padding:10px 12px;color:#aab4c1}
 .krail>b{font:800 17px/1 "Barlow Condensed",system-ui,sans-serif;text-transform:uppercase;letter-spacing:.06em;color:#fff;margin-right:6px}
-.krail button{font:800 19px/1 "Barlow Condensed",system-ui,sans-serif;background:var(--sun);color:#14181d;border:0;border-radius:6px;min-height:44px;padding:0 14px;cursor:pointer;text-transform:uppercase}
+.krail button{font:800 19px/1 "Barlow Condensed",system-ui,sans-serif;background:#2e7d32;color:#fff;border:0;border-radius:6px;min-height:44px;padding:0 14px;cursor:pointer;text-transform:uppercase}
 .krail button small{font-weight:700;font-size:14px;margin-left:6px;opacity:.75;text-transform:none}
 .krail .mut{font-size:14px}
 .kgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:14px;align-items:start}
 .ktk{background:#fff;border-radius:8px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 2px 0 #000}
 .ktk .kh{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:10px 12px;color:#fff;background:#2e7d32}
-.ktk.ky .kh{background:#f2b705;color:#14181d}
-.ktk.kr .kh{background:#d32f2f}
-.ktk.knew .kh{box-shadow:inset 0 -6px 0 #1565c0}
+/* header color = kind of order; the clock alone shows how long it has waited */
+.ktk.k-dd .kh,.krail button.k-dd,.klegend i.k-dd{background:#c62828}
+.ktk.k-go .kh,.krail button.k-go,.klegend i.k-go{background:#2e7d32}
+.ktk.k-here .kh,.krail button.k-here,.klegend i.k-here{background:#1565c0}
+.klegend .kl2{border-left:1px solid #47525e;padding-left:12px}.klegend i.ty{background:#ffcf33}.klegend i.tr{background:#fff;border:3px solid #d32f2f}
+.ktk.knew .kh{box-shadow:inset 0 -6px 0 var(--sun)}
+.kcount .nnew,.kcount .nnew b{background:var(--sun);color:#14181d}
 .ktk .kn1{font:800 30px/1 "Barlow Condensed",system-ui,sans-serif;letter-spacing:.02em;text-transform:uppercase}
-.ktk .kt{font:800 30px/1 "Barlow Condensed",system-ui,sans-serif;font-variant-numeric:tabular-nums;text-align:right}
+.ktk .kt{font:800 30px/1 "Barlow Condensed",system-ui,sans-serif;font-variant-numeric:tabular-nums;text-align:right;justify-self:end;align-self:start;padding:3px 8px;margin:-3px 0;border-radius:6px;background:rgba(0,0,0,.28)}
+.ktk.ky .kt{background:#ffcf33;color:#14181d}
+.ktk.kr .kt{background:#fff;color:#b71c1c}
 .ktk .kmeta{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;align-items:center;font:700 16px/1.2 "Barlow Condensed",system-ui,sans-serif;text-transform:uppercase;letter-spacing:.03em}
 .ktag{background:rgba(0,0,0,.28);color:#fff;border-radius:4px;padding:3px 7px}
-.ktk.ky .ktag{background:rgba(0,0,0,.78)}
-.ktag.newt{background:#1565c0}
+.ktag.newt{background:var(--sun);color:#14181d}
 .ktk ul{list-style:none;margin:0;padding:4px 0;flex:1}
 .ktk li{display:grid;grid-template-columns:38px 1fr;gap:8px;padding:9px 12px;border-bottom:1px dashed #cfd6dd;cursor:pointer;color:#14181d}
 .ktk li:last-child{border-bottom:0}
@@ -639,13 +645,34 @@ body[data-view=kitchen] .pad#v-kitchen{padding-top:14px}
 .ktk li.kdone{background:#eef1f4}
 .ktk li.kdone .kn,.ktk li.kdone .ch,.ktk li.kdone .kno{text-decoration:line-through;opacity:.45}
 .ktk li.kdone .q{background:#9aa6b2}
-.kgo{text-align:center;font:800 24px/1 "Barlow Condensed",system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;border:0;min-height:62px;color:#fff;background:#1565c0;cursor:pointer}
-.kgo.bump{background:#14181d}
+.kgo{text-align:center;font:800 24px/1 "Barlow Condensed",system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;border:0;min-height:62px;color:#14181d;background:var(--sun);cursor:pointer}
+.kgo.bump{background:#14181d;color:#fff}
 .kgo:hover{filter:brightness(1.12)}
 .kempty{grid-column:1/-1;display:flex;align-items:center;gap:18px;color:#aab4c1;background:#1a2027;border-radius:8px;padding:28px;font-size:17px}
 .kempty b{display:block;color:#fff;font:800 26px/1.1 "Barlow Condensed",system-ui,sans-serif;text-transform:uppercase;margin-bottom:4px}
 .kempty img{width:74px;height:auto}
 @media (prefers-reduced-motion:no-preference){.ktk.fresh{animation:kin .5s ease-out}@keyframes kin{from{transform:translateY(-10px);opacity:.3}to{transform:none;opacity:1}}}
+
+/* ---------- DoorDash on the register ---------- */
+body.pos #ticket #tType,body.pos #ticket #tName{grid-column:1/-1}
+body.pos #ticket .seg button{white-space:nowrap;padding:0 6px}
+body.pos #ticket .seg button.dd.on{background:#c62828;color:#fff}
+.tag.dd{background:#c62828;color:#fff}
+.charge[hidden],.ddsend[hidden],body.phone .ddsend{display:none!important}
+.ddsend{display:grid;gap:4px;place-items:center;width:100%;min-height:66px;border:0;border-radius:6px;background:#c62828;color:#fff;font:800 24px/1 "Barlow Condensed",system-ui,sans-serif;text-transform:uppercase;letter-spacing:.04em;cursor:pointer;box-shadow:inset 0 -5px 0 #00000038}
+.ddsend small{font-size:15px;font-weight:700}
+.ddsend:disabled{opacity:.45;cursor:default}
+
+/* ---------- online store: take ingredients off ---------- */
+.wing p{margin:0 0 10px;color:var(--mut);font-size:15px}
+.wingg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.wingg button{display:flex;align-items:center;gap:10px;min-height:52px;padding:8px 12px;border:2px solid var(--line);border-radius:14px;background:#fff;color:var(--ink);font-size:16px;font-weight:700;line-height:1.2;text-align:left;cursor:pointer}
+.wingg i{flex:none;width:24px;height:24px;border-radius:7px;background:var(--blue);display:grid;place-items:center}
+.wingg i::after{content:"";width:6px;height:11px;border:solid #fff;border-width:0 3px 3px 0;transform:translateY(-1px) rotate(45deg)}
+.wingg .off{border-color:var(--red);background:#fdeeed;color:#a3221c}
+.wingg .off i{background:var(--red)}
+.wingg .off i::after{width:12px;height:0;border-width:0 0 3px;transform:none}
+.wingg button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
 
 /* ---------- phone order screen (register in phone mode) ---------- */
 #phHead,.phsend,.phnote{display:none}
@@ -870,7 +897,7 @@ body.pos .charge{grid-template-columns:1.4fr 1fr!important}
     <aside class="ticket" id="ticket">
       <div class="thead">
         <div class="row"><h3 class="dsp" id="tNum">Order #101</h3><button class="clr" data-act="clear" id="tClear" data-p="Clear">Clear</button></div>
-        <div class="seg" id="tType"><button data-act="type" data-type="To go" data-p="To go">To go</button><button data-act="type" data-type="For here" data-p="For here">For here</button></div>
+        <div class="seg" id="tType"><button data-act="type" data-type="To go" data-p="To go">To go</button><button data-act="type" data-type="For here" data-p="For here">For here</button><button data-act="type" data-type="DoorDash" class="dd">DoorDash</button></div>
         <input class="f" id="tName" placeholder="Customer name (optional)" data-pph="Customer name (optional)" autocomplete="off" aria-label="Customer name">
         <div id="phHead">
           <div class="phr"><input class="f" id="phName" maxlength="40" placeholder="Caller name" data-pph="Caller name" autocomplete="off" aria-label="Caller name"><input class="f" id="phPhone" type="tel" inputmode="tel" maxlength="20" placeholder="Phone number" data-pph="Phone number" autocomplete="off" aria-label="Phone number"></div>
@@ -886,6 +913,7 @@ body.pos .charge{grid-template-columns:1.4fr 1fr!important}
           <button class="btn pri" data-act="pay" data-m="card" id="tCard" data-p="Charge card">Charge card</button>
           <button class="btn ghost callin" data-act="pay" data-m="later" id="tLater" data-p="Call-in (no charge)">Call-in (no charge)</button>
         </div>
+        <button class="ddsend" id="ddSend" data-act="ddsend" hidden><span data-p="Send to kitchen">Send to kitchen</span><small data-p="Paid through DoorDash">Paid through DoorDash</small></button>
         <button class="phsend" id="phSend" data-act="phsend" disabled><span data-p="Send to kitchen">Send to kitchen</span><span id="phTot">$0.00</span></button>
         <p class="phnote" data-p="The customer pays when they pick up.">The customer pays when they pick up.</p>
       </div>
@@ -905,7 +933,7 @@ body.pos .charge{grid-template-columns:1.4fr 1fr!important}
 <section id="v-kitchen" class="pad" hidden>
   <div class="kd">
     <div class="khead"><h1 data-p="Kitchen">Kitchen</h1><div class="kcount" id="kCount"></div><span class="sp"></span>
-      <div class="klegend"><span><i style="background:#2e7d32"></i><span data-p="Under 5 min">Under 5 min</span></span><span><i style="background:#f2b705"></i>5–10 min</span><span><i style="background:#d32f2f"></i><span data-p="Over 10 min">Over 10 min</span></span></div>
+      <div class="klegend"><span><i class="k-dd"></i>DoorDash</span><span><i class="k-go"></i><span data-p="To go">To go</span></span><span><i class="k-here"></i><span data-p="For here">For here</span></span><span class="kl2"><i class="ty"></i><span data-p="Over 5 min">Over 5 min</span></span><span><i class="tr"></i><span data-p="Over 10 min">Over 10 min</span></span></div>
       <button class="kbtn" data-act="sndpick" id="sndBtn2">Order sound</button><button class="kbtn" data-act="kfull" id="kFull" data-p="Full screen">Full screen</button></div>
     <div class="krail" id="kRail"></div>
     <div class="kgrid" id="kGrid"></div>
@@ -1107,7 +1135,7 @@ const PES = {
   'Plays on this screen when a new order comes in. Each screen keeps its own pick, so the kitchen can be loud and the register quiet.': 'Suena en esta pantalla cuando llega una orden nueva. Cada pantalla guarda su propia opción: la cocina puede ser fuerte y la caja suave.',
   'Turn the iPad around. The customer picks a tip and pays on their side.': 'Voltea el iPad. El cliente escoge la propina y paga de su lado.', 'Show customer screen': 'Mostrar pantalla del cliente',
   'Reset': 'Reiniciar', 'No changes. Made the usual way.': 'Sin cambios. Como siempre.', 'In': 'Con', 'Lite': 'Poco', 'Side': 'Aparte', 'Only': 'Solo', 'No': 'Sin',
-  'Kitchen': 'Cocina', 'Phone order': 'Orden por teléfono', 'Under 5 min': 'Menos de 5 min', 'Over 10 min': 'Más de 10 min', 'Test sound': 'Probar sonido', 'Full screen': 'Pantalla completa', 'Exit full screen': 'Salir de pantalla completa',
+  'Kitchen': 'Cocina', 'Phone order': 'Orden por teléfono', 'Over 5 min': 'Más de 5 min', 'Paid through DoorDash': 'Pagado por DoorDash', 'DoorDash (not in totals)': 'DoorDash (fuera del total)', 'Over 10 min': 'Más de 10 min', 'Test sound': 'Probar sonido', 'Full screen': 'Pantalla completa', 'Exit full screen': 'Salir de pantalla completa',
   'Ready for pickup': 'Listas para recoger', 'Tap one to bring it back': 'Toca una para regresarla', 'Nothing ready yet': 'Nada listo todavía', 'on the line': 'en la línea', 'new': 'nuevas', 'START': 'EMPEZAR', 'BUMP · READY': 'LISTO',
   'No orders on the line': 'No hay órdenes en la línea', 'New orders from the register, the phone and the online store show up here with a chime.': 'Las órdenes nuevas de la caja, el teléfono y la tienda en línea aparecen aquí con un timbre.',
   'NEW': 'NUEVA', 'ONLINE': 'EN LÍNEA', 'PHONE': 'TELÉFONO', 'IN STORE': 'EN TIENDA', 'TO GO': 'PARA LLEVAR', 'FOR HERE': 'PARA AQUÍ', 'PICKUP': 'RECOGER', 'back on the line': 'regresó a la línea',
@@ -1116,7 +1144,7 @@ const PES = {
   'ready': 'lista', 'They pay when they pick up.': 'Paga cuando recoge.', 'Sending…': 'Enviando…',
   'Point of sale': 'Punto de venta', 'Demo · no cards charged': 'Demo · sin cobros reales', 'Register': 'Caja', 'Orders': 'Órdenes', 'Sales': 'Ventas', 'Menu': 'Menú', 'Online store ↗': 'Tienda en línea ↗',
   'This device only': 'Solo este dispositivo', 'Live sync on': 'Sincronizado en vivo', 'Connecting…': 'Conectando…', 'Search the whole menu': 'Buscar en todo el menú', 'Manage items': 'Administrar artículos', 'Done': 'Listo',
-  'Clear': 'Borrar', 'To go': 'Llevar', 'For here': 'Aquí', 'Pick To go or For here first': 'Primero elige Llevar o Aquí', 'Needs': 'Falta', 'Custom amount': 'Monto personalizado', 'What is it for? (optional)': '¿Para qué es? (opcional)', 'Ingredients': 'Ingredientes', 'Plain': 'Sencillo', 'Make plain': 'Hacer sencillo', 'Plain ✓': 'Sencillo ✓', 'Bread and meat only, no toppings': 'Solo pan y carne, sin nada más', 'No': 'Sin', 'Only': 'Solo', 'Extra': 'Extra', 'Remove': 'Quitar', 'Finish this item first': 'Termina este artículo primero', 'Customer name (optional)': 'Nombre del cliente (opcional)', 'Cash': 'Efectivo', 'Charge card': 'Cobrar tarjeta', 'Order #': 'Orden #',
+  'Clear': 'Borrar', 'To go': 'Llevar', 'For here': 'Aquí', 'Pick the order type first': 'Primero elige el tipo de orden', 'Needs': 'Falta', 'Custom amount': 'Monto personalizado', 'What is it for? (optional)': '¿Para qué es? (opcional)', 'Ingredients': 'Ingredientes', 'Plain': 'Sencillo', 'Make plain': 'Hacer sencillo', 'Plain ✓': 'Sencillo ✓', 'Bread and meat only, no toppings': 'Solo pan y carne, sin nada más', 'No': 'Sin', 'Only': 'Solo', 'Extra': 'Extra', 'Remove': 'Quitar', 'Finish this item first': 'Termina este artículo primero', 'Customer name (optional)': 'Nombre del cliente (opcional)', 'Cash': 'Efectivo', 'Charge card': 'Cobrar tarjeta', 'Order #': 'Orden #',
   'Kitchen orders': 'Pedidos de cocina', 'Menu & settings': 'Menú y ajustes', 'Online ordering': 'Pedidos en línea', 'Pickup time (minutes)': 'Tiempo para recoger (minutos)', 'Sales tax %': 'Impuesto %', 'Items': 'Artículos', 'Search items': 'Buscar artículos', 'New order': 'Nueva orden',
   'MGRHELP': 'Toca el estado de un artículo para marcarlo agotado, ocultarlo en la tienda en línea o apagarlo. Los cambios se ven al instante en todas las cajas y en la tienda en línea. También puedes hacerlo desde la Caja con “Administrar artículos”, o manteniendo presionado cualquier artículo.',
   'You can look around, but saving needs edit access to this demo.': 'Puedes ver todo, pero para guardar necesitas acceso de edición a este demo.', 'Could not save. Try again.': 'No se pudo guardar. Intenta de nuevo.',
@@ -1176,7 +1204,7 @@ const TX = {
     subtotal: 'Subtotal', tax: 'Tax', tip: 'Tip', total: 'Total', pay: x => 'Pay ' + x + ' (demo)', pausedBtn: 'Online ordering paused',
     demoNote: 'Demo mode: no card is charged. In the live version, Square’s secure card form (card, Apple Pay, Google Pay) goes right here.',
     emptyB: 'Your order is empty', emptyS: 'Add something tasty from the menu', asap: n => 'ASAP (about ' + n + ' min)', asapW: 'ASAP',
-    noteL: 'Note for the kitchen', notePh: 'No onions, extra curtido, soda flavor…', addTo: 'Add to order', update: 'Update', more: n => 'Choose ' + n + ' more', done: 'Done', of: 'of', optional: 'Optional',
+    noteL: 'Note for the kitchen', notePh: 'No onions, extra curtido, soda flavor…', addTo: 'Add to order', update: 'Update', more: n => 'Choose ' + n + ' more', done: 'Done', of: 'of', optional: 'Optional', ingH: 'What’s on it', ingS: 'Tap anything you don’t want.',
     edit: 'Edit', addNote: 'Add note', noteW: 'Note:', added: x => 'Added ' + x, needName: 'Add a name for the order', placed: n => 'Order #' + n + ' placed!', soldOut: x => x + ' is sold out', soldTag: 'Sold out',
     msgs: ['We got your order!', 'It’s on the grill', 'Ready for pickup, come on in!', 'Picked up. ¡Gracias!'], steps: ['Received', 'Cooking', 'Ready', 'Picked up'], pickupW: 'Pickup', paid: 'paid', dismiss: 'Dismiss',
     hours: 'Mon–Sat 8 AM–8 PM · Sun 8 AM–5 PM'},
@@ -1187,7 +1215,7 @@ const TX = {
     subtotal: 'Subtotal', tax: 'Impuesto', tip: 'Propina', total: 'Total', pay: x => 'Pagar ' + x + ' (demo)', pausedBtn: 'Pedidos en línea pausados',
     demoNote: 'Modo demo: no se cobra ninguna tarjeta. En la versión real, aquí va el formulario seguro de Square (tarjeta, Apple Pay, Google Pay).',
     emptyB: 'Tu orden está vacía', emptyS: 'Agrega algo rico del menú', asap: n => 'Lo antes posible (unos ' + n + ' min)', asapW: 'lo antes posible',
-    noteL: 'Nota para la cocina', notePh: 'Sin cebolla, extra curtido, sabor de soda…', addTo: 'Agregar', update: 'Actualizar', more: n => 'Elige ' + n + ' más', done: 'Listo', of: 'de', optional: 'Opcional',
+    noteL: 'Nota para la cocina', notePh: 'Sin cebolla, extra curtido, sabor de soda…', addTo: 'Agregar', update: 'Actualizar', more: n => 'Elige ' + n + ' más', done: 'Listo', of: 'de', optional: 'Opcional', ingH: 'Lo que lleva', ingS: 'Toca lo que no quieras.',
     edit: 'Editar', addNote: 'Agregar nota', noteW: 'Nota:', added: x => 'Agregado: ' + x, needName: 'Escribe un nombre para la orden', placed: n => '¡Orden #' + n + ' recibida!', soldOut: x => x + ' está agotado', soldTag: 'Agotado',
     msgs: ['¡Recibimos tu orden!', 'Está en la plancha', '¡Lista para recoger, pásale!', 'Recogida. ¡Gracias!'], steps: ['Recibida', 'Cocinando', 'Lista', 'Recogida'], pickupW: 'Recoger:', paid: 'pagado', dismiss: 'Cerrar',
     hours: 'Lun–Sáb 8 AM–8 PM · Dom 8 AM–5 PM'}
@@ -1360,8 +1388,8 @@ async function exportMonth() {
     const q = v => { const t = String(v == null ? '' : v); return /[",\n]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t; };
     const c = v => (v / 100).toFixed(2);
     const head = ['Date', 'Time', 'Order', 'From', 'Type', 'Name', 'Phone', 'Items', 'Subtotal', 'Tax', 'Tip', 'Total', 'Paid', 'Status'];
-    const rows = list.map(o => [o.day, tfmt(o.at), o.num, o.source === 'online' ? 'Online' : o.callin ? 'Phone' : 'In store', o.type || '', o.name || '', o.phone || '',
-      o.lines.map(l => l.qty + ' ' + l.name + (l.mods && l.mods.length ? ' (' + l.mods.map(m => m.name).join(', ') + ')' : '')).join('; '),
+    const rows = list.map(o => [o.day, tfmt(o.at), o.num, o.source === 'online' ? 'Online' : isDD(o) ? 'DoorDash' : o.callin ? 'Phone' : 'In store', o.type || '', o.name || '', o.phone || '',
+      o.lines.map(l => l.qty + ' ' + l.name + (l.mods && l.mods.length ? ' (' + l.mods.map(m => m.name).join(', ') + ')' : '') + (ingText(l).length ? ' [' + ingText(l).join(', ') + ']' : '')).join('; '),
       c(o.sub), c(o.tax), c(o.tip || 0), c(o.total), o.pay, o.status]);
     const csv = '\ufeff' + [head, ...rows].map(r => r.map(q).join(',')).join('\r\n');
     const dl = window.claude && window.claude.use ? await window.claude.use('downloads') : {save: async r => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([r.data], {type: 'text/csv'})); a.download = r.filename; document.body.appendChild(a); a.click(); a.remove(); }};
@@ -1435,7 +1463,26 @@ function ingList(it) {
   return base.desc.replace(/\.$/, '').split(/,\s*|\s+&\s+/).map(x => x.trim()).filter(x => x && !/\bor\b|\bsides?\b|\bwith\b|\bchoice\b/i.test(x));
 }
 const ING_W = {no: 'NO', only: 'ONLY', extra: 'EXTRA', lite: 'LITE', side: 'SIDE'}, ING_WES = {no: 'SIN', only: 'SOLO', extra: 'EXTRA', lite: 'POCO', side: 'APARTE'};
-const ingText = l => { const e = Object.entries(l.ing || {}), es = SL === 'es'; return (e.some(([, k]) => k === 'plain') ? [es ? 'SENCILLA' : 'PLAIN'] : []).concat(e.filter(([, k]) => k !== 'plain').map(([n, k]) => (es ? ING_WES : ING_W)[k] + ' ' + ingN(n))); };
+const ingText = (l, tg) => {
+  if (web(tg)) return webNo(l).map(n => (LANG === 'es' ? 'Sin ' : 'No ') + ingLow(ingW(n)));
+  const e = Object.entries(l.ing || {}).concat(webNo(l).map(n => [n, 'no'])), es = SL === 'es';
+  return (e.some(([, k]) => k === 'plain') ? [es ? 'SENCILLA' : 'PLAIN'] : []).concat(e.filter(([, k]) => k !== 'plain').map(([n, k]) => (es ? ING_WES : ING_W)[k] + ' ' + ingN(n)));
+};
+const ingW = n => LANG === 'es' && ING_ES[n] ? ING_ES[n] : n;   // ingredient name in the customer's language
+const ingLow = n => /^[A-ZÁÉÍÓÚÑ][a-záéíóúñ]/.test(n) && !/^(American|English)/.test(n) ? n[0].toLowerCase() + n.slice(1) : n;
+// Online store: customers can take ingredients off, never the main part of the item (use the note for that).
+// Removals travel inside the line's picks as {_no: {'Tomato': 1}}. The payment server saves picks as they are,
+// so the kitchen gets them without any server change. priceLine() ignores the _no key: prices never move.
+const ING_MAIN = {'steak-om': ['Carne asada', 'Eggs'], 'mush-om': ['Mushrooms', 'Eggs'], 'sup-om': ['Eggs'], 'plantain-pl': ['Plantains'], 'bagel': ['Bagel'], 'full-bk': ['Sourdough'], 'bk-burger': ['Beef patty'],
+  'pancake': ['Pancakes'], 'muffin': ['English muffin'], 'canadian': ['Pancakes'], 'mega': ['Burrito tortilla'], 'steak-bk': ['Ribeye steak'], 'croissant': ['Croissant'], 'chick-sw': ['Sourdough bread', 'Chicken'],
+  'bbq': ['Patty'], 'caldo': ['Beef ribs'], 'saborburger': ['Patty'], 'double': ['Patties'], 'baleada': ['Tortilla'], 'jalapeno': ['Patty'], 'ch-salad': ['Grilled chicken'], 'chicharron': ['Chicharrón']};
+function webIngs(it) {
+  if (it.groups.includes('caf')) return [];   // these already have their own No / Extra list
+  const main = ING_MAIN[it.id === 'sabor-c' ? 'saborburger' : it.id.replace(/-c$/, '')] || [];
+  return ingList(it).filter(n => !main.includes(n));
+}
+// only names that really are on the item count, since this part comes from the customer's browser
+const webNo = l => { const it = M.items[l.id], no = l.picks && l.picks._no; return it && no ? webIngs(it).filter(n => no[n]) : []; };
 const needsChoice = it => it.groups.some(g => M.groups[g].n);
 // Prices a line even when required choices are still missing; lists what is missing.
 function priceLoose(raw) {
@@ -1509,8 +1556,8 @@ function openItem(id, target, editKey) {
     renderCarts();
     return openItem(id, 'pos', key);
   }
-  if (!ex && web(target) && !it.groups.some(g => M.groups[g].n)) { addLine('web', {id, qty: 1, picks: {}, note: ''}); toast(t('added', iName(it, 'web'))); return; }
-  D = {it, target, editKey: ex ? editKey : null, qty: ex ? ex.qty : 1, picks: ex ? JSON.parse(JSON.stringify(ex.picks || {})) : {}, tab: 0, ing: ex ? {...(ex.ing || {})} : {}, ings: ingList(it)};
+  if (!ex && web(target) && !needsChoice(it) && !webIngs(it).length) { addLine('web', {id, qty: 1, picks: {}, note: ''}); toast(t('added', iName(it, 'web'))); return; }
+  D = {it, target, editKey: ex ? editKey : null, qty: ex ? ex.qty : 1, picks: ex ? JSON.parse(JSON.stringify(ex.picks || {})) : {}, tab: 0, ing: ex ? {...(ex.ing || {})} : {}, ings: web(target) ? webIngs(it) : ingList(it)};
   if (target === 'pos' && ex && !needsChoice(it) && D.ings.length) D.tab = it.groups.length;
   else if (target === 'pos') { const m = it.groups.findIndex(g => M.groups[g].n && dlgCountP(D.picks, g) < M.groups[g].n); D.tab = m > -1 ? m : 0; }
   $('#itemDlg').classList.toggle('pos', target === 'pos');
@@ -1573,7 +1620,9 @@ function renderItemDlg() {
           ? `<div class="opt ${n ? 'sel' : ''}"><button class="n" data-act="pk1" data-g="${gid}" data-i="${i}"><span class="dot"></span>${optImg(name)}${nm} ${upt}</button></div>`
           : `<div class="opt multi ${n ? 'sel' : ''}"><span class="n">${optImg(name)}${nm} ${upt}</span><button class="qb" data-act="pk" data-g="${gid}" data-i="${i}" data-d="-1" ${n ? '' : 'disabled'} aria-label="− ${nm}">−</button><span class="cnt">${n}</span><button class="qb" data-act="pk" data-g="${gid}" data-i="${i}" data-d="1" ${c >= g.n ? 'disabled' : ''} aria-label="+ ${nm}">+</button></div>`;
       }).join('') + '</div>';
-  }).join('');
+  }).join('') + (w && D.ings.length ? `<div class="grp wing"><h4 id="wingH">${esc(t('ingH'))}</h4><p>${esc(t('ingS'))}</p><div class="wingg" role="group" aria-labelledby="wingH">` + D.ings.map((n, i) => {
+    const off = !!(D.picks._no || {})[n], nm = ingW(n);
+    return `<button data-act="wing" data-i="${i}" class="${off ? 'off' : ''}" role="checkbox" aria-checked="${!off}"><i aria-hidden="true"></i><span>${esc(off ? (LANG === 'es' ? 'Sin ' : 'No ') + ingLow(nm) : nm)}</span></button>`; }).join('') + '</div></div>' : '');
   if (pos) {
     $('#iFoot').innerHTML = `<button class="btn red" data-act="irem">${p('Remove')}</button><button class="qb" data-act="iq" data-d="-1" ${D.qty > 1 ? '' : 'disabled'} aria-label="Fewer">−</button><span class="cnt" style="font-size:18px">${D.qty}</span><button class="qb" data-act="iq" data-d="1" aria-label="More">+</button>
       <button class="btn pri" style="flex:1" data-close="itemDlg">${p('Done')} · ${money(dlgUnit() * D.qty)}</button>`;
@@ -1646,16 +1695,16 @@ function renderRegister() {
   renderCarts();
 }
 function lineHTML(l, tg) {
-  const w = web(tg), it = M.items[l.id] || {id: l.id, name: l.name};
+  const w = web(tg), it = M.items[l.id] || {id: l.id, name: l.name, groups: []};
   // each choice on its own indented line on the register ticket; colour-coded NO / ONLY / EXTRA
   const modCls = n => /^(NO|SIN)\b/i.test(n) ? 'no' : /^(ONLY|SOLO)\b/i.test(n) ? 'only' : /^EXTRA\b/i.test(n) ? 'extra' : /^(LITE|POCO)\b/i.test(n) ? 'lite' : /^(SIDE|APARTE)\b/i.test(n) ? 'side' : /^(PLAIN|SENCILL)/i.test(n) ? 'plain' : '';
-  const mods = l.mods.map(m => [modName(m.name, tg), m.price ? '+' + money(m.price) : '']).concat(ingText(l).map(x => [x, '']))
+  const mods = l.mods.map(m => [modName(m.name, tg), m.price ? '+' + money(m.price) : '']).concat(ingText(l, tg).map(x => [x, '']))
     .map(([n, pr]) => `<span class="ch ${modCls(n)}">${esc(n)}${pr ? `<b>${pr}</b>` : ''}</span>`).join('');
   const miss = tg === 'pos' ? missingOf(l) : [];
   return `<div class="ln ${miss.length ? 'inc' : ''}">
     <div>${tg === 'pos' ? `<button class="nm tap" data-act="ledit" data-t="pos" data-k="${l.key}">${esc(iName(it, tg))}</button>` : `<div class="nm">${esc(iName(it, tg))}</div>`}${mods ? `<div class="mods">${mods}</div>` : ''}${miss.length ? `<button class="need" data-act="ledit" data-t="pos" data-k="${l.key}">${p('Needs')}: ${miss.map(g => esc(tabName(g))).join(', ')}</button>` : ''}${l.note ? `<div class="mods"><em>${w ? t('noteW') : p('Note:')}</em> ${esc(l.note)}</div>` : ''}</div>
     <div class="pr">${money(l.total)}</div>
-    <div class="ctl"><button class="qb" data-act="lq" data-t="${tg}" data-k="${l.key}" data-d="-1" aria-label="${l.qty > 1 ? 'Fewer' : 'Remove'}">${l.qty > 1 ? '−' : '×'}</button><span class="cnt">${l.qty}</span><button class="qb" data-act="lq" data-t="${tg}" data-k="${l.key}" data-d="1" aria-label="More">+</button><button class="edit" data-act="ledit" data-t="${tg}" data-k="${l.key}">${l.mods.length || l.note ? (w ? t('edit') : p('Edit')) : (w ? t('addNote') : p('Add note'))}</button></div>
+    <div class="ctl"><button class="qb" data-act="lq" data-t="${tg}" data-k="${l.key}" data-d="-1" aria-label="${l.qty > 1 ? 'Fewer' : 'Remove'}">${l.qty > 1 ? '−' : '×'}</button><span class="cnt">${l.qty}</span><button class="qb" data-act="lq" data-t="${tg}" data-k="${l.key}" data-d="1" aria-label="More">+</button><button class="edit" data-act="ledit" data-t="${tg}" data-k="${l.key}">${l.mods.length || l.note || (w && webIngs(it).length) ? (w ? t('edit') : p('Edit')) : (w ? t('addNote') : p('Add note'))}</button></div>
   </div>`;
 }
 function totHTML(tt, showTip, w) {
@@ -1672,6 +1721,9 @@ function renderCarts() {
   $('#tTot').innerHTML = totHTML(tt);
   const none = !S.cart.length;
   $('#tCash').disabled = $('#tCard').disabled = $('#tLater').disabled = $('#tClear').disabled = none;
+  // DoorDash already took the payment, so there is nothing to charge here
+  const dd = S.type === 'DoorDash' && S.view !== 'phone';
+  $('.charge').hidden = dd; $('#ddSend').hidden = !dd; $('#ddSend').disabled = none || !!S.ddBusy;
   const pn = S.cart.reduce((a, l) => a + l.qty, 0);
   $('#tBar').hidden = !pn || (S.view !== 'register' && S.view !== 'phone');
   renderPhone(tt);
@@ -1697,7 +1749,7 @@ function ticketReady(needType) {
   if (needType && !S.type) {
     const el = $('#tType'); el.classList.remove('miss'); void el.offsetWidth; el.classList.add('miss');
     el.scrollIntoView({block: 'nearest'});
-    toast(p('Pick To go or For here first'));
+    toast(p('Pick the order type first'));
     return false;
   }
   return true;
@@ -1758,12 +1810,23 @@ function openPay(method, ord) {
   renderPay();
   $('#payDlg').showModal();
 }
+async function sendDoorDash() {
+  if (S.ddBusy || !S.cart.length || !ticketReady(true)) return;
+  const tt = totals(S.cart);
+  P = {method: 'doordash', stage: 'choose', tendered: 0, tipPct: 0, sub: tt.sub, tax: tt.tax, ord: null};
+  S.ddBusy = true; renderCarts();
+  try { await completeSale('doordash'); } finally { S.ddBusy = false; renderCarts(); }
+}
 function payTotal() { const tip = P.method === 'card' ? (P.tipAmt != null ? P.tipAmt : Math.round(P.sub * P.tipPct / 100)) : 0; return {tip, total: P.sub + P.tax + tip}; }
 function renderPay() {
   const {tip, total} = payTotal();
   $('#pTitle').textContent = P.method === 'later' ? p('Call-in order') : P.method === 'pick' ? p('Order #') + P.ord.num + ' · ' + p('Take payment') : p(P.method === 'cash' ? 'Cash payment' : 'Card payment');
   $('#pX').hidden = P.stage === 'wait';
-  if (P.method === 'pick') {
+  if (P.method === 'doordash') {   // only seen if saving failed the first time
+    $('#pTitle').textContent = 'DoorDash';
+    $('#pBody').innerHTML = `<div class="big-total">${money(total)}</div><p class="mut" style="text-align:center">${p('Paid through DoorDash')}</p>`;
+    $('#pFoot').innerHTML = `<button class="btn red" style="flex:1" data-act="ddsend">${p('Send to kitchen')}</button>`;
+  } else if (P.method === 'pick') {
     $('#pBody').innerHTML = `<div class="big-total">${money(total)}</div><p class="mut" style="text-align:center">${P.ord.name ? esc(P.ord.name) + ' · ' : ''}${p('How are they paying?')}</p>`;
     $('#pFoot').innerHTML = `<button class="btn cash" style="flex:1" data-act="pmeth" data-m="cash">${p('Cash')}</button><button class="btn pri" style="flex:1.35" data-act="pmeth" data-m="card">${p('Charge card')}</button>`;
   } else if (P.method === 'later') {
@@ -1821,6 +1884,7 @@ async function completeSale(pay) {
   const head = P.ord ? p('Order #') + o.num + ' ' + p('is paid') : p('Order #') + o.num + ' ' + p('sent to the kitchen');
   const sub = pay === 'cash' ? `<p style="font-size:24px;font-weight:900;margin-top:10px">${p('Change due:')} ${money(o.change)}</p>`
     : pay === 'later' || pay === 'send' ? `<p style="font-size:18px;font-weight:800;margin-top:8px;color:#a3221c">${p('Not paid yet. Take payment when they pick up.')}</p>`
+    : pay === 'doordash' ? `<p class="mut" style="margin-top:6px">${p('Paid through DoorDash')}</p>`
     : `<p class="mut" style="margin-top:6px">${p(P.sqTxn ? 'Card approved' : 'Card approved (demo)')}</p>`;
   $('#dBody').innerHTML = `<div style="text-align:center"><span class="spr big" aria-hidden="true"></span><h2 class="dsp" style="font-size:30px;color:var(--blue)">${head}</h2>${sub}</div>
     <div class="rcw"><img class="rlogo" src="img/receipt-logo.png" alt="Sabor Latino"><pre class="rc" id="rcpt"></pre></div><p class="note">${p('Ask if they want a receipt. It prints only when you tap Print ticket.')}</p>`;
@@ -1840,22 +1904,26 @@ function receipt(o) {
   L.push(lr('TOTAL', money(o.total)));
   if (o.pay === 'unpaid') L.push('', c('*** NOT PAID ***'), c('Collect ' + money(o.total) + ' at pickup'));
   else if (o.pay === 'cash') L.push(lr('Cash', money(o.tendered)), lr('Change', money(o.change)));
-  else L.push(lr(o.pay === 'card' ? 'Card' : 'Paid online', money(o.total)));
+  else L.push(lr(o.pay === 'card' ? 'Card' : o.pay === 'doordash' ? 'DoorDash' : 'Paid online', money(o.total)));
   L.push('', c('¡Gracias!'));
   return L.join('\n');
 }
 
 /* ---------- orders list ---------- */
+// one place decides what kind of order it is: DoorDash = red, to go / pickup = green, for here = blue
+const isDD = o => o.type === 'DoorDash' || o.source === 'doordash' || o.pay === 'doordash';
+const kKind = o => isDD(o) ? 'dd' : o.type === 'For here' ? 'here' : 'go';
+const srcName = o => o.source === 'online' ? 'Online' : isDD(o) ? 'DoorDash' : o.callin ? 'Call-in' : 'In store';
 const OST = [['new', 'New'], ['cooking', 'In progress'], ['ready', 'Ready'], ['done', 'Completed']];
 const ST_NAME = {new: 'New', cooking: 'In progress', ready: 'Ready', done: 'Completed'};
 function orderRow(o) {
-  const items = o.lines.map(l => `<li><b>${l.qty}×</b>${esc(l.name)}${l.mods.length || l.ing ? `<div class="mods">${l.mods.map(m => esc(m.name)).concat(ingText(l).map(esc)).join(', ')}</div>` : ''}${l.note ? `<div class="mods"><em>${p('Note:')}</em> ${esc(l.note)}</div>` : ''}</li>`).join('');
+  const items = o.lines.map(l => `<li><b>${l.qty}×</b>${esc(l.name)}${l.mods.length || ingText(l).length ? `<div class="mods">${l.mods.map(m => esc(m.name)).concat(ingText(l).map(esc)).join(', ')}</div>` : ''}${l.note ? `<div class="mods"><em>${p('Note:')}</em> ${esc(l.note)}</div>` : ''}</li>`).join('');
   const w = o.source === 'online', unpaid = o.pay === 'unpaid';
   const when = o.pickup ? p('Pickup') + ' ' + esc(o.pickup === 'ASAP' && SL === 'es' ? 'lo antes posible' : p(o.pickup)) : esc(p(o.type));
   return `<div class="orow st-${o.status} ${S.fresh.has(o.id) ? 'fresh' : ''}">
     <div>
       <div class="oh"><b>#${o.num}${o.name ? ' · ' + esc(o.name) : ''}</b>
-        <span style="display:flex;gap:6px;flex-wrap:wrap"><span class="tag ${w ? 'web' : o.callin ? 'call' : ''}">${p(w ? 'Online' : o.callin ? 'Call-in' : 'In store')}${o.lang === 'es' ? ' · ES' : ''}</span>${unpaid ? `<span class="tag unpaid">${p('Not paid')}</span>` : ''}</span></div>
+        <span style="display:flex;gap:6px;flex-wrap:wrap"><span class="tag ${w ? 'web' : isDD(o) ? 'dd' : o.callin ? 'call' : ''}">${p(srcName(o))}${o.lang === 'es' ? ' · ES' : ''}</span>${unpaid ? `<span class="tag unpaid">${p('Not paid')}</span>` : ''}</span></div>
       <div class="who">${when} · ${ago(o.at)}${o.phone ? ' · ' + esc(o.phone) : ''}</div>
       <ul>${items}</ul>
     </div>
@@ -1867,7 +1935,7 @@ function orderRow(o) {
 }
 const NEXT = {new: ['cooking', 'Start cooking', 'pri'], cooking: ['ready', 'Mark ready', 'sun'], ready: ['done', 'Picked up', 'ok']};
 function orderCard(o) {
-  const items = o.lines.map(l => `<li><b>${l.qty}×</b>${esc(l.name)}${l.mods.length || l.ing ? `<div class="mods">${l.mods.map(m => esc(m.name)).concat(ingText(l).map(esc)).join(', ')}</div>` : ''}${l.note ? `<div class="mods"><em>${p('Note:')}</em> ${esc(l.note)}</div>` : ''}</li>`).join('');
+  const items = o.lines.map(l => `<li><b>${l.qty}×</b>${esc(l.name)}${l.mods.length || ingText(l).length ? `<div class="mods">${l.mods.map(m => esc(m.name)).concat(ingText(l).map(esc)).join(', ')}</div>` : ''}${l.note ? `<div class="mods"><em>${p('Note:')}</em> ${esc(l.note)}</div>` : ''}</li>`).join('');
   const nx = NEXT[o.status];
   const w = o.source === 'online';
   return `<div class="oc ${w ? 'web' : ''} ${S.fresh.has(o.id) ? 'fresh' : ''}">
@@ -1895,10 +1963,11 @@ function renderBoard() {
 function renderSales() {
   const isToday = S.salesDay === today();
   const all = (isToday ? orders : (S.salesOther || [])).filter(o => o.status !== 'void');
-  const list = all.filter(o => o.pay !== 'unpaid'), open = all.filter(o => o.pay === 'unpaid');
+  const list = all.filter(o => o.pay !== 'unpaid' && o.pay !== 'doordash'), dds = all.filter(o => o.pay === 'doordash'), open = all.filter(o => o.pay === 'unpaid');
   const sum = f => list.reduce((a, o) => a + f(o), 0);
   const net = sum(o => o.sub), n = list.length, tips = sum(o => o.tip || 0), tax = sum(o => o.tax);
   const byPay = [['Card (in store)', 'card'], ['Cash', 'cash'], ['Online', 'online']].map(([l, k]) => [p(l), list.filter(o => o.pay === k).reduce((a, o) => a + o.total, 0), list.filter(o => o.pay === k).length]);
+  if (dds.length) byPay.push([p('DoorDash (not in totals)'), dds.reduce((a, o) => a + o.total, 0), dds.length]);
   if (open.length) byPay.push([p('Not paid yet'), open.reduce((a, o) => a + o.total, 0), open.length]);
   const maxPay = Math.max(1, ...byPay.map(x => x[1]));
   const im = {};
@@ -1908,7 +1977,7 @@ function renderSales() {
   const hrs = []; for (let h = 8; h < 20; h++) hrs.push([h, list.filter(o => new Date(o.at).getHours() === h).reduce((a, o) => a + o.sub, 0)]);
   const maxH = Math.max(1, ...hrs.map(x => x[1]));
   const when = isToday ? p('today') : p('on') + ' ' + new Date(S.salesDay + 'T12:00').toLocaleDateString(SL === 'es' ? 'es' : [], {month: 'short', day: 'numeric'});
-  const rows = [...all].sort((a, b) => b.at - a.at).map(o => `<tr><td>#${o.num}</td><td>${tfmt(o.at)}</td><td>${p(o.source === 'online' ? 'Online' : o.callin ? 'Call-in' : 'In store')}</td><td>${esc(o.name)}</td><td>${o.lines.reduce((a, l) => a + l.qty, 0)}</td><td>${money(o.total)}</td><td>${p({online: 'Online', card: 'Card', cash: 'Cash', unpaid: 'Not paid'}[o.pay])}</td><td>${p(ST_NAME[o.status])}</td></tr>`).join('');
+  const rows = [...all].sort((a, b) => b.at - a.at).map(o => `<tr><td>#${o.num}</td><td>${tfmt(o.at)}</td><td>${p(srcName(o))}</td><td>${esc(o.name)}</td><td>${o.lines.reduce((a, l) => a + l.qty, 0)}</td><td>${money(o.total)}</td><td>${p({online: 'Online', card: 'Card', cash: 'Cash', doordash: 'DoorDash', unpaid: 'Not paid'}[o.pay])}</td><td>${p(ST_NAME[o.status])}</td></tr>`).join('');
   $('#sales').innerHTML = `
     <div class="sh"><h1 class="dsp">${n ? money(net) + ' ' + p('in sales') + ' ' + when : p('No sales yet') + ' ' + when}</h1>
       <div style="display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap"><div><label class="l" for="sDay" style="margin-top:0">${p('Day')}</label><input class="f" type="date" id="sDay" value="${S.salesDay}" max="${today()}"></div><button class="btn ghost" id="sExport" data-act="sexport" style="min-height:48px">${p('Download month (spreadsheet)')}</button></div></div>
@@ -2193,9 +2262,9 @@ const kAge = o => Date.now() - (o.at || Date.now());
 const kCls = ms => ms < 5 * 60e3 ? 'kg' : ms < 10 * 60e3 ? 'ky' : 'kr';
 const kClock = ms => { const t = Math.max(0, Math.floor(ms / 1000)); return Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'); };
 const kName = l => M.items[l.id] && !l.custom ? iName(M.items[l.id], 'pos') : l.name;
-const kType = o => o.source === 'online' ? 'PICKUP' : o.callin ? 'PICKUP' : o.type === 'For here' ? 'FOR HERE' : o.type === 'To go' ? 'TO GO' : '';
+const kType = o => isDD(o) ? 'DOORDASH' : o.source === 'online' ? 'PICKUP' : o.callin ? 'PICKUP' : o.type === 'For here' ? 'FOR HERE' : o.type === 'To go' ? 'TO GO' : '';
 function kTicket(o) {
-  const ms = kAge(o), src = o.source === 'online' ? 'ONLINE' : o.callin ? 'PHONE' : 'IN STORE';
+  const ms = kAge(o), src = isDD(o) ? '' : o.source === 'online' ? 'ONLINE' : o.callin ? 'PHONE' : 'IN STORE';
   const when = o.pickup && o.pickup !== 'ASAP' ? o.pickup : '';
   const items = o.lines.map((l, i) => {
     const k = o.id + ':' + i, x = S.kx.has(k);
@@ -2204,17 +2273,17 @@ function kTicket(o) {
   }).join('');
   const go = o.status === 'new' ? `<button class="kgo" data-act="kgo" data-id="${esc(o.id)}" data-s="cooking">${p('START')}</button>`
     : `<button class="kgo bump" data-act="kgo" data-id="${esc(o.id)}" data-s="ready">${p('BUMP · READY')}</button>`;
-  return `<article class="ktk ${kCls(ms)} ${o.status === 'new' ? 'knew' : ''} ${S.fresh.has(o.id) ? 'fresh' : ''}" data-at="${o.at}" aria-label="${p('Order #')}${o.num}">
+  return `<article class="ktk k-${kKind(o)} ${kCls(ms)} ${o.status === 'new' ? 'knew' : ''} ${S.fresh.has(o.id) ? 'fresh' : ''}" data-at="${o.at}" aria-label="${p('Order #')}${o.num}">
     <div class="kh"><span class="kn1">#${o.num}${kType(o) ? ' · ' + p(kType(o)) : ''}</span><span class="kt">${kClock(ms)}</span>
-      <span class="kmeta">${o.status === 'new' ? `<span class="ktag newt">${p('NEW')}</span>` : ''}<span class="ktag">${p(src)}</span>${o.name ? `<span>${esc(o.name)}</span>` : ''}${when ? `<span>· ${esc(p(when))}</span>` : ''}</span></div>
+      <span class="kmeta">${o.status === 'new' ? `<span class="ktag newt">${p('NEW')}</span>` : ''}${src ? `<span class="ktag">${p(src)}</span>` : ''}${o.name ? `<span>${esc(o.name)}</span>` : ''}${when ? `<span>· ${esc(p(when))}</span>` : ''}</span></div>
     <ul>${items}</ul>${go}</article>`;
 }
 function renderKitchen() {
   const line = orders.filter(o => o.status === 'new' || o.status === 'cooking').sort((a, b) => a.at - b.at);
   const ready = orders.filter(o => o.status === 'ready').sort((a, b) => (a.at_ready || a.at) - (b.at_ready || b.at));
   const nNew = line.filter(o => o.status === 'new').length;
-  $('#kCount').innerHTML = `<span><b>${line.length}</b>${p('on the line')}</span>` + (nNew ? `<span style="background:#1565c0"><b>${nNew}</b>${p('new')}</span>` : '');
-  $('#kRail').innerHTML = `<b>${p('Ready for pickup')}</b>` + (ready.length ? ready.map(o => `<button data-act="krecall" data-id="${esc(o.id)}" title="${p('Tap one to bring it back')}">#${o.num}${o.name ? `<small>${esc(o.name)}</small>` : ''}</button>`).join('') + `<span class="mut">${p('Tap one to bring it back')}</span>` : `<span class="mut">${p('Nothing ready yet')}</span>`);
+  $('#kCount').innerHTML = `<span><b>${line.length}</b>${p('on the line')}</span>` + (nNew ? `<span class="nnew"><b>${nNew}</b>${p('new')}</span>` : '');
+  $('#kRail').innerHTML = `<b>${p('Ready for pickup')}</b>` + (ready.length ? ready.map(o => `<button class="k-${kKind(o)}" data-act="krecall" data-id="${esc(o.id)}" title="${p('Tap one to bring it back')}">#${o.num}${o.name ? `<small>${esc(o.name)}</small>` : ''}</button>`).join('') + `<span class="mut">${p('Tap one to bring it back')}</span>` : `<span class="mut">${p('Nothing ready yet')}</span>`);
   $('#kGrid').innerHTML = line.map(kTicket).join('') || `<div class="kempty"><img src="img/mascot.webp" alt=""><div><b>${p('No orders on the line')}</b>${p('New orders from the register, the phone and the online store show up here with a chime.')}</div></div>`;
   $('#kFull').textContent = p(document.fullscreenElement ? 'Exit full screen' : 'Full screen');
 }
@@ -2435,7 +2504,7 @@ document.addEventListener('click', e => {
   else if (a === 'stopen') openState(ds.id);
   else if (a === 'setst') setState(S.stId, ds.k);
   else if (a === 'resetall') { if (!S.resetArm) { S.resetArm = true; renderManageBar(); clearTimeout(S.armT); S.armT = setTimeout(() => { S.resetArm = false; renderManageBar(); }, 4000); } else { S.resetArm = false; saveCfg({status: {}, soldOut: {}}); toast(p('Everything is available again')); } }
-  else if (a === 'type') { S.type = ds.type; $('#tType').classList.remove('miss'); [...$('#tType').children].forEach(x => x.classList.toggle('on', x === b)); }
+  else if (a === 'type') { S.type = ds.type; $('#tType').classList.remove('miss'); [...$('#tType').children].forEach(x => x.classList.toggle('on', x === b)); renderCarts(); }
   else if (a === 'lq') {
     const cart = ds.t === 'pos' ? S.cart : S.ocart, i = cart.findIndex(l => l.key === ds.k);
     if (i < 0) return;
@@ -2462,6 +2531,13 @@ document.addEventListener('click', e => {
   else if (a === 'pk1') { D.picks[ds.g] = {[ds.i]: 1}; if (D.target === 'pos') { posSync(); posAfterPick(ds.g); } renderItemDlg(); }
   else if (a === 'plain') { if (D.ing._plain) delete D.ing._plain; else D.ing._plain = 'plain'; posSync(); renderItemDlg(); }
   else if (a === 'ingtog') { const n = D.ings[Number(ds.i)]; if (D.ing[n] === 'no') delete D.ing[n]; else D.ing[n] = 'no'; posSync(); renderItemDlg(); }
+  else if (a === 'wing') {
+    const n = D.ings[Number(ds.i)], no = {...(D.picks._no || {})};
+    if (no[n]) delete no[n]; else no[n] = 1;
+    if (Object.keys(no).length) D.picks._no = no; else delete D.picks._no;
+    renderItemDlg();
+    const nb = $(`#iGroups [data-act=wing][data-i="${ds.i}"]`); if (nb) nb.focus({preventScroll: true});
+  }
   else if (a === 'ingreset') { D.ing = {}; posSync(); renderItemDlg(); }
   else if (a === 'ingt') { const n = D.ings[Number(ds.i)]; if (D.ing[n] === ds.m) delete D.ing[n]; else D.ing[n] = ds.m; posSync(); renderItemDlg(); }
   else if (a === 'itab') { D.tab = Number(ds.i); renderItemDlg(); $('#itemDlg .db').scrollTop = 0; }
@@ -2506,6 +2582,7 @@ document.addEventListener('click', e => {
   else if (a === 'adv') patchOrder(ds.id, {status: ds.s, ['at_' + ds.s]: Date.now()});
   else if (a === 'ost') { const o = orders.find(x => x.id === ds.id); if (o && o.status !== ds.s) patchOrder(ds.id, {status: ds.s, ['at_' + ds.s]: Date.now()}); }
   else if (a === 'phsend') sendPhone();
+  else if (a === 'ddsend') sendDoorDash();
   else if (a === 'cuuopen') CUST.open();
   else if (a === 'cutip') CUST.tip(ds.p);
   else if (a === 'cuother') CUST.other();

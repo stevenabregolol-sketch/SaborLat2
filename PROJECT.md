@@ -29,6 +29,11 @@ Go-live: **Friday Jan 1, 2027**. Square stays the card processor.
   status: new → cooking → ready → done (or void). Money is integer cents.
 - `config/main` {taxRate 7.75, prepMin, soldOut{}, status, online}. `nums/{day}` {last} order counter. `archive/{day}-{n}` orders older than 30 days.
 
+- Ingredients taken off by online customers live in the line's `picks._no`, e.g. `{Tomato: 1}` (POS lines use `ing`). `priceLine()` ignores it and the
+  worker saves `picks` untouched, so keep passing `picks` through. `ingText()` turns both into the kitchen's NO tags.
+- DoorDash orders keyed in at the register: `type:'DoorDash'`, `pay:'doordash'`, `source:'pos'`. A future DoorDash feed can use `source:'doordash'`. They stay out of the sales totals.
+- Kitchen ticket colors (`kKind`): DoorDash red, to go / pickup / phone green, for here blue. The clock shows the wait: yellow over 5 min, white with red over 10.
+
 ## Payments
 - Counter: customer screen → Square app via Point of Sale API (`square-commerce-v1://`), callback back to this site. Total includes our tip; Square's own tipping gets turned off on go-live day.
 - Online: Square Web Payments SDK card form in the store checkout → `worker` `/pay`. Off until `square-config.js` `workerUrl` is set.
