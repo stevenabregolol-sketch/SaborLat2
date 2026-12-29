@@ -110,7 +110,7 @@
       ['machomen', 'Machomen Plate', 2799, 'Ribeye, chicken fillet, plantains, red beans, rice, avocado, sour cream, 2 handmade tortillas.']
     ]],
     ['Soup', [
-      ['caldo', 'Caldo de Res', 1950, 'Beef ribs, potatoes, squash, cabbage, carrots, corn, rice, 2 tortillas, half a lemon.']
+      ['caldo', 'Caldo de Res', 1950, 'Beef ribs, potatoes, squash, cabbage, corn, rice, 2 tortillas, half a lemon.']
     ]],
     ['Sides', [
       ['rings', 'Onion Rings', 399, 'Crispy golden onion rings.'],

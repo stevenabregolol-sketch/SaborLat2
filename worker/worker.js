@@ -121,7 +121,7 @@
       ['machomen', 'Machomen Plate', 2799, 'Ribeye, chicken fillet, plantains, red beans, rice, avocado, sour cream, 2 handmade tortillas.']
     ]],
     ['Soup', [
-      ['caldo', 'Caldo de Res', 1950, 'Beef ribs, potatoes, squash, cabbage, carrots, corn, rice, 2 tortillas, half a lemon.']
+      ['caldo', 'Caldo de Res', 1950, 'Beef ribs, potatoes, squash, cabbage, corn, rice, 2 tortillas, half a lemon.']
     ]],
     ['Sides', [
       ['rings', 'Onion Rings', 399, 'Crispy golden onion rings.'],
@@ -236,7 +236,7 @@
 })(globalThis);
 
 const MENU = globalThis.MENU;
-const BUILD = 'a738ed31';   // changes with every build, so GET / shows which version is live
+const BUILD = '3dec2b80';   // changes with every build, so GET / shows which version is live
 
 const TZ = 'America/Denver';
 const json = (o, status, cors) => new Response(JSON.stringify(o), {status: status || 200, headers: {'content-type': 'application/json', ...cors}});

@@ -66,7 +66,7 @@ window.MENU_ES = {
     'ch-salad': ['Ensalada de Pollo', 'Pollo a la plancha sobre lechuga, aguacate, tomate, zanahoria y queso rallado, aderezo aparte.'],
     'chicharron': ['Plato de Chicharrón', 'Chicharrón, arroz, frijoles rojos, aguacate, 2 huevos, 2 tortillas hechas a mano.'],
     'machomen': ['Plato Machomen', 'Ribeye, filete de pollo, plátanos, frijoles rojos, arroz, aguacate, crema, 2 tortillas hechas a mano.'],
-    'caldo': ['Caldo de Res', 'Costilla de res, papa, ayote, repollo, zanahoria, elote, arroz en la sopa, 2 tortillas y medio limón.'],
+    'caldo': ['Caldo de Res', 'Costilla de res, papa, ayote, repollo, elote, arroz en la sopa, 2 tortillas y medio limón.'],
     'rings': ['Aros de Cebolla', 'Aros de cebolla dorados y crujientes.'],
     'fries': ['Papas Fritas', 'Papas fritas doradas y crujientes.'],
     'plantains': ['Plátanos', 'Plátanos maduros fritos.'],
