@@ -1056,7 +1056,8 @@ body.pos .charge{grid-template-columns:1.4fr 1fr!important}
     <label class="l" for="cPick" data-i18n="pickL"></label><select class="f" id="cPick"></select>
     <label class="l" data-i18n="tipL"></label><div class="tipc" id="cTips"></div>
     <div class="tot" id="cTot" style="margin-top:16px"></div>
-    <p class="note" data-i18n="demoNote"></p>
+    <div id="cCard" style="margin-top:14px;min-height:0"></div><p id="cErr" role="alert" style="color:#b3261e;font-weight:800;margin:6px 0 0"></p>
+    <p class="note" id="cDemo" data-i18n="demoNote"></p>
   </div>
   <div class="df"><button class="btn pri" style="flex:1" id="cPay" data-act="place">Place order</button></div>
 </dialog>
@@ -2028,16 +2029,53 @@ function renderCartDlg() {
   $('#cPay').disabled = !S.ocart.length || paused;
   $('#cPay').textContent = paused ? t('pausedBtn') : t('pay', money(tt.total));
 }
+/* ---------- Square card form (Web Payments SDK) ---------- */
+const PAYW = {card: null, loading: null,
+  on: () => !!(window.SQUARE && SQUARE.workerUrl),
+  ids: () => SQUARE.env === 'production' ? {app: SQUARE.appId, loc: SQUARE.locationId} : {app: SQUARE.sandboxAppId, loc: SQUARE.sandboxLocationId},
+  async ready() {
+    if (PAYW.card) return PAYW.card;
+    if (!PAYW.loading) PAYW.loading = (async () => {
+      if (!window.Square) await new Promise((res, rej) => { const sc = document.createElement('script'); sc.src = SQUARE.env === 'production' ? 'https://web.squarecdn.com/v1/square.js' : 'https://sandbox.web.squarecdn.com/v1/square.js'; sc.onload = res; sc.onerror = rej; document.head.appendChild(sc); });
+      const {app, loc} = PAYW.ids();
+      const card = await Square.payments(app, loc).card();
+      await card.attach('#cCard');
+      return (PAYW.card = card);
+    })().catch(e => { PAYW.loading = null; throw e; });
+    return PAYW.loading;
+  }
+};
 function openCart() {
   const sel = $('#cPick'), keep = sel.value;
   sel.innerHTML = pickupSlots().map(([v, l]) => `<option value="${esc(v)}">${esc(l)}</option>`).join('');
   if ([...sel.options].some(o => o.value === keep)) sel.value = keep;
   applyLang();
   renderCartDlg();
+  $('#cErr').textContent = ''; $('#cDemo').hidden = PAYW.on();
   $('#cartDlg').showModal();
+  if (PAYW.on() && S.ocart.length) PAYW.ready().catch(() => { $('#cErr').textContent = LANG === 'es' ? 'No se pudo cargar el pago con tarjeta. Recargue la página.' : 'The card form did not load. Refresh the page.'; });
 }
 async function placeOnline() {
   const name = $('#cName').value.trim();
+  const es2 = LANG === 'es', err = m => { $('#cErr').textContent = m; $('#cPay').disabled = false; renderCartDlg(); };
+  if (!PAYW.on()) { $('#cartDlg').close(); toast(es2 ? 'Los pedidos en línea abren muy pronto' : 'Online ordering opens soon'); return; }
+  if (!name) { $('#cName').focus(); return err(es2 ? 'Escriba su nombre para la orden.' : 'Add your name for the order.'); }
+  $('#cErr').textContent = ''; $('#cPay').disabled = true; $('#cPay').textContent = es2 ? 'Cobrando…' : 'Charging…';
+  let tok;
+  try { const card = await PAYW.ready(); const r = await card.tokenize(); if (r.status !== 'OK') return err((r.errors && r.errors[0] && r.errors[0].message) || (es2 ? 'Revise los datos de la tarjeta.' : 'Check the card details.')); tok = r.token; }
+  catch { return err(es2 ? 'No se pudo leer la tarjeta. Intente otra vez.' : 'Could not read the card. Try again.'); }
+  const tip0 = Math.round(totals(S.ocart).sub * S.otip / 100), key = uid() + uid().slice(-4);
+  let res;
+  try {
+    const r = await fetch(SQUARE.workerUrl.replace(/\/$/, '') + '/pay', {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify({token: tok, key, name, phone: $('#cPhone').value.trim(), pickup: $('#cPick').value || 'ASAP', lang: LANG || 'en', tip: tip0, cart: S.ocart.map(l => ({id: l.id, qty: l.qty, picks: l.picks || {}, note: l.note || ''}))})});
+    res = await r.json();
+  } catch { return err(es2 ? 'Sin conexión. No se cobró nada. Intente otra vez.' : 'No connection. You were not charged. Try again.'); }
+  if (!res || !res.ok) return err(res && res.error === 'declined' ? (es2 ? 'La tarjeta fue rechazada.' : 'The card was declined.') : (res && res.message) || (es2 ? 'No se pudo cobrar. Intente otra vez.' : 'Payment did not go through. Try again.'));
+  try { localStorage.setItem('sabor-my-order', res.id); } catch {}
+  if (db) subscribeDay(today());
+  S.ocart = []; S.otip = 0; $('#cartDlg').close();
+  renderCarts(); renderTrack(); toast(t('placed', res.num));
+  return;
   const tip = Math.round(totals(S.ocart).sub * S.otip / 100), tt = totals(S.ocart, tip);
   const o = {id: uid(), num: 0, day: today(), at: Date.now(), source: 'online', type: 'Pickup', name: name.slice(0, 40), phone: $('#cPhone').value.trim().slice(0, 20),
     pickup: $('#cPick').value || 'ASAP', lang: LANG || 'en', lines: S.ocart.map(({key, ...l}) => l), sub: tt.sub, tax: tt.tax, tip, total: tt.total, pay: 'online', status: 'new'};
