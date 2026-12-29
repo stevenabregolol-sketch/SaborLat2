@@ -21,8 +21,6 @@ R('<meta name="claude:viewport-fit-sides"', '''<meta name="description" content=
 <meta property="og:description" content="Handmade pupusas, breakfast all day, burgers and plates. Order ahead for pickup in Cedar City.">
 <meta property="og:image" content="https://stevenabregolol-sketch.github.io/SaborLat2/img/share.jpg">
 <meta name="theme-color" content="#1450c4">
-<link rel="icon" type="image/png" href="img/sl-badge.png">
-<link rel="apple-touch-icon" href="img/sl-badge.png">
 <meta name="claude:viewport-fit-sides"''')
 import re
 s = re.sub(r'<meta name="claude:search"[^>]*>\n', '', s, count=1)
