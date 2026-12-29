@@ -1729,6 +1729,7 @@ const SQ = {
     try { r = JSON.parse(q); } catch {}
     try { pend = JSON.parse(localStorage.getItem(SQ.KEY)); } catch {}
     localStorage.removeItem(SQ.KEY);
+    try { if (pend) localStorage.setItem('sabor-sq-done', pend.state); } catch {}
     if (!pend || pend.state !== r.state || Date.now() - pend.at > 30 * 60e3) { if (r.status === 'ok') toast(p('Square says a card was charged, but this screen lost the sale. Check Square transactions.')); return; }
     S.cart = pend.cart || []; S.type = pend.type; $('#tName').value = pend.name || '';
     P = pend.P; renderRegister();
@@ -1742,6 +1743,16 @@ const SQ = {
     }
   }
 };
+// the tab that sent the sale to Square goes back to a clean register once Square has answered in the new tab
+function sqLeftover() {
+  if (!P || !$('#payScr').open) return;
+  let pending = null; try { pending = localStorage.getItem(SQ.KEY); } catch {}
+  if (pending) return;
+  CUST.close(); if ($('#payDlg').open) $('#payDlg').close();
+  P = null; S.cart = []; S.type = null; $('#tName').value = ''; renderRegister();
+}
+addEventListener('storage', e => { if (e.key === 'sabor-sq-done') sqLeftover(); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) sqLeftover(); });
 function openPay(method, ord) {
   const tt = ord || totals(S.cart);
   P = {method, stage: 'choose', tendered: 0, tipPct: 0, sub: tt.sub, tax: tt.tax, ord: ord || null};
