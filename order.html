@@ -673,7 +673,7 @@ body[data-view=kitchen] .pad#v-kitchen{padding-top:14px}
 .ktk li .kn{font:800 22px/1.1 "Barlow Condensed",system-ui,sans-serif;text-transform:uppercase;letter-spacing:.01em}
 .ktk li .ch{display:block;font:700 17px/1.25 "Barlow Condensed",system-ui,sans-serif;text-transform:uppercase;padding-left:12px;position:relative;color:#3c4650}
 .ktk li .ch::before{content:"–";position:absolute;left:0}
-.ktk li .ch.kpk{display:grid;grid-template-columns:auto 1fr;gap:7px;padding-left:0;font-size:20px;margin-top:3px;color:#14181d}.ktk li .ch.kpk::before{content:none}.ktk li .ch.kpk b{font-weight:800;color:#c62828;min-width:1.3em}
+.ktk li .ch.kpk{display:grid;grid-template-columns:auto 1fr;gap:7px;padding-left:0;font-size:20px;margin-top:3px;color:#14181d}.ktk li .ch.kpk::before{content:none}.ktk li .ch.kpk b{font-weight:800;color:#14181d;min-width:1.3em}
 .ktk li .ktot{display:block;font:800 14px/1.2 "Barlow Condensed",system-ui,sans-serif;text-transform:uppercase;letter-spacing:.06em;color:#5b6672;margin-top:4px}
 .ktk li .ch.no{color:#c62828}.ktk li .ch.only{color:#1565c0}.ktk li .ch.extra{color:#2e7d32}.ktk li .ch.plain{color:#8d5a00}
 .ktk li .kno{display:block;margin-top:4px;background:#fff3c4;border-left:4px solid #f2b705;padding:4px 8px;font:700 17px/1.25 system-ui,sans-serif;color:#14181d}
@@ -1888,7 +1888,7 @@ let P = null;
    3. Square always answers in Safari, even when the register runs from the home screen icon, and those two share nothing.
       So this app does not wait for that answer: it asks our server, which looks the payment up at Square. The server also
       checks by itself every minute, so a charged card always ends up in the kitchen. */
-const VER = '56b102a8';   // stamped by tools/make_store_page.py
+const VER = 'ba7f6bfd';   // stamped by tools/make_store_page.py
 const SQ = {
   KEY: 'sabor-sq-pending', busy: false, timer: 0,
   // with Square set up, never fake an approval: every card sale goes through the Square app
