@@ -1881,7 +1881,7 @@ let P = null;
    3. Square always answers in Safari, even when the register runs from the home screen icon, and those two share nothing.
       So this app does not wait for that answer: it asks our server, which looks the payment up at Square. The server also
       checks by itself every minute, so a charged card always ends up in the kitchen. */
-const VER = '73c69b82';   // stamped by tools/make_store_page.py
+const VER = 'c96147df';   // stamped by tools/make_store_page.py
 const SQ = {
   KEY: 'sabor-sq-pending', busy: false, timer: 0,
   // with Square set up, never fake an approval: every card sale goes through the Square app
@@ -2009,6 +2009,15 @@ function sqLeftover() {
 addEventListener('storage', e => { if (e.key === 'sabor-sq-done') sqLeftover(); });
 // a home screen app can stay open for days: when it comes back to an empty register, load the newest version
 let verAt = 0;
+// ask the server to look for new DoorDash orders while a staff screen is open; its own every-minute timer is the backup
+let ddAt = 0;
+function askDoorDash() {
+  if (document.hidden || S.view === 'order' || !db || !db.runTransaction || !SQ.live() || !SQUARE.workerUrl || Date.now() - ddAt < 15e3) return;
+  ddAt = Date.now();
+  fetch(SQUARE.workerUrl.replace(/\/$/, '') + '/doordash', {cache: 'no-store'}).catch(() => {});
+}
+setInterval(askDoorDash, 20e3);
+document.addEventListener('visibilitychange', askDoorDash);
 async function newVersion() {
   const idle = () => S.view === 'register' && !P && !S.cart.length && !SQ.pend() && !SQ.busy && !$('#tName').value && !document.querySelector('dialog[open]');
   if (document.hidden || !idle() || Date.now() - verAt < 60e3) return;

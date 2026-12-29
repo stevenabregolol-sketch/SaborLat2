@@ -36,7 +36,7 @@ Go-live: **Friday Jan 1, 2027**. Square stays the card processor.
   price line to `mods`, which kitchen and order screens skip. A `'g'` third value on a drink option marks a glass bottle.
 - **DoorDash:** already connected inside Square. The worker's `scheduled()` (Cloudflare cron, every minute) searches Square for orders whose source is DoorDash and saves them as
   `orders/dd-<square id>` with `source:'doordash'`, `type:'DoorDash'`, `pay:'doordash'`, `status:'new'`, so they show red in the kitchen. Canceled in Square = voided here.
-  Opening `<worker>/doordash` runs one check by hand. They get their own line in Sales, outside the totals. No DoorDash button on the register, on purpose.
+  Opening `<worker>/doordash` runs one check by hand. Open staff screens also call it every 20 seconds (`askDoorDash`), and it reports when the timer last ran (`timerLastRan`). They get their own line in Sales, outside the totals. No DoorDash button on the register, on purpose.
 - `GET <worker>/` shows `build`: compare with `BUILD` in `worker/worker.js` to see if the live server is up to date.
 - Kitchen ticket colors (`kKind`): DoorDash red, to go / pickup / phone green, for here blue. The clock shows the wait: yellow over 5 min, white with red over 10.
 

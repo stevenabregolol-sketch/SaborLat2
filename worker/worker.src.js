@@ -27,7 +27,8 @@ export default {
     if (req.method === 'GET' && url.pathname === '/doordash') {
       if (Date.now() - ddLast < 10000) return json({ok: true, wait: 'try again in 10 seconds'}, 200, cors);
       ddLast = Date.now();
-      try { return json({ok: true, ...await pullDoorDash(env)}, 200, cors); }
+      try { const r = await pullDoorDash(env), c = await (await firebase(env)).get('config/cron').catch(() => null);
+        return json({ok: true, ...r, timerLastRan: c && c.at ? new Date(c.at).toISOString() : null}, 200, cors); }
       catch (e) { console.error('doordash', e); return json({ok: false, error: e.code || 'failed'}, 500, cors); }
     }
     // register card sales: has Square taken the money for this one?
@@ -54,6 +55,7 @@ export default {
   },
   // Cloudflare cron trigger, every minute (* * * * *)
   async scheduled(ev, env, ctx) { ctx.waitUntil((async () => {
+    try { await (await firebase(env)).set('config/cron', {at: Date.now()}); } catch (e) { console.error('cron note', e); }   // so /doordash can show the timer is alive
     const list = await recentOrders(env);
     const r = await Promise.allSettled([pullDoorDash(env, list), settleRecent(env, list)]);
     for (const x of r) if (x.status === 'rejected') { console.error('cron', x.reason); throw x.reason; }
@@ -81,6 +83,7 @@ async function recentOrders(env) {
   if (!r.ok) throw bad(((j.errors && j.errors[0]) || {}).detail || 'Square order search failed', 'square_error', 502);
   return j.orders || [];
 }
+const ddDone = new Map();
 async function pullDoorDash(env, recent) {
   const now = Date.now();
   const list = (recent || await recentOrders(env)).filter(isDoorDash).slice(0, 25);
@@ -88,10 +91,13 @@ async function pullDoorDash(env, recent) {
   if (!list.length) return out;
   const fb = await firebase(env);
   for (const o of list) {
-    const id = 'dd-' + o.id, have = await fb.get('orders/' + id);
+    const id = 'dd-' + o.id;
+    if (ddDone.get(id) === o.state) continue;   // already handled in this state: no database read needed
+    const have = await fb.get('orders/' + id);
     if (o.state === 'CANCELED') {
       if (have && have.status !== 'void' && have.status !== 'done') { await fb.voidOrder(id); out.canceled++; }
     } else if (!have && now - Date.parse(o.created_at) < DD_WINDOW) { await fb.saveWithNumber(fromSquare(o, id, now)); out.added++; }
+    ddDone.set(id, o.state); if (ddDone.size > 500) ddDone.clear();
   }
   return out;
 }
