@@ -244,7 +244,7 @@
 })(globalThis);
 
 const MENU = globalThis.MENU;
-const BUILD = 'de6ea23d';   // changes with every build, so GET / shows which version is live
+const BUILD = 'b33df0fe';   // changes with every build, so GET / shows which version is live
 
 const TZ = 'America/Denver';
 const json = (o, status, cors) => new Response(JSON.stringify(o), {status: status || 200, headers: {'content-type': 'application/json', ...cors}});
@@ -275,7 +275,7 @@ export default {
     // printer health check: when the printer last asked for tickets and how many are waiting (no ticket contents)
     if (req.method === 'GET' && url.pathname === '/cloudprnt/status') {
       try { const fb = await firebase(env); const st = (await fb.get('config/printer')) || {}; const q = await fb.oldest('printJobs', 20);
-        return json({ok: true, keySet: !!env.PRINT_KEY, lastPoll: st.lastPoll ? new Date(st.lastPoll).toISOString() : null, lastAuthFail: st.lastAuthFail ? new Date(st.lastAuthFail).toISOString() : null, seen: st.seen || null, waiting: q.length, oldestWaitingSec: q.length ? Math.round((Date.now() - q[0].at) / 1000) : 0}, 200, cors); }
+        return json({ok: true, keySet: !!env.PRINT_KEY, lastPoll: st.lastPoll ? new Date(st.lastPoll).toISOString() : null, lastAuthFail: st.lastAuthFail ? new Date(st.lastAuthFail).toISOString() : null, lastFail: st.lastFail || null, seen: st.seen || null, waiting: q.length, oldestWaitingSec: q.length ? Math.round((Date.now() - q[0].at) / 1000) : 0}, 200, cors); }
       catch (e) { return json({ok: false, error: String(e.message || e).slice(0, 200)}, 500, cors); }
     }
     // Star firmware 2.2 and up asks for this file first; 404 is Star's documented way to say "plain HTTP polling"
@@ -406,10 +406,11 @@ function fromSquare(o, id, now) {
    POST → is a job ready?   GET ?token=id → the ticket image   DELETE ?token=id → printed, remove it. */
 const JOB_MAX_AGE = 15 * 60e3;
    // a ticket nobody printed within 15 minutes is dropped, so old tickets never surprise anyone
-// remember when each kind of printer request last came in (never the password), for the status page; at most twice a minute each
+// remember when each kind of printer request last came in (never the password), for the status page; at most every 5 minutes each
 const prnAt = {};
+let prnNight = 0;
 async function sawPrinter(req, env, kind, more) {
-  if (Date.now() - (prnAt[kind] || 0) < 30e3) return;
+  if (Date.now() - (prnAt[kind] || 0) < 5 * 60e3) return;
   prnAt[kind] = Date.now();
   try {
     const fb = await firebase(env), old = (await fb.get('config/printer')) || {};
@@ -420,13 +421,20 @@ async function sawPrinter(req, env, kind, more) {
 async function cloudPrnt(req, url, env) {
   const want = 'Basic ' + btoa('sabor:' + (env.PRINT_KEY || ''));
   const okAuth = !!env.PRINT_KEY && req.headers.get('authorization') === want;
-  await sawPrinter(req, env, okAuth ? 'poll' : 'refused', okAuth ? {lastPoll: Date.now()} : {lastAuthFail: Date.now()});
+  // the printer always knocks once without its login; only a wrong login is worth noting
+  if (okAuth || req.headers.get('authorization')) await sawPrinter(req, env, okAuth ? 'poll' : 'refused', okAuth ? {lastPoll: Date.now()} : {lastAuthFail: Date.now()});
   if (!okAuth) return new Response('unauthorized', {status: 401, headers: {'www-authenticate': 'Basic realm="sabor"'}});
+  if (req.method === 'POST') {
+    // overnight, look in the database once a minute instead of every few seconds
+    const hr = Number(new Intl.DateTimeFormat('en-US', {timeZone: TZ, hour: 'numeric', hourCycle: 'h23'}).format(new Date()));
+    if ((hr >= 22 || hr < 6) && Date.now() - prnNight < 60e3) return json({jobReady: false});
+    prnNight = Date.now();
+  }
   const fb = await firebase(env);
   if (req.method === 'POST') {
     for (const job of await fb.oldest('printJobs', 3)) {
       if (Date.now() - (job.at || 0) > JOB_MAX_AGE) { await fb.del('printJobs/' + job.id); continue; }
-      return json({jobReady: true, mediaTypes: job.png ? ['image/png', 'text/plain'] : ['text/plain'], jobToken: job.id, deleteMethod: 'DELETE'});
+      return json({jobReady: true, mediaTypes: [job.png ? 'image/png' : 'text/plain'], jobToken: job.id, deleteMethod: 'DELETE'});
     }
     return json({jobReady: false});
   }
@@ -435,11 +443,19 @@ async function cloudPrnt(req, url, env) {
   if (req.method === 'GET') {
     const job = await fb.get('printJobs/' + id);
     if (!job) return new Response('gone', {status: 404});
-    const type = url.searchParams.get('type') || '';
-    if (job.png && type !== 'text/plain') return new Response(Uint8Array.from(atob(job.png), c => c.charCodeAt(0)), {headers: {'content-type': 'image/png'}});
-    return new Response((job.text || '') + '\n\n\n', {headers: {'content-type': 'text/plain; charset=utf-8'}});
+    if (job.png) return new Response(Uint8Array.from(atob(job.png), c => c.charCodeAt(0)), {headers: {'content-type': 'image/png'}});
+    // plain backup copy: this printer garbles accents in text, so send simple letters
+    return new Response(String(job.text || '').normalize('NFD').replace(/[\u0300-\u036f¡¿]/g, '').replace(/[·•]/g, '-').replace(/[^\x00-\x7f]/g, '') + '\n\n\n', {headers: {'content-type': 'text/plain'}});
   }
-  if (req.method === 'DELETE') { await fb.del('printJobs/' + id); return new Response('ok'); }
+  if (req.method === 'DELETE') {
+    const code = String(url.searchParams.get('code') || '').trim();
+    if (/^5/.test(code)) {   // the printer could not use the picture: offer the plain copy next time instead of losing the ticket
+      console.error('print failed', code);
+      const job = await fb.get('printJobs/' + id);
+      if (job && job.png && job.text) { await fb.patch('printJobs/' + id, {png: null}); await sawPrinter(req, env, 'failed', {lastFail: code.slice(0, 60)}); return new Response('ok'); }
+    }
+    await fb.del('printJobs/' + id); return new Response('ok');
+  }
   return new Response('method', {status: 405});
 }
 

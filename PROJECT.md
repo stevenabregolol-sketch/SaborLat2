@@ -58,3 +58,8 @@ Go-live: **Friday Jan 1, 2027**. Square stays the card processor.
 
 ## App version
 `tools/make_store_page.py` stamps `VER` in index.html; the first 4 characters show under the logo on the register. When the register comes back to the front with nothing on it, it reloads itself if the live page has a different stamp (`newVersion`). Always run the tool before pushing.
+
+## Receipt printer
+Star TSP143IV-UE on the counter (DHCP, firmware 2.2) uses CloudPRNT: every 5 s it asks `<worker>/cloudprnt` for `printJobs`. Settings page: `http://<printer ip>` > CloudPRNT.
+The Server URL is **http**, not https, on purpose: this printer cannot make a TLS connection to workers.dev (tried TLS 1.2/1.3 and accept-all). Stev agreed to this on Dec 29, 2026. Tickets hold no card numbers, and `PRINT_KEY` only opens the print queue.
+Offer only `image/png`: when text is offered too, it prints the text copy, without logo and with broken accents. `<worker>/cloudprnt/status` shows the last contact.
