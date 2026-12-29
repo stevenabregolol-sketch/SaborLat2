@@ -5,5 +5,5 @@ window.SQUARE = {
   sandboxAppId: 'sandbox-sq0idb-OEM9LafQs-PCqmn6CSVyrw',
   sandboxLocationId: 'LVHBBZ4GQ5X4Z',
   env: 'sandbox',                                  // 'sandbox' while testing online payments, then 'production'
-  workerUrl: ''                                    // the helper server address; online card payments stay off until this is set
+  workerUrl: 'https://sabor-pay.stevenabregolol.workers.dev'                                  // the helper server address; online card payments stay off until this is set
 };
