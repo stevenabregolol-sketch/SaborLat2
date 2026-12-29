@@ -972,7 +972,6 @@ body.pos .charge{grid-template-columns:1.4fr 1fr!important}
     <a class="ut" href="#phone" data-v="phone" data-p="Phone order">Phone order</a>
     <a class="ut" href="#sales" data-v="sales" data-p="Sales">Sales</a>
     <a class="ut" href="#menu" data-v="menu" data-p="Menu">Menu</a>
-    <a class="ut" href="#order" data-p="Online store ↗">Online store ↗</a>
   </nav>
   <div class="sync" id="sync"><i></i><span>This device only</span></div>
   <div class="lt pl" role="group" aria-label="Staff screen language"><button data-act="plang" data-l="en">EN</button><span>|</span><button data-act="plang" data-l="es">ES</button></div>
@@ -1250,7 +1249,7 @@ const PES = {
   'Caller name': 'Nombre del cliente', 'Phone number': 'Teléfono', 'Ready for pickup in': 'Lista para recoger en', 'Send to kitchen': 'Enviar a cocina', 'The customer pays when they pick up.': 'El cliente paga cuando recoge.',
   'Phone order #': 'Teléfono #', 'Add the caller’s name': 'Escribe el nombre del cliente', 'Add a phone number to call back': 'Escribe un teléfono para llamar de vuelta', 'Tell the caller': 'Dile al cliente',
   'ready': 'lista', 'They pay when they pick up.': 'Paga cuando recoge.', 'Sending…': 'Enviando…',
-  'Point of sale': 'Punto de venta', 'Demo · no cards charged': 'Demo · sin cobros reales', 'Register': 'Caja', 'Orders': 'Órdenes', 'Sales': 'Ventas', 'Menu': 'Menú', 'Online store ↗': 'Tienda en línea ↗',
+  'Point of sale': 'Punto de venta', 'Demo · no cards charged': 'Demo · sin cobros reales', 'Register': 'Caja', 'Orders': 'Órdenes', 'Sales': 'Ventas', 'Menu': 'Menú',
   'This device only': 'Solo este dispositivo', 'Live sync on': 'Sincronizado en vivo', 'Connecting…': 'Conectando…', 'Search the whole menu': 'Buscar en todo el menú', 'Manage items': 'Administrar artículos', 'Done': 'Listo',
   'Clear': 'Borrar', 'To go': 'Llevar', 'For here': 'Aquí', 'Pick the order type first': 'Primero elige el tipo de orden', 'Needs': 'Falta', 'Custom amount': 'Monto personalizado', 'What is it for? (optional)': '¿Para qué es? (opcional)', 'Ingredients': 'Ingredientes', 'Plain': 'Sencillo', 'Make plain': 'Hacer sencillo', 'Plain ✓': 'Sencillo ✓', 'Bread and meat only, no toppings': 'Solo pan y carne, sin nada más', 'No': 'Sin', 'Only': 'Solo', 'Extra': 'Extra', 'Remove': 'Quitar', 'Finish this item first': 'Termina este artículo primero', 'Customer name (optional)': 'Nombre del cliente (opcional)', 'Cash': 'Efectivo', 'Charge card': 'Cobrar tarjeta', 'Order #': 'Orden #',
   'Kitchen orders': 'Pedidos de cocina', 'Menu & settings': 'Menú y ajustes', 'Online ordering': 'Pedidos en línea', 'Pickup time (minutes)': 'Tiempo para recoger (minutos)', 'Sales tax %': 'Impuesto %', 'Items': 'Artículos', 'Search items': 'Buscar artículos', 'New order': 'Nueva orden',
@@ -1276,12 +1275,12 @@ const PES = {
   'Void': 'Anular', 'Tap again to void': 'Toca otra vez para anular', 'Send': 'Enviar', 'voided': 'anulada', 'Ticket voided': 'Orden anulada',
   'In progress': 'En proceso', 'Completed': 'Completada', 'Active': 'Activas', 'All': 'Todas', 'Order status': 'Estado de la orden', 'order not paid': 'orden sin pagar', 'orders not paid': 'órdenes sin pagar', 'Orders': 'Órdenes',
   'New': 'Nueva', 'Cooking': 'Cocinando', 'Ready for pickup': 'Listas para recoger', 'picked up today': 'recogidas hoy', 'Received': 'Recibida', 'Ready': 'Lista',
-  'HINT': '<b>Pruébalo:</b> abre la <a href="#order">Tienda en línea</a> en tu teléfono o en otra pestaña, haz una orden y mira cómo llega aquí con un sonido. Las órdenes de la Caja también aparecen aquí.',
+  'HINT': '<b>No hay órdenes activas.</b> Las nuevas aparecen aquí con un sonido.',
   'in sales': 'en ventas', 'today': 'hoy', 'on': 'el', 'No sales yet': 'Sin ventas', 'Day': 'Día', 'Average order': 'Orden promedio', 'Tips': 'Propinas', 'Sales tax collected': 'Impuesto cobrado', 'How people paid': 'Cómo pagaron', 'Card (in store)': 'Tarjeta (en tienda)',
   'Sales by hour': 'Ventas por hora', 'Top sellers': 'Más vendidos', 'Nothing sold yet.': 'Nada vendido todavía.', 'Time': 'Hora', 'From': 'Origen', 'Name': 'Nombre', 'Paid': 'Pago', 'Status': 'Estado', 'No orders.': 'Sin órdenes.', 'Card': 'Tarjeta',
   'Taking orders': 'Recibiendo pedidos', 'Paused': 'Pausado', 'No items match.': 'Ningún artículo coincide.', 'New online order #': 'Nueva orden en línea #', 'New order #': 'Nueva orden #', ' from ': ' de ', 'a customer': 'un cliente', 'Choose 2 sides': 'Elige 2 acompañantes'
 };
-const HINT_EN = '<b>Try it:</b> open the <a href="#order">Online store</a> on your phone or in another tab, place an order, and watch it land here with a chime. Orders rung up on the Register show up here too.';
+const HINT_EN = '<b>No active orders.</b> New ones show up here with a chime.';
 const p = x => SL === 'es' && PES[x] != null ? PES[x] : (x === 'MGHELP' ? 'Tap any item to mark it sold out, hide it online, or turn it off. Tip: press and hold an item anytime to do this without opening this mode.' : x === 'HINT' ? HINT_EN : x === 'MGRHELP' ? 'Tap an item’s status to mark it sold out, hide it from the online store, or turn it off. Changes show on every register and the online store right away. You can also do this from the Register with “Manage items”, or by pressing and holding any item.' : x);
 const pCat = n => SL === 'es' ? (ES.sections[n] || n) : n;
 function applyStaffLang() {
@@ -1888,7 +1887,7 @@ let P = null;
    3. Square always answers in Safari, even when the register runs from the home screen icon, and those two share nothing.
       So this app does not wait for that answer: it asks our server, which looks the payment up at Square. The server also
       checks by itself every minute, so a charged card always ends up in the kitchen. */
-const VER = 'aeb55c6e';   // stamped by tools/make_store_page.py
+const VER = 'a9b8adb6';   // stamped by tools/make_store_page.py
 const SQ = {
   KEY: 'sabor-sq-pending', busy: false, timer: 0,
   // with Square set up, never fake an approval: every card sale goes through the Square app
