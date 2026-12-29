@@ -16,6 +16,9 @@ export default {
       url.protocol = 'https:'; url.hostname = url.hostname.replace(/^www\./, '');
       return Response.redirect(url.href, 301);
     }
+    // for Google: everything here may be indexed, and this is the one page
+    if (url.pathname === '/robots.txt') return new Response('User-agent: *\nAllow: /\nSitemap: ' + url.origin + '/sitemap.xml\n', {headers: {'content-type': 'text/plain; charset=utf-8'}});
+    if (url.pathname === '/sitemap.xml') return new Response('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>' + url.origin + '/</loc><changefreq>weekly</changefreq></url></urlset>\n', {headers: {'content-type': 'application/xml; charset=utf-8'}});
     const home = url.pathname === '/';
     if (!home && !FILES.test(url.pathname)) return Response.redirect(url.origin + '/' + url.search, 302);   // old links like /order.html land on the store
     const r = await fetch((env.SRC || SRC) + (home ? '/order.html' : url.pathname) + url.search, {method: req.method});

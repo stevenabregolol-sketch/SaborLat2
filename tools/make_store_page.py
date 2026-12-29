@@ -29,5 +29,17 @@ R('<meta name="claude:viewport-fit-sides"', '''<meta name="description" content=
 <meta name="claude:viewport-fit-sides"''')
 import re
 s = re.sub(r'<meta name="claude:search"[^>]*>\n', '', s, count=1)
+# Google: the store is the public page (the POS keeps "noindex"); one official address plus the restaurant's details
+R('<meta name="robots" content="noindex, nofollow">\n', '<link rel="canonical" href="https://saborlatinocafe.com/">\n<meta property="og:url" content="https://saborlatinocafe.com/">\n')
+s = s.replace('content="https://stevenabregolol-sketch.github.io/SaborLat2/img/share.jpg"', 'content="https://saborlatinocafe.com/img/share.jpg"')
+import json
+ld = {"@context": "https://schema.org", "@type": "Restaurant", "name": "Sabor Latino Café & Pupusería", "url": "https://saborlatinocafe.com/",
+      "image": "https://saborlatinocafe.com/img/share.jpg", "telephone": "+1-435-708-0215", "servesCuisine": ["Salvadoran", "Latin American", "Breakfast", "Burgers"],
+      "priceRange": "$", "menu": "https://saborlatinocafe.com/", "acceptsReservations": False,
+      "address": {"@type": "PostalAddress", "streetAddress": "1075 W 200 N", "addressLocality": "Cedar City", "addressRegion": "UT", "postalCode": "84720", "addressCountry": "US"},
+      "openingHoursSpecification": [{"@type": "OpeningHoursSpecification", "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"], "opens": "08:00", "closes": "20:00"},
+                                    {"@type": "OpeningHoursSpecification", "dayOfWeek": "Sunday", "opens": "08:00", "closes": "17:00"}],
+      "potentialAction": {"@type": "OrderAction", "target": "https://saborlatinocafe.com/", "deliveryMethod": "http://purl.org/goodrelations/v1#DeliveryModePickUp"}}
+R('<meta name="theme-color"', '<script type="application/ld+json">' + json.dumps(ld, ensure_ascii=False).replace('<', '\\u003c') + '</script>\n<meta name="theme-color"')
 s = re.sub(r'<title>[^<]*</title>', '<title>Sabor Latino Café & Pupusería | Order online</title>', s, count=1)
 open(sys.argv[2], 'w').write(s); print('store ok')
