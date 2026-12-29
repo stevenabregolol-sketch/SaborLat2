@@ -98,7 +98,7 @@
       ['saborburger', 'Saborburger', 600, '1 patty, American cheese, lettuce, tomato, onion, pickles, ketchup, mayo, mustard.'],
       ['double', 'Double Sabor', 850, '2 patties, American cheese, lettuce, tomato, onion, pickles, ketchup, mayo, mustard.'],
       ['baleada', 'Baleada Burrito', 850, 'Tortilla, refried beans, queso fresco, sour cream, avocado, 2 scrambled eggs.'],
-      ['jalapeno', 'Jalapeño Smashed (1/2 lb)', 1375, 'Half-pound smashed patty with grilled jalapeños, bacon and melted cheese.']
+      ['jalapeno', 'Jalapeño Smashed (1/2 lb)', 1375, 'Half-pound smashed patty with grilled jalapeños, bacon, melted cheese and jalapeño sauce.']
     ]],
     ['Lunch Combos', [
       ['chick-sw-c', 'Chicken Sandwich Combo', 1299, 'With fries and a drink.', ['sd']],
@@ -234,7 +234,7 @@
 })(globalThis);
 
 const MENU = globalThis.MENU;
-const BUILD = '920bdc7c';   // changes with every build, so GET / shows which version is live
+const BUILD = '69b98b09';   // changes with every build, so GET / shows which version is live
 
 const TZ = 'America/Denver';
 const json = (o, status, cors) => new Response(JSON.stringify(o), {status: status || 200, headers: {'content-type': 'application/json', ...cors}});
