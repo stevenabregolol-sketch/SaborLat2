@@ -44,6 +44,10 @@ Go-live: **Friday Jan 1, 2027**. Square stays the card processor.
 - Counter: customer screen → Square app via Point of Sale API (`square-commerce-v1://`), callback back to this site. Total includes our tip; Square's own tipping gets turned off on go-live day.
 - Online: Square Web Payments SDK card form in the store checkout → `worker` `/pay`. Off until `square-config.js` `workerUrl` is set.
 
+- Store checkout: one attempt = one `key`. After a dropped connection the same request is sent again (`S.pend`, `sendPay`) and the worker returns the order it already made, so nobody is
+  charged twice. The site sends the `total` it showed; the worker refuses to charge anything else. Site and worker both refuse orders outside `hours` in menu.js (Denver time).
+- Launch switch: `open: true` in `square-config.js`. Before that the store shows "Opening soon" (test with `order.html?test`, which charges real cards in production).
+
 ## Rules of the road
 - Commit small, pull before you push (`git pull --rebase`), never force-push.
 - Test on an iPad-size screen (landscape) for POS and a phone for the store. No console errors.

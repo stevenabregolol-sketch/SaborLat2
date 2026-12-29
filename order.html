@@ -1,7 +1,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sabor Latino Café & Pupusería | Order online</title>
-<meta name="claude:search" content="A working point-of-sale system for a Salvadoran restaurant: a photo-tile register for ringing up pupusas, breakfast and plates, a kitchen order board, sales reports and a menu manager. Its bilingual English and Spanish pickup store opens on a short pixel-art beach day: a quick scroll walks a 3D voxel sun mascot across the sky from sunrise to a sunset over the sea with the Salvadoran emblem, and he turns to face you when you stop. Online orders pop up on the register with a chime, and customers watch the sun hop their order from received to ready.">
+<meta name="description" content="Order handmade pupusas, all-day breakfast, burgers and plates for pickup from Sabor Latino Café & Pupusería in Cedar City, Utah.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Sabor Latino Café & Pupusería | Order online">
+<meta property="og:description" content="Handmade pupusas, breakfast all day, burgers and plates. Order ahead for pickup in Cedar City.">
+<meta property="og:image" content="https://stevenabregolol-sketch.github.io/SaborLat2/img/share.jpg">
+<meta name="theme-color" content="#1450c4">
+<link rel="icon" type="image/png" href="img/sl-badge.png">
+<link rel="apple-touch-icon" href="img/sl-badge.png">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700;6..12,800;6..12,900&family=Barlow+Condensed:wght@600;700;800&family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Lexend:wght@700;800&family=Silkscreen&display=swap" rel="stylesheet">
@@ -655,6 +662,11 @@ body[data-view=kitchen] .pad#v-kitchen{padding-top:14px}
 
 .tag.dd{background:#c62828;color:#fff}
 
+/* ---------- online store: footer links ---------- */
+@media(max-width:480px){.track .steps{font-size:12px;letter-spacing:0}.track{gap:0 8px}.track .ms{width:68px}}
+.flinks{display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:6px}
+.sfoot .flinks a{color:inherit;font-weight:800;text-decoration:underline;text-underline-offset:3px;padding:10px 0;font-size:16px}
+
 /* ---------- online store: take ingredients off ---------- */
 .wing p{margin:0 0 10px;color:var(--mut);font-size:15px}
 .wingg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
@@ -1036,7 +1048,7 @@ body.pos .charge{grid-template-columns:1.4fr 1fr!important}
   <div class="flag"></div>
   <footer class="sfoot pad">
     <img class="ms" src="img/mascot.webp" alt="">
-    <div class="info"><b class="dsp">Sabor Latino Café & Pupusería</b><span data-i18n="hours"></span> · Cedar City, Utah</div>
+    <div class="info"><b class="dsp">Sabor Latino Café & Pupusería</b><span data-i18n="hours"></span> · Cedar City, Utah<div class="flinks"><a href="tel:+14357080215" id="fCall">(435) 708-0215</a><a href="https://www.google.com/maps/search/?api=1&amp;query=Sabor+Latino+Cafe+Pupuseria+Cedar+City+UT" target="_blank" rel="noopener" data-i18n="dirs"></a></div></div>
   </footer>
   <button class="btn pri cartbar" id="oBar" data-act="cart" hidden><span id="oBarN"></span><span id="oBarT"></span></button>
 </section>
@@ -1134,7 +1146,7 @@ body.pos .charge{grid-template-columns:1.4fr 1fr!important}
     <div class="tot" id="cTot" style="margin-top:16px"></div>
     </div>
     <div id="cCard" style="margin-top:14px;min-height:0"></div><p id="cErr" role="alert" style="color:#b3261e;font-weight:800;margin:6px 0 0"></p>
-    <p class="note" id="cDemo" data-i18n="demoNote"></p>
+    <p class="note" id="cDemo"></p>
   </div>
   <div class="df"><button class="btn pri" style="flex:1" id="cPay" data-act="place">Place order</button></div>
 </dialog>
@@ -1250,10 +1262,13 @@ try { LANG = localStorage.getItem('sabor-lang'); } catch {}
 const TX = {
   en: {cart: 'Cart', cuisine: 'Salvadoran + American', heroH: 'Order ahead<br>for pickup', lead: 'Handmade pupusas, breakfast all day, burgers and plates from Sabor Latino Café & Pupusería in Cedar City.', see: 'See the menu',
     open: c => 'Open now · closes ' + c, closed: o => 'Closed · opens ' + o, ready: n => 'Ready in about ' + n + ' min', featured: 'Featured', newTag: 'NEW', add: 'Add',
-    paused: 'Online ordering is paused right now. Call or stop by and we’ll take care of you.', closedDemo: 'We’re closed right now. (Demo: you can still place a test order.)',
-    view: n => 'View order · ' + n + (n === 1 ? ' item' : ' items'), yourOrder: 'Your order', nameL: 'Name for the order (optional)', phoneL: 'Phone (we text you when it’s ready)', pickL: 'Pickup time', tipL: 'Add a tip for the crew', none: 'None',
+    paused: 'Online ordering is paused right now. Call us at (435) 708-0215 or stop by and we’ll take care of you.', closedB: o => 'We’re closed right now. Look around, and order once we open at ' + o + '.',
+    view: n => 'View order · ' + n + (n === 1 ? ' item' : ' items'), yourOrder: 'Your order', nameL: 'Name for the order', phoneL: 'Phone, in case we need to reach you (optional)', pickL: 'Pickup time', tipL: 'Add a tip for the crew', none: 'None',
     subtotal: 'Subtotal', tax: 'Tax', tip: 'Tip', total: 'Total', pay: x => 'Pay ' + x, pausedBtn: 'Online ordering paused',
-    demoNote: 'Demo mode: no card is charged. In the live version, Square’s secure card form (card, Apple Pay, Google Pay) goes right here.',
+    secure: 'Your card is handled securely by Square.', soon: 'Online ordering opens soon. For now, call (435) 708-0215 to order.', soonBtn: 'Opening soon', charging: 'Placing your order…', again: 'Check my order',
+    eLost: 'The connection dropped, so we can’t tell if your order went through. Tap “Check my order”. You won’t be charged twice. Still stuck? Call (435) 708-0215.',
+    eDeclined: 'Your card was declined. Try another card.', eClosed: 'Online ordering just closed. You were not charged.', ePrice: 'Our menu was just updated. Refresh the page and try again. You were not charged.', eFail: 'Payment did not go through. Try again.',
+    eCheck: 'Check the card details.', eRead: 'Could not read the card. Try again.', eForm: 'The card form did not load. Refresh the page.', voided: 'This order was canceled. Questions? Call (435) 708-0215.', dirs: 'Get directions',
     emptyB: 'Your bag is empty', emptyS: 'Start with a house favorite', emptyP: 'Tap one to add it', asap: n => 'ASAP (about ' + n + ' min)', asapW: 'ASAP',
     noteL: 'Note for the kitchen', notePh: 'No onions, extra curtido, soda flavor…', addTo: 'Add to order', update: 'Update', more: n => 'Choose ' + n + ' more', done: 'Done', of: 'of', optional: 'Optional', ingH: 'What’s on it', ingS: 'Tap anything you don’t want.',
     edit: 'Edit', addNote: 'Add note', noteW: 'Note:', added: x => 'Added ' + x, needName: 'Add a name for the order', placed: n => 'Order #' + n + ' placed!', soldOut: x => x + ' is sold out', soldTag: 'Sold out',
@@ -1261,10 +1276,13 @@ const TX = {
     hours: 'Mon–Sat 8 AM–8 PM · Sun 8 AM–5 PM'},
   es: {cart: 'Carrito', cuisine: 'Salvadoreña + Americana', heroH: '¡Ordena y<br>recoge!', lead: 'Pupusas hechas a mano, desayunos todo el día, hamburguesas y platos de Sabor Latino Café & Pupusería en Cedar City.', see: 'Ver el menú',
     open: c => 'Abierto · cierra ' + c, closed: o => 'Cerrado · abre ' + o, ready: n => 'Listo en unos ' + n + ' min', featured: 'Destacados', newTag: 'NUEVO', add: 'Agregar',
-    paused: 'Los pedidos en línea están pausados. Llámanos o visítanos y con gusto te atendemos.', closedDemo: 'Estamos cerrados. (Demo: aún puedes hacer una orden de prueba.)',
-    view: n => 'Ver orden · ' + n + (n === 1 ? ' artículo' : ' artículos'), yourOrder: 'Tu orden', nameL: 'Nombre para la orden (opcional)', phoneL: 'Teléfono (te avisamos por texto cuando esté lista)', pickL: 'Hora para recoger', tipL: 'Propina para el equipo', none: 'Nada',
+    paused: 'Los pedidos en línea están pausados. Llámanos al (435) 708-0215 o visítanos y con gusto te atendemos.', closedB: o => 'Estamos cerrados. Mira el menú y ordena cuando abramos a las ' + o + '.',
+    view: n => 'Ver orden · ' + n + (n === 1 ? ' artículo' : ' artículos'), yourOrder: 'Tu orden', nameL: 'Nombre para la orden', phoneL: 'Teléfono, por si necesitamos llamarte (opcional)', pickL: 'Hora para recoger', tipL: 'Propina para el equipo', none: 'Nada',
     subtotal: 'Subtotal', tax: 'Impuesto', tip: 'Propina', total: 'Total', pay: x => 'Pagar ' + x, pausedBtn: 'Pedidos en línea pausados',
-    demoNote: 'Modo demo: no se cobra ninguna tarjeta. En la versión real, aquí va el formulario seguro de Square (tarjeta, Apple Pay, Google Pay).',
+    secure: 'Square procesa tu tarjeta de forma segura.', soon: 'Los pedidos en línea abren muy pronto. Por ahora, llama al (435) 708-0215.', soonBtn: 'Muy pronto', charging: 'Enviando tu orden…', again: 'Revisar mi orden',
+    eLost: 'Se perdió la conexión y no sabemos si tu orden pasó. Toca “Revisar mi orden”. No se te cobrará dos veces. ¿Sigue el problema? Llama al (435) 708-0215.',
+    eDeclined: 'Tu tarjeta fue rechazada. Prueba con otra.', eClosed: 'Los pedidos en línea acaban de cerrar. No se te cobró.', ePrice: 'Acabamos de actualizar el menú. Recarga la página e intenta otra vez. No se te cobró.', eFail: 'El pago no pasó. Intenta otra vez.',
+    eCheck: 'Revisa los datos de la tarjeta.', eRead: 'No se pudo leer la tarjeta. Intenta otra vez.', eForm: 'No se pudo cargar el pago con tarjeta. Recarga la página.', voided: 'Esta orden fue cancelada. ¿Preguntas? Llama al (435) 708-0215.', dirs: 'Cómo llegar',
     emptyB: 'Tu bolsa está vacía', emptyS: 'Empieza con un favorito de la casa', emptyP: 'Toca uno para agregarlo', asap: n => 'Lo antes posible (unos ' + n + ' min)', asapW: 'lo antes posible',
     noteL: 'Nota para la cocina', notePh: 'Sin cebolla, extra curtido, sabor de soda…', addTo: 'Agregar', update: 'Actualizar', more: n => 'Elige ' + n + ' más', done: 'Listo', of: 'de', optional: 'Opcional', ingH: 'Lo que lleva', ingS: 'Toca lo que no quieras.',
     edit: 'Editar', addNote: 'Agregar nota', noteW: 'Nota:', added: x => 'Agregado: ' + x, needName: 'Escribe un nombre para la orden', placed: n => '¡Orden #' + n + ' recibida!', soldOut: x => x + ' está agotado', soldTag: 'Agotado',
@@ -2087,8 +2105,10 @@ function renderMenuMgr() {
 }
 
 /* ---------- online store ---------- */
+// the restaurant's clock, whatever time zone the customer's phone is in
+const storeNow = () => new Date(new Date().toLocaleString('en-US', {timeZone: 'America/Denver'}));
 function hoursNow() {
-  const d = new Date(), h = M.hours[d.getDay()], tm = d.getHours() + d.getMinutes() / 60;
+  const d = storeNow(), h = M.hours[d.getDay()], tm = d.getHours() + d.getMinutes() / 60;
   return {open: tm >= h[0] && tm < h[1], o: h[0], c: h[1]};
 }
 function applyLang() {
@@ -2105,7 +2125,7 @@ function renderStoreHead() {
   $('#oPrep').textContent = t('ready', cfg.prepMin);
   const ban = [];
   if (cfg.online === false) ban.push(t('paused'));
-  else if (!hn.open) ban.push(t('closedDemo'));
+  else if (!hn.open) ban.push(t('closedB', hr12(hn.o)));
   $('#oBanner').innerHTML = ban.map(b => `<div class="banner">${esc(b)}</div>`).join('');
   renderTrack();
 }
@@ -2152,7 +2172,8 @@ function setLang(l) {
 function myOrderId() { try { return localStorage.getItem('sabor-my-order'); } catch { return null; } }
 function renderTrack() {
   const id = myOrderId(), o = id && orders.find(x => x.id === id);
-  if (!o) { $('#oTrack').innerHTML = ''; return; }
+  if (!o || Date.now() - o.at > 18 * 3600e3) { $('#oTrack').innerHTML = ''; return; }
+  if (o.status === 'void') { $('#oTrack').innerHTML = `<div class="banner">#${o.num} · ${esc(t('voided'))} <button class="btn ghost sm" data-act="untrack">${esc(t('dismiss'))}</button></div>`; return; }
   const idx = ['new', 'cooking', 'ready', 'done'].indexOf(o.status);
   const msgs = t('msgs'), steps = t('steps');
   $('#oTrack').innerHTML = `<div class="track"><div><div class="oh"><b>#${o.num} · ${esc(msgs[idx])}</b>${o.status === 'done' ? `<button class="btn ghost sm" data-act="untrack">${esc(t('dismiss'))}</button>` : ''}</div>
@@ -2161,7 +2182,7 @@ function renderTrack() {
     <img class="ms" src="img/mascot.webp" alt=""></div>`;
 }
 function pickupSlots() {
-  const d = new Date(), h = M.hours[d.getDay()];
+  const d = storeNow(), h = M.hours[d.getDay()];
   const out = [['ASAP', t('asap', cfg.prepMin)]];
   const start = new Date(d.getTime() + (Number(cfg.prepMin) + 15) * 60000);
   start.setMinutes(Math.ceil(start.getMinutes() / 15) * 15, 0, 0);
@@ -2183,8 +2204,10 @@ function renderCartDlg() {
   $('#cTips').innerHTML = [0, 10, 15, 20].map(p => `<button data-act="otip" data-p="${p}" class="${S.otip === p ? 'on' : ''}">${p ? p + '%' : esc(t('none'))}</button>`).join('');
   $('#cTot').innerHTML = totHTML(tt, true, true);
   const paused = cfg.online === false;
-  $('#cPay').disabled = !S.ocart.length || paused;
-  $('#cPay').textContent = paused ? t('pausedBtn') : t('pay', money(tt.total));
+  const hn = hoursNow(), stop = S.pend ? '' : paused ? t('pausedBtn') : !PAYW.on() ? t('soonBtn') : !hn.open ? t('closed', hr12(hn.o)) : '';
+  $('#cPay').disabled = !S.ocart.length || !!stop || !!S.paying;
+  $('#cPay').textContent = S.paying ? t('charging') : S.pend ? t('again') : stop || t('pay', money(tt.total));
+  $('#cDemo').textContent = t(PAYW.on() ? 'secure' : 'soon');
 }
 /* ---------- Square card form (Web Payments SDK) ---------- */
 const PAYW = {card: null, loading: null,
@@ -2209,44 +2232,55 @@ function openCart() {
   if ([...sel.options].some(o => o.value === keep)) sel.value = keep;
   applyLang();
   renderCartDlg();
-  $('#cErr').textContent = ''; $('#cDemo').hidden = PAYW.on();
+  $('#cErr').textContent = S.pend ? t('eLost') : '';
   $('#cartDlg').showModal();
-  if (PAYW.on() && S.ocart.length) PAYW.ready().catch(() => { $('#cErr').textContent = LANG === 'es' ? 'No se pudo cargar el pago con tarjeta. Recargue la página.' : 'The card form did not load. Refresh the page.'; });
+  if (PAYW.on() && S.ocart.length) PAYW.ready().catch(() => { $('#cErr').textContent = t('eForm'); });
+}
+// One attempt = one key. If the connection drops we send the very same request again: the server and Square both
+// recognize the key, so the customer can never be charged twice. S.pend holds an attempt we have no answer for yet.
+async function sendPay(body) {
+  for (let i = 0; i < 3; i++) {
+    if (i) await new Promise(r => setTimeout(r, 1500 * i));
+    try {
+      const r = await fetch(SQUARE.workerUrl.replace(/\/$/, '') + '/pay', {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify(body)});
+      const j = await r.json();
+      if (r.status < 500) return j;
+    } catch {}
+  }
+  return null;
 }
 async function placeOnline() {
-  const name = $('#cName').value.trim();
-  const es2 = LANG === 'es', err = m => { $('#cErr').textContent = m; $('#cPay').disabled = false; renderCartDlg(); };
-  if (!PAYW.on()) { $('#cartDlg').close(); toast(es2 ? 'Los pedidos en línea abren muy pronto' : 'Online ordering opens soon'); return; }
-  if (!name) { $('#cName').focus(); return err(es2 ? 'Escriba su nombre para la orden.' : 'Add your name for the order.'); }
-  $('#cErr').textContent = ''; $('#cPay').disabled = true; $('#cPay').textContent = es2 ? 'Cobrando…' : 'Charging…';
-  let tok;
-  try { const card = await PAYW.ready(); const r = await card.tokenize(); if (r.status !== 'OK') return err((r.errors && r.errors[0] && r.errors[0].message) || (es2 ? 'Revise los datos de la tarjeta.' : 'Check the card details.')); tok = r.token; }
-  catch { return err(es2 ? 'No se pudo leer la tarjeta. Intente otra vez.' : 'Could not read the card. Try again.'); }
-  const tip0 = Math.round(totals(S.ocart).sub * S.otip / 100), key = uid() + uid().slice(-4);
-  let res;
-  try {
-    const r = await fetch(SQUARE.workerUrl.replace(/\/$/, '') + '/pay', {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify({token: tok, key, name, phone: $('#cPhone').value.trim(), pickup: $('#cPick').value || 'ASAP', lang: LANG || 'en', tip: tip0, cart: S.ocart.map(l => ({id: l.id, qty: l.qty, picks: l.picks || {}, note: l.note || ''}))})});
-    res = await r.json();
-  } catch { return err(es2 ? 'Sin conexión. No se cobró nada. Intente otra vez.' : 'No connection. You were not charged. Try again.'); }
-  if (!res || !res.ok) return err(res && res.error === 'declined' ? (es2 ? 'La tarjeta fue rechazada.' : 'The card was declined.') : (res && res.message) || (es2 ? 'No se pudo cobrar. Intente otra vez.' : 'Payment did not go through. Try again.'));
+  if (S.paying) return;
+  const name = $('#cName').value.trim(), err = m => { S.paying = false; renderCartDlg(); $('#cErr').textContent = m; $('#cErr').scrollIntoView({block: 'nearest'}); };
+  if (!PAYW.on()) return;
+  if (!S.pend) {
+    if (!hoursNow().open) return err(t('closedB', hr12(hoursNow().o)));
+    if (!name) { $('#cName').focus(); return err(t('needName')); }
+  }
+  S.paying = true; $('#cErr').textContent = ''; $('#cPay').disabled = true; $('#cPay').textContent = t('charging');
+  if (!S.pend) {
+    let tok;
+    try { const card = await PAYW.ready(); const r = await card.tokenize(); if (r.status !== 'OK') return err((LANG !== 'es' && r.errors && r.errors[0] && r.errors[0].message) || t('eCheck')); tok = r.token; }
+    catch { return err(t('eRead')); }
+    const tip = Math.round(totals(S.ocart).sub * S.otip / 100);
+    S.pend = {token: tok, key: uid() + uid().slice(-4), name, phone: $('#cPhone').value.trim(), pickup: $('#cPick').value || 'ASAP', lang: LANG || 'en', tip, total: totals(S.ocart, tip).total,
+      cart: S.ocart.map(l => ({id: l.id, qty: l.qty, picks: l.picks || {}, note: l.note || ''}))};
+  }
+  const b = S.pend, res = await sendPay(b);
+  if (!res) {
+    // no answer: remember the key so the order shows up here by itself if it did go through
+    try { localStorage.setItem('sabor-my-order', b.key); } catch {}
+    return err(t('eLost'));
+  }
+  S.pend = null;
+  if (!res.ok) return err(res.error === 'declined' ? t('eDeclined') : res.error === 'closed' ? t('eClosed') : res.error === 'price' ? t('ePrice') : (LANG !== 'es' && res.message) || t('eFail'));
+  S.paying = false;
   try { localStorage.setItem('sabor-my-order', res.id); } catch {}
+  orders = [{id: res.id, num: res.num, day: today(), at: Date.now(), source: 'online', type: 'Pickup', name: b.name, phone: '', pickup: b.pickup, lines: [], total: res.total, pay: 'online', status: 'new'}];
   if (db) subscribeDay(today());
   S.ocart = []; S.otip = 0; $('#cartDlg').close();
   renderCarts(); renderTrack(); toast(t('placed', res.num));
-  return;
-  const tip = Math.round(totals(S.ocart).sub * S.otip / 100), tt = totals(S.ocart, tip);
-  const o = {id: uid(), num: 0, day: today(), at: Date.now(), source: 'online', type: 'Pickup', name: name.slice(0, 40), phone: $('#cPhone').value.trim().slice(0, 20),
-    pickup: $('#cPick').value || 'ASAP', lang: LANG || 'en', lines: S.ocart.map(({key, ...l}) => l), sub: tt.sub, tax: tt.tax, tip, total: tt.total, pay: 'online', status: 'new'};
-  $('#cPay').disabled = true;
-  o.num = await claimNum(o.id);
-  try { await addOrder(o); } catch (e) { fail(e); renderCartDlg(); return; }
-  try { localStorage.setItem('sabor-my-order', o.id); } catch {}
-  if (db && db.runTransaction) subscribeDay(today());
-  S.ocart = []; S.otip = 0;
-  $('#cartDlg').close();
-  renderCarts(); renderTrack();
   $('#oTrack').scrollIntoView({behavior: 'smooth', block: 'center'});
-  toast(t('placed', o.num));
 }
 
 /* ---------- live order events ---------- */

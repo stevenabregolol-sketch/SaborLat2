@@ -93,6 +93,10 @@ function fromSquare(o, id, now) {
 
 function bad(msg, code = 'bad_request', status = 400) { const e = new Error(msg); e.code = code; e.status = status; return e; }
 
+function isOpenNow() {
+  const d = new Date(new Date().toLocaleString('en-US', {timeZone: TZ})), h = MENU.hours[d.getDay()] || (MENU.defaults && MENU.defaults.hours || {})[d.getDay()], tm = d.getHours() + d.getMinutes() / 60;
+  return !h || (tm >= h[0] - 0.05 && tm < h[1] + 0.1);   // a few minutes of slack for a payment already on its way
+}
 async function pay(b, env) {
   if (!b || typeof b.token !== 'string' || !b.token) throw bad('Missing card token');
   if (typeof b.key !== 'string' || !/^[\w-]{8,45}$/.test(b.key)) throw bad('Missing order key');
@@ -100,8 +104,12 @@ async function pay(b, env) {
   if (!name) throw bad('Name required');
   if (!Array.isArray(b.cart) || !b.cart.length || b.cart.length > 60) throw bad('Empty cart');
   const fb = await firebase(env);
+  // the same attempt sent again after a dropped connection: hand back the order it already made
+  const prev = await fb.get('orders/' + b.key);
+  if (prev && prev.num) return {ok: true, id: b.key, num: prev.num, total: prev.total};
   const cfg = await fb.get('config/main');
   if (cfg && cfg.online === false) throw bad('Online ordering is closed right now', 'closed', 409);
+  if (!isOpenNow()) throw bad('We are closed right now', 'closed', 409);
   const soldOut = (cfg && cfg.soldOut) || {};
   // the browser only sends ids and choices; every price comes from the menu here
   const lines = b.cart.map(l => {
@@ -114,6 +122,8 @@ async function pay(b, env) {
   const tax = Math.round(sub * rate / 100);
   const tip = Math.max(0, Math.min(Math.round(Number(b.tip) || 0), Math.round(sub * 0.5)));
   const total = sub + tax + tip;
+  // never charge a different amount than the customer saw (happens if this server has an older menu than the site)
+  if (b.total !== undefined && b.total !== total) throw bad('Prices changed. Refresh the page and try again.', 'price', 409);
   if (total < 100 || total > 50000) throw bad('Order total must be between $1 and $500');
 
   const sq = (env.SQUARE_ENV || 'sandbox') === 'production' ? 'https://connect.squareup.com' : 'https://connect.squareupsandbox.com';
