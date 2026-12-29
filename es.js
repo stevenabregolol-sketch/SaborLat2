@@ -64,7 +64,7 @@ window.MENU_ES = {
     'las': ['Tierra, Aire y Mar', 'Pollo, carne, 3 camarones, tortilla y 2 acompañantes: arroz, papas fritas o ensalada. Los 3 por $3.50 más.'],
     'gr-chick': ['Pollo a la Plancha', 'Pollo a la plancha con 2 acompañantes: arroz, papas fritas o ensalada. Los 3 por $3.50 más.'],
     'ch-salad': ['Ensalada de Pollo', 'Pollo a la plancha sobre lechuga, aguacate, tomate, zanahoria y queso rallado, aderezo aparte.'],
-    'chicharron': ['Plato de Chicharrón', 'Chicharrón, arroz, frijoles rojos, aguacate, 2 huevos, 2 tortillas hechas a mano.'],
+    'chicharron': ['Plato de Chicharrón', '8 oz de chicharrón, 6 oz de arroz, 6 oz de frijoles rojos, 2 huevos, aguacate y 2 tortillas salvadoreñas hechas a mano.'],
     'machomen': ['Plato Machomen', 'Ribeye, filete de pollo, plátanos, frijoles rojos, arroz, aguacate, crema, 2 tortillas hechas a mano.'],
     'caldo': ['Caldo de Res', 'Costilla de res, papa, ayote, repollo, elote, arroz en la sopa, 2 tortillas y medio limón.'],
     'rings': ['Aros de Cebolla', 'Aros de cebolla dorados y crujientes.'],

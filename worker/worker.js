@@ -116,7 +116,7 @@
       ['las', 'Land, Air, Sea', 2799, 'Chicken, steak, 3 shrimp, tortilla and 2 sides: rice, fries or salad. All 3 for $3.50 more.', ['side2']],
       ['gr-chick', 'Grilled Chicken', 1599, 'Grilled chicken with 2 sides: rice, fries or salad. All 3 for $3.50 more.', ['side2']],
       ['ch-salad', 'Chicken Salad', 1550, 'Grilled chicken over lettuce, avocado, tomato, carrots, shredded cheese, dressing on the side.'],
-      ['chicharron', 'Chicharrón Platter', 1799, 'Chicharrón, rice, red beans, avocado, 2 eggs, 2 handmade tortillas.', ['eggs']],
+      ['chicharron', 'Chicharrón Platter', 1799, '8 oz of chicharrón, 6 oz of rice, 6 oz of red beans, 2 eggs, avocado and 2 handmade Salvadoran-style tortillas.', ['eggs']],
       ['machomen', 'Machomen Plate', 2799, 'Ribeye, chicken fillet, plantains, red beans, rice, avocado, sour cream, 2 handmade tortillas.']
     ]],
     ['Soup', [
@@ -235,7 +235,7 @@
 })(globalThis);
 
 const MENU = globalThis.MENU;
-const BUILD = 'f26ac0f7';   // changes with every build, so GET / shows which version is live
+const BUILD = '397f9d1d';   // changes with every build, so GET / shows which version is live
 
 const TZ = 'America/Denver';
 const json = (o, status, cors) => new Response(JSON.stringify(o), {status: status || 200, headers: {'content-type': 'application/json', ...cors}});
