@@ -104,7 +104,8 @@ label.l{display:block;font-weight:800;font-size:14px;margin:14px 0 6px}
 .rb.c5{--c:#138a5a;--t:#e3f5ec}
 .rb.c6{--c:#d6457f;--t:#fde9f1}
 .rb.c7{--c:#7a4bd1;--t:#f0eafc}
-.subh.c0{color:#d9302a}.subh.c1{color:#ef7d14}.subh.c2{color:#b88a00}.subh.c3{color:#1e6fe0}.subh.c4{color:#0c3a96}.subh.c5{color:#138a5a}.subh.c6{color:#d6457f}.subh.c7{color:#7a4bd1}
+.rb.c8{--c:#00838f;--t:#e0f5f7}
+.subh.c0{color:#d9302a}.subh.c1{color:#ef7d14}.subh.c2{color:#b88a00}.subh.c3{color:#1e6fe0}.subh.c4{color:#0c3a96}.subh.c5{color:#138a5a}.subh.c6{color:#d6457f}.subh.c7{color:#7a4bd1}.subh.c8{color:#00838f}
 .items{overflow:auto;padding-right:2px}
 .sbar{position:sticky;top:0;z-index:4;background:var(--bg);padding-bottom:12px;display:flex;gap:8px}
 .sbar .f{flex:1}
@@ -485,7 +486,7 @@ body[data-view=order] .top{display:none}
    all-caps labels, color families that never move, and the pay keys guarded at the bottom of the ticket. */
 body.pos{--pk:#14181d;--pk2:#262d35;--pg:#e3e7eb;background:var(--pg)}
 body.pos .c0{--c:#d32f2f;--k:#fff}body.pos .c1{--c:#ef6c00;--k:#fff}body.pos .c2{--c:#f2b705;--k:#14181d}body.pos .c3{--c:#1565c0;--k:#fff}
-body.pos .c4{--c:#283593;--k:#fff}body.pos .c5{--c:#2e7d32;--k:#fff}body.pos .c6{--c:#c2185b;--k:#fff}body.pos .c7{--c:#6a1b9a;--k:#fff}
+body.pos .c4{--c:#283593;--k:#fff}body.pos .c5{--c:#2e7d32;--k:#fff}body.pos .c6{--c:#c2185b;--k:#fff}body.pos .c7{--c:#6a1b9a;--k:#fff}body.pos .c8{--c:#00838f;--k:#fff}
 body.pos .bc,body.pos .dsp,body.pos .ut,body.pos .rb,body.pos .it b,body.pos .it .pr,body.pos .ln .nm,body.pos .ln .pr,body.pos .tot,body.pos .charge .btn,
 body.pos .mgb,body.pos #custBtn,body.pos .gtabs button,body.pos .opt .n,body.pos .quick button,body.pos .ofil button,body.pos .seg button,body.pos .clr{font-family:"Barlow Condensed","Arial Narrow",system-ui,sans-serif}
 body.pos .btn{border-radius:6px}
@@ -872,6 +873,8 @@ body.pos #itemDlg.pos .opt.multi.sel .qb:last-of-type{background:#0d3a9e}
 .snd.on .use{background:#2e7d32}
 @media(min-width:881px){body.pos .rail{align-self:stretch;min-height:0}body.pos .rb{flex:1 1 0;min-height:70px;max-height:160px;font-size:20px}body.pos .rb small{font-size:13.5px}}
 @media(min-width:881px) and (max-width:1180px){body.pos .rb{font-size:17px;min-height:62px}}
+/* nine sections have to fit a short iPad screen without scrolling */
+@media(min-width:881px) and (max-height:780px){body.pos .rb{min-height:44px;font-size:16px;padding:4px 8px}body.pos .rb small{display:none}body.pos .rail{gap:6px}}
 body.pos #tLater{display:none!important}
 body.pos .charge{grid-template-columns:1.4fr 1fr!important}
 #doneDlg .df{flex-direction:column;gap:10px}
@@ -1159,8 +1162,8 @@ body.pos .charge{grid-template-columns:1.4fr 1fr!important}
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
 <script src="firebase-config.js"></script>
 <script src="square-config.js"></script>
-<script src="menu.js?v=e762c488"></script>
-<script src="es.js?v=7c8719f7"></script>
+<script src="menu.js?v=0e3944a0"></script>
+<script src="es.js?v=a3f04a05"></script>
 <script>
 /* report script errors to the shared database so problems on the iPad can be checked remotely */
 window.__errs = [];
@@ -1471,7 +1474,7 @@ async function exportMonth() {
 
 /* ---------- carts ---------- */
 const sig = l => l.id + '|' + JSON.stringify(l.picks) + '|' + l.note + '|' + JSON.stringify(l.ing || {});
-const TABN = {f1: ['Flavor', 'Sabor'], f2: ['Flavors', 'Sabores'], f2c: ['Flavors', 'Sabores'], f2z: ['Flavors', 'Sabores'], f6: ['Flavors', 'Sabores'], sd: ['Drink', 'Bebida'], sdp: ['Drink', 'Bebida'], sd16: ['Drink', 'Bebida'], glc: ['Drink', 'Bebida'],
+const TABN = {f1: ['Flavor', 'Sabor'], f2: ['Flavors', 'Sabores'], f2c: ['Flavors', 'Sabores'], f2z: ['Flavors', 'Sabores'], f6: ['Flavors', 'Sabores'], sd: ['Drink', 'Bebida'], sdp: ['Drink', 'Bebida'], kidd: ['Drink', 'Bebida'], sd16: ['Drink', 'Bebida'], glc: ['Drink', 'Bebida'],
   gls: ['Flavor', 'Sabor'], coco: ['Flavor', 'Sabor'], cook: ['Flavor', 'Sabor'], eggs: ['Eggs', 'Huevos'], meat: ['Protein', 'Proteína'], side2: ['Sides', 'Acompañantes'], ssal: ['Salsa', 'Salsa'], caf: ['Changes', 'Cambios']};
 const tabName = g => (TABN[g] || [M.groups[g].label, ES.groups[g]])[SL === 'es' ? 1 : 0];
 document.querySelector('#custDlg .pad10').innerHTML = ['1','2','3','4','5','6','7','8','9','C','0','⌫'].map(k => `<button data-act="ckey" data-k="${k}" class="${k === 'C' ? 'k-c' : ''}" aria-label="${k === '⌫' ? 'Delete' : k === 'C' ? 'Clear' : k}">${k}</button>`).join('');
@@ -1720,7 +1723,7 @@ function renderItemDlg() {
 /* ---------- register ---------- */
 // fixed codes per color family, like the food codes crews learn by heart (P1, B4, D12...)
 let SECOF = null;
-const CODES = ['P', 'B', 'BC', 'H', 'LC', 'PL', 'S', 'D'];
+const CODES = ['P', 'B', 'BC', 'H', 'LC', 'PL', 'S', 'D', 'K'];
 const secOf = id => {
   if (!SECOF) { SECOF = {}; M.sections.forEach((s, i) => { let n = 0; s.subs.forEach(c => c.items.forEach(x => { if (!(x in SECOF)) SECOF[x] = [i, ++n]; })); }); }
   return SECOF[id] || [0, 0];
@@ -2148,7 +2151,8 @@ function renderStore() {
   applyLang();
   renderStoreHead();
   const feats = M.featured.filter(f => onWeb(f.id));
-  const secs = M.sections.map((s, i) => ({s, i, subs: s.subs.map(c => ({c, ids: c.items.filter(onWeb)})).filter(x => x.ids.length)})).filter(x => x.subs.length);
+  const secs = M.sections.map((s, i) => ({s, i, subs: s.subs.map(c => ({c, ids: c.items.filter(onWeb)})).filter(x => x.ids.length)})).filter(x => x.subs.length)
+    .sort((a, b) => (a.s.name === 'Kids Menu' ? 5.5 : a.i) - (b.s.name === 'Kids Menu' ? 5.5 : b.i));
   const tabs = [...(feats.length ? [['f', t('featured')]] : []), ...secs.map(x => [String(x.i), sName(x.s.name, 'web')])];
   $('#oChips').innerHTML = tabs.map(([i, n], k) => `<button class="ut ${k === 0 ? 'on' : ''}" data-act="ocat" data-i="${i}">${esc(n)}</button>`).join('');
   const feat = feats.length ? `<section class="osec" id="sec-f" data-i="f"><h2 class="dsp">${esc(t('featured'))}</h2><div class="fgrid">${feats.map(featCard).join('')}</div></section>` : '';

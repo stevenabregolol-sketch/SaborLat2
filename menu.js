@@ -27,6 +27,7 @@
     cook: { label: 'Cookie flavor', n: 1, opts: [['Red Velvet', 0], ['Triple Chocolate', 0], ['Peanut', 0], ['Choco Chip', 0], ['Oatmeal', 0], ['Marshmallow', 0]] },
     // Drinks: same choices and upcharges as the Square menu.
     sd:   { label: 'Soft drink', n: 1, opts: [...soft, ['Glass Coke instead', GLASS_UP, 'g'], ['Glass Dr Pepper instead', GLASS_UP, 'g'], ...glassPop, ['Glass Fanta instead', GLASS_UP, 'g']] },   // combos
+    kidd: { label: 'Kids drink', n: 1, opts: soft.slice(0, 6) },   // included with every kids meal
     sdp:  { label: 'Soft drink', n: 1, opts: soft },   // a soft drink on its own
     sd16: { label: 'Drink (16 oz)', n: 1, opts: [['Coke', 0], ['Diet Coke', 0], ['Sprite', 0], ['Blue Powerade', 0], ['Lemonade', 0], ['Dr Pepper', 0], ['Glass Coke instead', GLASS_UP, 'g'], ['Glass Dr Pepper instead', GLASS_UP, 'g'], ['Glass Fanta instead', GLASS_UP, 'g'], ['Horchata instead', 350], ['Cebada instead', 350], ...glassPop] },
     glc:  { label: 'Glass drink', n: 1, opts: [['Glass Coke', 0], ['Glass Dr Pepper', 0], ['Jarritos Mandarin', 0], ['Jarritos Mango', 0], ['Jarritos Pineapple', 0], ['Jarritos Tamarind', 0], ['Jarritos Mexican Cola', 0], ['Mundet Apple', 0], ['Glass Fanta', 0], ['Sangria', 0]] },
@@ -110,6 +111,12 @@
     ]],
     ['Soup', [
       ['caldo', 'Caldo de Res', 1970, 'Beef ribs, potatoes, squash, cabbage, corn, rice, 2 tortillas, half a lemon.']
+    ]],
+    // board prices $5.75, $5.75 and $5.99 plus the 1% increase of Dec 29, 2026
+    ['Kids Menu', [
+      ['kid-cheese', 'Kids Grilled Cheese', 581, 'Grilled cheese with fries and a kids drink.', ['kidd']],
+      ['kid-burger', 'Jr Cheeseburger', 581, 'Kids-size cheeseburger with fries and a kids drink.', ['kidd']],
+      ['kid-nuggets', 'Kids Chicken Nuggets', 605, 'Chicken nuggets with fries and a kids drink.', ['kidd']]
     ]],
     ['Sides', [
       ['rings', 'Onion Rings', 403, 'Crispy golden onion rings.'],
@@ -197,7 +204,8 @@
     ['Lunch Combos', ['Lunch Combos']],
     ['Plates & Soup', ['Plates', 'Soup']],
     ['Sides & Sweets', ['Sides', 'Sweets', 'Snacks']],
-    ['Drinks', ['Drinks']]
+    ['Drinks', ['Drinks']],
+    ['Kids Menu', ['Kids Menu']]   // last here so the register buttons keep their places; the store shows it after Plates & Soup
   ].map(([name, subs]) => ({ name, subs: subs.map(s => categories.find(c => c.name === s)) }));
 
   // Items with a photo in img/<id>.jpg (from the restaurant's own photo library).

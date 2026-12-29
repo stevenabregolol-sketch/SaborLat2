@@ -1,9 +1,9 @@
 /* Spanish text for the online store. Kitchen tickets and the register stay in English. */
 window.MENU_ES = {
-  sections: {'Pupusas': 'Pupusas', 'Breakfast': 'Desayunos', 'Breakfast Combos': 'Combos de Desayuno', 'Burgers & More': 'Hamburguesas y Más', 'Lunch Combos': 'Combos de Almuerzo', 'Plates & Soup': 'Platos y Sopa', 'Sides & Sweets': 'Acompañantes y Postres', 'Drinks': 'Bebidas',
+  sections: {'Pupusas': 'Pupusas', 'Breakfast': 'Desayunos', 'Breakfast Combos': 'Combos de Desayuno', 'Burgers & More': 'Hamburguesas y Más', 'Lunch Combos': 'Combos de Almuerzo', 'Plates & Soup': 'Platos y Sopa', 'Sides & Sweets': 'Acompañantes y Postres', 'Drinks': 'Bebidas', 'Kids Menu': 'Menú para Niños',
     'Pupusa Bundles': 'Paquetes de Pupusas', 'Breakfast Platters': 'Platos de Desayuno', 'Burgers & Entrees': 'Hamburguesas y Más', 'Plates': 'Platos', 'Soup': 'Sopa', 'Sides': 'Acompañantes', 'Sweets': 'Postres', 'Snacks': 'Snacks'},
   groups: {f1: 'Sabor de pupusa', f2: 'Elige tus pupusas', f2c: 'Elige tus pupusas', f2z: 'Elige 2 pupusas (cualquier sabor)', f6: 'Elige 6 pupusas', meat: 'Carne', side2: 'Elige tus acompañantes', ssal: 'Salsa', cook: 'Sabor de galleta',
-    sd: 'Refresco', sdp: 'Refresco', sd16: 'Bebida (16 oz)', glc: 'Bebida de vidrio', gls: 'Sabor de soda', coco: 'Sabor del agua de coco', eggs: 'Huevos', caf: 'Cambios'},
+    sd: 'Refresco', sdp: 'Refresco', kidd: 'Bebida para niños', sd16: 'Bebida (16 oz)', glc: 'Bebida de vidrio', gls: 'Sabor de soda', coco: 'Sabor del agua de coco', eggs: 'Huevos', caf: 'Cambios'},
   opts: {'Extra pupusa': 'Pupusa extra', 'Extra side': 'Acompañante extra', 'Salsa on the side': 'Salsa aparte', 'Revuelta / Mix': 'Revuelta / Mixta', 'Beans + Cheese': 'Frijol con Queso', 'Cheese': 'Queso', 'Loroco': 'Loroco', 'Ayote': 'Ayote', 'Jalapeños': 'Jalapeño', 'Chicken Revuelta': 'Revuelta de Pollo', 'Chicken': 'Pollo', 'Pork + Cheese': 'Chicharrón con Queso',
     'Carne asada': 'Carne asada', 'Rice': 'Arroz', 'Fries': 'Papas fritas', 'Salad': 'Ensalada', 'Rice & fries': 'Arroz y papas fritas',
     'Triple Chocolate': 'Triple Chocolate', 'Red Velvet': 'Red Velvet', 'Oatmeal': 'Avena', 'Peanut': 'Maní', 'Marshmallow': 'Malvavisco', 'Choco Chip': 'Chispas de Chocolate',
@@ -58,6 +58,9 @@ window.MENU_ES = {
     'double-c': ['Combo Double Sabor', 'Con papas fritas y bebida.'],
     'baleada-c': ['Combo Burrito Baleada', 'Con plátanos y bebida.'],
     'jalapeno-c': ['Combo Jalapeño Smashed', 'La nueva Jalapeño Smashed de media libra con papas fritas y bebida.'],
+    'kid-cheese': ['Sándwich de Queso para Niños', 'Sándwich de queso a la plancha con papas fritas y bebida para niños.'],
+    'kid-burger': ['Jr Cheeseburger', 'Hamburguesa con queso tamaño niño, con papas fritas y bebida para niños.'],
+    'kid-nuggets': ['Nuggets de Pollo para Niños', 'Nuggets de pollo con papas fritas y bebida para niños.'],
     'asada-fries': ['Papas con Carne Asada', 'Papas fritas, ribeye, frijoles pintos, queso rallado, pico de gallo, crema, ranch, aguacate.'],
     'salmon': ['Plato de Salmón', 'Salmón con 2 acompañantes: arroz, papas fritas o ensalada. Los 3 por $3.50 más.'],
     'steak': ['Carne a la Plancha', 'Ribeye con 2 acompañantes: arroz, papas fritas o ensalada. Los 3 por $3.50 más.'],
