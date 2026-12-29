@@ -243,7 +243,7 @@
 })(globalThis);
 
 const MENU = globalThis.MENU;
-const BUILD = '51ad4897';   // changes with every build, so GET / shows which version is live
+const BUILD = '1a959d9e';   // changes with every build, so GET / shows which version is live
 
 const TZ = 'America/Denver';
 const json = (o, status, cors) => new Response(JSON.stringify(o), {status: status || 200, headers: {'content-type': 'application/json', ...cors}});
@@ -263,13 +263,23 @@ export default {
       try { return json({ok: true, ...await pullDoorDash(env)}, 200, cors); }
       catch (e) { console.error('doordash', e); return json({ok: false, error: e.code || 'failed'}, 500, cors); }
     }
+    // register card sales: has Square taken the money for this one?
+    if (req.method === 'GET' && url.pathname === '/settle') {
+      if (!cors['access-control-allow-origin']) return json({error: 'origin_not_allowed'}, 403, cors);
+      try { return json(await settle(env, url.searchParams.get('state') || '', {txn: url.searchParams.get('txn') || '', fail: url.searchParams.get('fail') || ''}), 200, cors); }
+      catch (e) { console.error('settle', e); return json({ok: false, error: e.code || 'failed'}, e.status || 500, cors); }
+    }
     if (req.method !== 'POST' || url.pathname !== '/pay') return json({error: 'not_found'}, 404, cors);
     if (!cors['access-control-allow-origin']) return json({error: 'origin_not_allowed'}, 403, cors);
     try { return json(await pay(await req.json(), env), 200, cors); }
     catch (e) { return json({error: e.code || 'failed', message: String(e.message || e).slice(0, 300)}, e.status || 400, cors); }
   },
   // Cloudflare cron trigger, every minute (* * * * *)
-  async scheduled(ev, env, ctx) { ctx.waitUntil(pullDoorDash(env).catch(e => { console.error('doordash', e); throw e; })); }
+  async scheduled(ev, env, ctx) { ctx.waitUntil((async () => {
+    const list = await recentOrders(env);
+    const r = await Promise.allSettled([pullDoorDash(env, list), settleRecent(env, list)]);
+    for (const x of r) if (x.status === 'rejected') { console.error('cron', x.reason); throw x.reason; }
+  })()); }
 };
 
 /* ---------- DoorDash orders, by way of Square ----------
@@ -283,7 +293,7 @@ const isDoorDash = o => /door\s*dash/i.test((o.source && o.source.name) || '');
 const cents = m => (m && Number(m.amount)) || 0;
 const localDay = ms => new Intl.DateTimeFormat('en-CA', {timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit'}).format(new Date(ms));
 
-async function pullDoorDash(env) {
+async function recentOrders(env) {
   const now = Date.now();
   const r = await fetch(sqBase(env) + '/v2/orders/search', {method: 'POST', headers: {authorization: 'Bearer ' + env.SQUARE_TOKEN, 'content-type': 'application/json', 'square-version': '2025-01-23'},
     body: JSON.stringify({location_ids: [env.SQUARE_LOCATION], limit: 500, query: {
@@ -291,7 +301,11 @@ async function pullDoorDash(env) {
       sort: {sort_field: 'UPDATED_AT', sort_order: 'DESC'}}})});
   const j = await r.json();
   if (!r.ok) throw bad(((j.errors && j.errors[0]) || {}).detail || 'Square order search failed', 'square_error', 502);
-  const list = (j.orders || []).filter(isDoorDash).slice(0, 25);
+  return j.orders || [];
+}
+async function pullDoorDash(env, recent) {
+  const now = Date.now();
+  const list = (recent || await recentOrders(env)).filter(isDoorDash).slice(0, 25);
   const out = {found: list.length, added: 0, canceled: 0};
   if (!list.length) return out;
   const fb = await firebase(env);
@@ -302,6 +316,47 @@ async function pullDoorDash(env) {
     } else if (!have && now - Date.parse(o.created_at) < DD_WINDOW) { await fb.saveWithNumber(fromSquare(o, id, now)); out.added++; }
   }
   return out;
+}
+
+/* ---------- register card sales ----------
+   The register saves the sale first (status 'paying', sq: {state, amt}) and only then opens the Square app, with
+   'SLP:<state>' in the note. Whether Square's answer lands in Safari, in the home screen app or nowhere, the sale is
+   finished here by finding that note (or the transaction id) on Square's side. state = <order id>.<secret>.
+   Doing it twice changes nothing. */
+const MARK = /SLP:([a-z0-9]{8,40}\.[a-z0-9]{8,40})/;
+const paidTenders = o => (o.tenders || []).filter(t => !(t.card_details && /FAILED|VOIDED/.test(t.card_details.status || '')));
+async function settleRecent(env, recent) {
+  const cut = Date.now() - 15 * 60e3;
+  for (const o of recent.filter(x => Date.parse(x.created_at) > cut && paidTenders(x).length).slice(0, 12)) {
+    const m = JSON.stringify(o).match(MARK);
+    if (m) await settle(env, m[1], {order: o});
+  }
+}
+async function settle(env, state, {txn, order, fail}) {
+  if (!/^[a-z0-9]{8,40}\.[a-z0-9]{8,40}$/.test(state)) throw bad('Bad state', 'bad_state', 400);
+  const fb = await firebase(env), id = state.split('.')[0], doc = await fb.get('orders/' + id);
+  if (!doc || !doc.sq || doc.sq.state !== state) return {ok: true, paid: false, known: false};
+  const done = d => ({ok: true, paid: true, num: d.num, tip: d.tip || 0, total: d.total, txn: d.sqTxn});
+  if (doc.sqTxn && doc.sqTxn !== 'manual') return done(doc);
+  let o = order || null;
+  if (!o && /^[\w-]{10,64}$/.test(txn || '')) {
+    const r = await fetch(sqBase(env) + '/v2/orders/' + txn, {headers: {authorization: 'Bearer ' + env.SQUARE_TOKEN, 'square-version': '2025-01-23'}});
+    const x = r.ok ? (await r.json()).order : null;
+    // an id from the address bar only counts if it is our sale: same note, or same amount and just now
+    if (x && x.location_id === env.SQUARE_LOCATION && ((JSON.stringify(x).match(MARK) || [])[1] === state ||
+      (!MARK.test(JSON.stringify(x)) && cents(x.total_money) - cents(x.total_tip_money) === doc.sq.amt && Date.parse(x.created_at) > doc.sq.at - 60e3))) o = x;
+  }
+  if (!o) o = (await recentOrders(env)).find(x => (JSON.stringify(x).match(MARK) || [])[1] === state) || null;
+  if (!o || !paidTenders(o).length || o.state === 'CANCELED') {
+    if (fail && !doc.sqTxn) await fb.patch('orders/' + id, {sqFail: String(fail).slice(0, 60)});
+    return {ok: true, paid: false, known: true, num: doc.num};
+  }
+  const now = Date.now(), more = cents(o.total_tip_money);   // a tip added inside the Square app, on top of ours
+  const p = {pay: 'card', sqTxn: o.id, tip: (doc.sq.tip || 0) + more, total: doc.sq.amt + more, paidAt: now, sqFail: null};
+  // a new sale goes to the kitchen now; an order that was already there only becomes paid
+  if (!doc.sq.ord && (doc.status === 'paying' || (doc.status === 'void' && doc.sqCancel))) Object.assign(p, {status: 'cooking', at_cooking: now, at: now, sqCancel: false});
+  await fb.patch('orders/' + id, p);
+  return done({...doc, ...p});
 }
 
 function fromSquare(o, id, now) {
@@ -386,6 +441,7 @@ async function firebase(env) {
   const call = async (u, init) => { const r = await fetch(u, {headers: h, ...init}); const j = await r.json(); if (!r.ok) throw bad('Database: ' + ((j.error && j.error.message) || r.status), 'db_error', 500); return j; };
   return {
     async get(path) { const r = await fetch(`${base}/${path}`, {headers: h}); if (r.status === 404) return null; const j = await r.json(); return fromFS({mapValue: {fields: j.fields || {}}}); },
+    async patch(path, p) { await call(`${base}/${path}?${Object.keys(p).map(k => 'updateMask.fieldPaths=' + k).join('&')}&currentDocument.exists=true`, {method: 'PATCH', body: JSON.stringify({fields: toFS(p).mapValue.fields})}); },
     async voidOrder(id) { await call(`${base}/orders/${id}?updateMask.fieldPaths=status&updateMask.fieldPaths=at_void&currentDocument.exists=true`, {method: 'PATCH', body: JSON.stringify({fields: toFS({status: 'void', at_void: Date.now()}).mapValue.fields})}); },
     // claim the next order number and save the order in one transaction, retrying if two land at once
     async saveWithNumber(o) {

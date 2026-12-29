@@ -41,7 +41,10 @@ Go-live: **Friday Jan 1, 2027**. Square stays the card processor.
 - Kitchen ticket colors (`kKind`): DoorDash red, to go / pickup / phone green, for here blue. The clock shows the wait: yellow over 5 min, white with red over 10.
 
 ## Payments
-- Counter: customer screen → Square app via Point of Sale API (`square-commerce-v1://`), callback back to this site. Total includes our tip; Square's own tipping gets turned off on go-live day.
+- Counter: the sale is saved first as `orders/{id}` with `status:'paying'` and `sq:{state,amt,tip,at,ord}`, then the Square app opens (`square-commerce-v1://`) with `SLP:<state>` in the note.
+  iPadOS always sends Square's answer to **Safari**, never to the home screen app, so nothing depends on it: the app asks the worker (`GET /settle?state=`), which finds the payment at Square
+  by that note or by transaction id and moves the sale to `cooking`. The worker cron does the same every minute. Safari shows a "go back to the app" page (`SQ.landing`).
+  Screens must ignore `status:'paying'` (filtered in `subscribeDay`). Our total includes the tip; a tip added inside Square is added on top of ours. `clear_default_fees` keeps Square from adding tax twice.
 - Online: Square Web Payments SDK card form in the store checkout → `worker` `/pay`. Off until `square-config.js` `workerUrl` is set.
 
 - Store checkout: one attempt = one `key`. After a dropped connection the same request is sent again (`S.pend`, `sendPay`) and the worker returns the order it already made, so nobody is

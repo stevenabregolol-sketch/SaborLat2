@@ -504,6 +504,13 @@ body.pos .brand small{color:#9ba6b4}
 body.pos .top .ut{color:#aab4c1;text-transform:uppercase;letter-spacing:.05em;font-weight:700;font-size:19px;border-bottom-color:transparent}
 body.pos .top .ut.on{color:#fff;border-bottom-color:var(--sun)}
 body.pos .sync{color:#9ba6b4}
+.cu-chk{margin-top:18px}.cu-chk h2{margin:10px 0 4px;font-size:30px}.cu-chk p{margin:0;font-size:18px}
+.cu-stf{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:26px}.cu-stf b{font-size:15px;opacity:.75;width:100%}
+.cu-stf button{min-height:52px;padding:0 18px;border:0;border-radius:14px;background:#ffffffe6;color:#0f1d3a;font:800 17px "Nunito Sans",system-ui,sans-serif;cursor:pointer}
+#sqLand{position:fixed;inset:0;z-index:999;background:#1450c4;color:#fff;display:grid;place-items:center;padding:24px;text-align:center;font-family:"Nunito Sans",system-ui,sans-serif}
+#sqLand.bad{background:#a3221c}#sqLand i{display:grid;place-items:center;width:110px;height:110px;margin:0 auto 18px;border-radius:50%;background:#ffcf33;color:#14181d;font:900 64px/1 system-ui}
+#sqLand h1{font-size:44px;margin:0 0 10px;font-weight:900}#sqLand p{font-size:24px;max-width:26ch;margin:0 auto 18px;line-height:1.35}#sqLand small{font-size:17px;opacity:.85}
+.wcard{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:0 0 10px;padding:12px 16px;border-radius:8px;background:#fff3c9;color:#3a2e00;font-size:17px;font-weight:700}.wcard span{flex:1;min-width:180px}
 .fsb{width:46px;height:46px;border:0;border-radius:6px;background:#262d35;color:#fff;display:grid;place-items:center;cursor:pointer;flex:none}
 .fsb svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
 .fsb .out,.fsb.on .in{display:none}.fsb.on .out{display:block}.fsb.on{background:var(--sun);color:#14181d}
@@ -1139,6 +1146,7 @@ body.pos .charge{grid-template-columns:1.4fr 1fr!important}
   <button type="submit">Sign in</button><p class="err" id="lgErr"></p>
   <p style="color:#8b96a3;font-size:14px;text-align:center;margin:0">This screen stays signed in. You only do this once per device.</p>
 </form></div>
+<div id="sqLand" hidden></div>
 <dialog id="doneDlg">
   <div class="dh"><div></div><button class="x" data-close="doneDlg" aria-label="Close">×</button></div>
   <div class="db" id="dBody"></div>
@@ -1204,6 +1212,10 @@ const secItems = s => s.subs.flatMap(c => c.items);
 let SL = 'en';
 try { SL = localStorage.getItem('sabor-pos-lang') || 'en'; } catch {}
 const PES = {
+  'Staff': 'Personal', 'Square says it was paid': 'Square dice que se pagó', 'Card did not go through': 'La tarjeta no pasó', 'You can close this Safari tab.': 'Puedes cerrar esta pestaña de Safari.',
+  'The card was not charged': 'No se cobró la tarjeta', 'Go back to the Sabor Latino app. The order is on its way to the kitchen.': 'Regresa a la app de Sabor Latino. La orden va para la cocina.', 'Go back to the Sabor Latino app and try again.': 'Regresa a la app de Sabor Latino e intenta otra vez.', 'It is in the kitchen. Go back to the Sabor Latino app.': 'Ya está en la cocina. Regresa a la app de Sabor Latino.',
+  'Not connected. Check the Wi-Fi and try again. Nothing was charged.': 'Sin conexión. Revisa el Wi-Fi e intenta otra vez. No se cobró nada.', 'Could not save. Nothing was charged. Try again.': 'No se pudo guardar. No se cobró nada. Intenta otra vez.',
+  'Waiting on a card': 'Esperando la tarjeta', 'Check': 'Revisar', 'Paid. Sent to the kitchen.': 'Pagada. Enviada a la cocina.', 'Square has no payment for it yet': 'Square todavía no tiene ese pago',
   'Print quote': 'Imprimir cotización', 'Print again': 'Imprimir otra vez', 'Could not open the printer': 'No se pudo abrir la impresora', 'Clear': 'Limpiar', 'Undo clear': 'Deshacer', 'Cancel': 'Cancelar',
   'Next': 'Sigue', 'Glass bottle': 'Botella de vidrio', 'Glass bottle instead': 'En botella de vidrio',
   'Card approved': 'Tarjeta aprobada', 'Card payments only work on the iPad with the Square app': 'Los pagos con tarjeta solo funcionan en el iPad con la app de Square', 'Card payment canceled in Square': 'Pago con tarjeta cancelado en Square', 'Square could not take the card. Try again.': 'Square no pudo cobrar la tarjeta. Intente otra vez.', 'Square says a card was charged, but this screen lost the sale. Check Square transactions.': 'Square cobró una tarjeta, pero esta pantalla perdió la venta. Revise las transacciones en Square.',
@@ -1337,7 +1349,7 @@ const saveLocal = () => {
   local.orders = local.orders.filter(o => o.at > cut);
   try { localStorage.setItem(LS, JSON.stringify(local)); } catch {}
 };
-const localDay = d => local.orders.filter(o => o.day === d);
+const localDay = d => local.orders.filter(o => o.day === d && o.status !== 'paying');
 orders = localDay(today());
 window.addEventListener('storage', e => {
   if (e.key !== LS || db) return;
@@ -1380,7 +1392,9 @@ function subscribeDay(day) {
   const timer = setTimeout(() => setSync('slow'), 10000);
   unsubOrders = db.collection('orders').where('day', '==', day).onSnapshot(snap => {
     if (!snap.metadata.fromCache) { clearTimeout(timer); setSync('live'); }
-    orders = snap.docs.map(d => d.data()).filter(Boolean);
+    const all = snap.docs.map(d => d.data()).filter(Boolean);
+    S.waiting = all.filter(o => o.status === 'paying'); orders = all.filter(o => o.status !== 'paying');
+    SQ.watch(all);
     onOrders();
   }, () => { clearTimeout(timer); setSync('local'); });
 }
@@ -1470,7 +1484,7 @@ async function exportMonth() {
   const ym = (S.salesDay || today()).slice(0, 7), btn = $('#sExport');
   if (btn) { btn.disabled = true; btn.textContent = p('Getting orders…'); }
   try {
-    const list = await monthOrders(ym);
+    const list = (await monthOrders(ym)).filter(o => o.status !== 'paying');
     const q = v => { const t = String(v == null ? '' : v); return /[",\n]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t; };
     const c = v => (v / 100).toFixed(2);
     const head = ['Date', 'Time', 'Order', 'From', 'Type', 'Name', 'Phone', 'Items', 'Subtotal', 'Tax', 'Tip', 'Total', 'Paid', 'Status'];
@@ -1852,55 +1866,138 @@ function ticketReady(needType) {
   return true;
 }
 let P = null;
-/* ---------- Square app hand-off (Point of Sale API, iPad web) ---------- */
+/* ---------- Square app hand-off (Point of Sale API, iPad web) ----------
+   1. The sale is saved first, with status 'paying' (no screen treats it as an order yet).
+   2. The Square app opens and takes the card. The note carries SLP:<state>.
+   3. Square always answers in Safari, even when the register runs from the home screen icon, and those two share nothing.
+      So this app does not wait for that answer: it asks our server, which looks the payment up at Square. The server also
+      checks by itself every minute, so a charged card always ends up in the kitchen. */
 const SQ = {
-  KEY: 'sabor-sq-pending',
+  KEY: 'sabor-sq-pending', busy: false, timer: 0,
   // with Square set up, never fake an approval: every card sale goes through the Square app
   live: () => !!(window.SQUARE && SQUARE.appId),
   ios: () => /iPad|iPhone|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1),
-  send(total) {
+  pend: () => { try { return JSON.parse(localStorage.getItem(SQ.KEY)); } catch { return null; } },
+  drop() { clearTimeout(SQ.timer); try { localStorage.removeItem(SQ.KEY); } catch {} },
+  async send() {
+    if (SQ.busy || !P) return;
     if (!SQ.ios()) { CUST.cancel(); toast(p('Card payments only work on the iPad with the Square app')); return; }
-    const state = uid();
-    const pend = {state, at: Date.now(), P: {...P, timer: 0}, cart: S.cart, type: S.type, name: $('#tName').value, view: S.view};
-    try { localStorage.setItem(SQ.KEY, JSON.stringify(pend)); } catch { toast(p('Could not save. Try again.')); return; }
+    if (!db && window.FB_CONFIG) { CUST.cancel(); toast(p('Not connected. Check the Wi-Fi and try again. Nothing was charged.')); return; }
+    SQ.busy = true; CUST.stage('open');
+    const {tip, total} = payTotal(), was = P.ord, id = was ? was.id : uid(), num = was ? was.num : P.num || await claimNum(id);
+    const rnd = [...crypto.getRandomValues(new Uint8Array(10))].map(b => b.toString(36).padStart(2, '0')).join('');
+    const sq = {state: id + '.' + rnd, amt: total, tip, at: Date.now(), ord: !!was};
+    try {
+      if (was) await SQ.write(id, {sq, sqFail: null});
+      else await addOrder({...saleOrder('card'), id, num, status: 'paying', sq});
+    } catch { SQ.busy = false; CUST.cancel(); toast(p('Could not save. Nothing was charged. Try again.')); return; }
+    if (!P) { SQ.busy = false; return; }
+    P.num = num;
+    try { localStorage.setItem(SQ.KEY, JSON.stringify({state: sq.state, id, num, at: sq.at, P: {...P, timer: 0}, cart: S.cart, type: S.type, name: $('#tName').value, view: S.view})); } catch {}
     const data = {amount_money: {amount: String(total), currency_code: 'USD'}, callback_url: location.origin + location.pathname,
-      client_id: SQUARE.appId, version: '1.3', state, notes: 'Sabor Latino ' + (pend.name || ''),
-      options: {supported_tender_types: ['CREDIT_CARD', 'SQUARE_GIFT_CARD', 'CARD_ON_FILE'], auto_return: true, skip_receipt: true}};
+      client_id: SQUARE.appId, version: '1.3', state: sq.state, notes: 'Sabor Latino #' + num + ' SLP:' + sq.state,
+      options: {supported_tender_types: ['CREDIT_CARD', 'SQUARE_GIFT_CARD', 'CARD_ON_FILE'], clear_default_fees: true, auto_return: true, skip_receipt: true}};
+    SQ.busy = false;
     location.href = 'square-commerce-v1://payment/create?data=' + encodeURIComponent(JSON.stringify(data));
+    SQ.timer = setTimeout(() => SQ.look(), 6000);
   },
-  // Square opens our page again with ?data={...}
-  async resume() {
-    const q = new URLSearchParams(location.search).get('data');
-    if (!q) return;
+  async write(id, x) { if (db) await db.doc('orders/' + id).update(x); else await patchOrder(id, x); },
+  async ask(state, extra) {
+    try {
+      const r = await fetch(SQUARE.workerUrl.replace(/\/$/, '') + '/settle?state=' + encodeURIComponent(state) + (extra || ''), {cache: 'no-store'});
+      return r.ok ? await r.json() : null;
+    } catch { return null; }
+  },
+  // put the sale back on screen, for when the iPad reloaded the app in the meantime
+  restore(d) {
+    if (!P) { S.cart = d.cart || []; S.type = d.type; $('#tName').value = d.name || ''; P = {...d.P, num: d.num}; renderRegister(); }
+    if (!$('#payScr').open) { const tp = P.tipPct, ta = P.tipAmt; CUST.open(); P.tipPct = tp; P.tipAmt = ta; }
+  },
+  // back from Square: ask until we know
+  async look() {
+    clearTimeout(SQ.timer);
+    const d = SQ.pend(); if (!d || SQ.asking) return;
+    if (document.hidden) return;
+    if (Date.now() - d.at > 6 * 3600e3) { SQ.drop(); return; }
+    SQ.restore(d); CUST.stage('check');
+    SQ.asking = true; const r = await SQ.ask(d.state); SQ.asking = false;
+    const now = SQ.pend(); if (!now || now.state !== d.state) return;
+    if (r && r.paid) return SQ.finish(d, r);
+    SQ.timer = setTimeout(() => SQ.look(), 3000);
+  },
+  async finish(d, r) {
+    if (SQ.last === d.state) return;
+    SQ.last = d.state; SQ.drop(); try { localStorage.setItem('sabor-sq-done', d.state); } catch {}
+    SQ.restore(d);
+    const was = P.ord, sale = was ? {...was} : saleOrder('card');
+    const o = {...sale, id: d.id, num: d.num, pay: 'card', tip: r.tip, total: r.total, sqTxn: r.txn};
+    if (!db) await patchOrder(d.id, was ? {pay: 'card', tip: r.tip, total: r.total, sqTxn: r.txn, paidAt: Date.now()} : {status: 'cooking', at_cooking: Date.now(), tip: r.tip, total: r.total, sqTxn: r.txn});
+    if (!was) { S.cart = []; $('#tName').value = ''; S.type = null; renderRegister(); }
+    saleDone(o, 'card', !!was);
+  },
+  // this same browser got Square's answer, or staff looked at the Square app: mark it paid from here
+  async mark(d, txn) {
+    const {tip, total} = {tip: (d.P.tipAmt != null ? d.P.tipAmt : Math.round(d.P.sub * d.P.tipPct / 100)), total: 0};
+    const all = d.P.sub + d.P.tax + tip, now = Date.now();
+    try { await SQ.write(d.id, {pay: 'card', tip, total: all, sqTxn: txn, paidAt: now, ...(d.P.ord ? {} : {status: 'cooking', at_cooking: now, at: now})}); }
+    catch { toast(p('Could not save. Try again.')); return; }
+    await SQ.finish(d, {tip, total: all, txn});
+  },
+  // the card did not go through: one last look at Square, then back to choosing
+  async cancel(quiet) {
+    const d = SQ.pend(); if (!d) return false;
+    clearTimeout(SQ.timer);
+    const r = await SQ.ask(d.state);
+    if (r && r.paid) { await SQ.finish(d, r); return true; }
+    SQ.drop();
+    try { await SQ.write(d.id, d.P.ord ? {sqCancel: true} : {status: 'void', at_void: Date.now(), sqCancel: true}); } catch {}
+    SQ.restore(d); CUST.close();
+    P.stage = 'choose'; P.tipPct = 0; P.tipAmt = null; renderPay(); if (!$('#payDlg').open) $('#payDlg').showModal();
+    if (!quiet) toast(p('Card payment canceled in Square'));
+    return true;
+  },
+  // the waiting sale changed in the database (the server found the payment, or Square reported a problem)
+  watch(all) {
+    const d = SQ.pend(); if (!d) return;
+    const o = all.find(x => x.id === d.id); if (!o || !o.sq || o.sq.state !== d.state) return;
+    if (o.sqTxn) SQ.finish(d, {tip: o.tip || 0, total: o.total, txn: o.sqTxn});
+    else if (o.sqFail && !SQ.failed) { SQ.failed = true; SQ.cancel(true).then(() => { SQ.failed = false; toast(p(o.sqFail === 'payment_canceled' ? 'Card payment canceled in Square' : 'Square could not take the card. Try again.')); }); }
+  },
+  answer() {
+    const q = new URLSearchParams(location.search).get('data'); if (!q) return null;
     history.replaceState(null, '', location.pathname + location.hash);
-    let r = {}, pend = null;
-    try { r = JSON.parse(q); } catch {}
-    try { pend = JSON.parse(localStorage.getItem(SQ.KEY)); } catch {}
-    localStorage.removeItem(SQ.KEY);
-    try { if (pend) localStorage.setItem('sabor-sq-done', pend.state); } catch {}
-    if (!pend || pend.state !== r.state || Date.now() - pend.at > 30 * 60e3) { if (r.status === 'ok') toast(p('Square says a card was charged, but this screen lost the sale. Check Square transactions.')); return; }
-    S.cart = pend.cart || []; S.type = pend.type; $('#tName').value = pend.name || '';
-    P = pend.P; renderRegister();
-    if (r.status === 'ok') {
-      P.sqTxn = r.transaction_id || r.client_transaction_id || 'square';
-      const tp = P.tipPct, ta = P.tipAmt; CUST.open(); P.tipPct = tp; P.tipAmt = ta;  // open() resets the tip
-      await completeSale('card');
-    } else {
-      P.stage = 'choose'; P.tipPct = 0; P.tipAmt = null; renderPay(); $('#payDlg').showModal();
-      toast(p(r.error_code === 'payment_canceled' ? 'Card payment canceled in Square' : 'Square could not take the card. Try again.'));
+    try { return JSON.parse(q); } catch { return {}; }
+  },
+  // Square's answer when this browser is the one that sent the sale (register open in Safari)
+  async resume(r) {
+    const d = SQ.pend();
+    if (!r) { if (d) SQ.look(); return; }
+    SQ.restore(d);
+    if (r.status === 'ok') { const a = await SQ.ask(d.state, '&txn=' + encodeURIComponent(r.transaction_id || '')); if (a && a.paid) await SQ.finish(d, a); else await SQ.mark(d, r.transaction_id || r.client_transaction_id || 'square'); }
+    else { await SQ.cancel(true); toast(p(r.error_code === 'payment_canceled' ? 'Card payment canceled in Square' : 'Square could not take the card. Try again.')); }
+  },
+  // Square's answer in a browser that did not send it: the register is the home screen app. Pass it on and point back there.
+  async landing(r) {
+    const ok = r.status === 'ok', el = $('#sqLand'); el.hidden = false; el.classList.toggle('bad', !ok);
+    const say = (h, t) => { el.innerHTML = `<div><i>${ok ? '✓' : '!'}</i><h1>${esc(h)}</h1><p>${esc(t)}</p><small>${esc(p('You can close this Safari tab.'))}</small></div>`; };
+    say(p(ok ? 'Card approved' : 'The card was not charged'), p(ok ? 'Go back to the Sabor Latino app. The order is on its way to the kitchen.' : 'Go back to the Sabor Latino app and try again.'));
+    if (!r.state) return;
+    for (let k = 0; k < 6; k++) {
+      const a = await SQ.ask(r.state, ok ? '&txn=' + encodeURIComponent(r.transaction_id || '') : '&fail=' + encodeURIComponent(r.error_code || 'error'));
+      if (a && a.paid && ok) { say(p('Order #') + a.num + ' ' + p('is paid'), p('It is in the kitchen. Go back to the Sabor Latino app.')); return; }
+      if (a && !ok) return;
+      await new Promise(z => setTimeout(z, 2500));
     }
   }
 };
-// the tab that sent the sale to Square goes back to a clean register once Square has answered in the new tab
+// the tab that sent the sale to Square goes back to a clean register once the sale was finished in another tab
 function sqLeftover() {
-  if (!P || !$('#payScr').open) return;
-  let pending = null; try { pending = localStorage.getItem(SQ.KEY); } catch {}
-  if (pending) return;
+  if (!P || !P.num || !$('#payScr').open || SQ.pend() || SQ.busy || $('#payScr').classList.contains('thx')) return;
   CUST.close(); if ($('#payDlg').open) $('#payDlg').close();
   P = null; S.cart = []; S.type = null; $('#tName').value = ''; renderRegister();
 }
 addEventListener('storage', e => { if (e.key === 'sabor-sq-done') sqLeftover(); });
-document.addEventListener('visibilitychange', () => { if (!document.hidden) sqLeftover(); });
+for (const ev of ['visibilitychange', 'pageshow', 'focus']) (ev === 'visibilitychange' ? document : window).addEventListener(ev, () => { if (!document.hidden && S.view !== 'order') { if (SQ.pend()) SQ.look(); else sqLeftover(); } });
 function openPay(method, ord) {
   const tt = ord || totals(S.cart);
   P = {method, stage: 'choose', tendered: 0, tipPct: 0, sub: tt.sub, tax: tt.tax, ord: ord || null};
@@ -1941,36 +2038,41 @@ function renderPay() {
     $('#pFoot').innerHTML = `<button class="btn ghost" style="flex:1" data-act="cancelreader">${p('Cancel')}</button>`;
   }
 }
+function saleOrder(pay) {
+  const {tip, total} = payTotal();
+  return {id: uid(), num: 0, day: today(), at: Date.now(), source: 'pos', type: S.type, name: $('#tName').value.trim().slice(0, 40), phone: '', pickup: '',
+      lines: S.cart.map(({key, missing, ...l}) => l.custom ? {id: 'custom', name: l.name, qty: l.qty, unit: l.unit, total: l.unit * l.qty, mods: [], note: '', custom: true} : Object.keys(l.ing || {}).length ? {...M.priceLine(l), ing: l.ing} : M.priceLine(l)), sub: P.sub, tax: P.tax, tip, total, pay, status: 'cooking', at_cooking: Date.now()};
+}
 async function completeSale(pay) {
   const {tip, total} = payTotal();
   let o;
   if (P.ord) {
     // paying for an order that was sent earlier without charging
     const ch = {pay, tip, total, paidAt: Date.now()};
-    if (pay === 'card' && P.sqTxn) ch.sqTxn = P.sqTxn;
     if (pay === 'cash') { ch.tendered = P.tendered; ch.change = P.tendered - total; }
     await patchOrder(P.ord.id, ch);
     o = {...P.ord, ...ch};
   } else {
-    o = {id: uid(), num: 0, day: today(), at: Date.now(), source: 'pos', type: S.type, name: $('#tName').value.trim().slice(0, 40), phone: '', pickup: '',
-      lines: S.cart.map(({key, missing, ...l}) => l.custom ? {id: 'custom', name: l.name, qty: l.qty, unit: l.unit, total: l.unit * l.qty, mods: [], note: '', custom: true} : Object.keys(l.ing || {}).length ? {...M.priceLine(l), ing: l.ing} : M.priceLine(l)), sub: P.sub, tax: P.tax, tip, total, pay, status: 'cooking', at_cooking: Date.now()};
+    o = saleOrder(pay);
     if (pay === 'later') {
       o.pay = 'unpaid'; o.callin = true; o.type = 'Call-in';
       o.name = $('#cName').value.trim().slice(0, 40); o.phone = $('#cPhone').value.trim().slice(0, 20); o.pickup = $('#cWhen').value;
     }
     if (pay === 'send') o.pay = 'unpaid';
     if (pay === 'cash') { o.tendered = P.tendered; o.change = P.tendered - total; }
-    if (pay === 'card' && P.sqTxn) o.sqTxn = P.sqTxn;
     o.num = await claimNum(o.id);
     try { await addOrder(o); } catch (e) { fail(e); P.stage = 'choose'; if ($('#payScr').open) CUST.close(); renderPay(); if (!$('#payDlg').open) $('#payDlg').showModal(); return; }
     S.cart = []; $('#tName').value = ''; S.type = null;
     renderRegister();
   }
-  $('#payDlg').close();
-  const head = P.ord ? p('Order #') + o.num + ' ' + p('is paid') : p('Order #') + o.num + ' ' + p('sent to the kitchen');
+  saleDone(o, pay, !!P.ord);
+}
+function saleDone(o, pay, was) {
+  if ($('#payDlg').open) $('#payDlg').close();
+  const head = was ? p('Order #') + o.num + ' ' + p('is paid') : p('Order #') + o.num + ' ' + p('sent to the kitchen');
   const sub = pay === 'cash' ? `<p style="font-size:24px;font-weight:900;margin-top:10px">${p('Change due:')} ${money(o.change)}</p>`
     : pay === 'later' || pay === 'send' ? `<p style="font-size:18px;font-weight:800;margin-top:8px;color:#a3221c">${p('Not paid yet. Take payment when they pick up.')}</p>`
-    : `<p class="mut" style="margin-top:6px">${p(P.sqTxn ? 'Card approved' : 'Card approved (demo)')}</p>`;
+    : `<p class="mut" style="margin-top:6px">${p(o.sqTxn ? 'Card approved' : 'Card approved (demo)')}</p>`;
   $('#dBody').innerHTML = `<div style="text-align:center"><span class="spr big" aria-hidden="true"></span><h2 class="dsp" style="font-size:30px;color:var(--blue)">${head}</h2>${sub}</div>
     <div class="rcw"><img class="rlogo" src="img/receipt-logo.png" alt="Sabor Latino"><pre class="rc" id="rcpt"></pre></div><p class="note">${p('Ask if they want a receipt. It prints only when you tap Print ticket.')}</p>`;
   $('#rcpt').textContent = receipt(o);
@@ -2059,13 +2161,15 @@ function renderBoard() {
   const list = S.ofil === 'active' ? [...active].sort((a, b) => a.at - b.at)
     : S.ofil === 'done' ? [...done].sort((a, b) => b.at - a.at)
     : [...live].sort((a, b) => (rank[a.status] === 3) - (rank[b.status] === 3) || b.at - a.at);
-  $('#board').innerHTML = list.map(orderRow).join('') || `<div class="hint"><span class="spr side" aria-hidden="true"></span>${S.ofil === 'active' ? p('HINT') : p('No orders.')}</div>`;
+  // a card sale Square has not confirmed yet: shown here so it can never disappear quietly
+  const wait = (S.waiting || []).filter(o => o.sq && Date.now() - o.sq.at > 60e3).map(o => `<div class="wcard"><span>${p('Waiting on a card')}: #${o.num}${o.name ? ' · ' + esc(o.name) : ''} · ${money(o.sq.amt)}</span><button class="btn sun sm" data-act="sqchk" data-s="${esc(o.sq.state)}">${p('Check')}</button><button class="btn ghost sm" data-act="sqvoid" data-id="${esc(o.id)}" data-s="${esc(o.sq.state)}">${p('Card did not go through')}</button></div>`).join('');
+  $('#board').innerHTML = wait + list.map(orderRow).join('') || `<div class="hint"><span class="spr side" aria-hidden="true"></span>${S.ofil === 'active' ? p('HINT') : p('No orders.')}</div>`;
 }
 
 /* ---------- sales ---------- */
 function renderSales() {
   const isToday = S.salesDay === today();
-  const all = (isToday ? orders : (S.salesOther || [])).filter(o => o.status !== 'void');
+  const all = (isToday ? orders : (S.salesOther || [])).filter(o => o.status !== 'void' && o.status !== 'paying');
   const list = all.filter(o => o.pay !== 'unpaid' && o.pay !== 'doordash'), dds = all.filter(o => o.pay === 'doordash'), open = all.filter(o => o.pay === 'unpaid');
   const sum = f => list.reduce((a, o) => a + f(o), 0);
   const net = sum(o => o.sub), n = list.length, tips = sum(o => o.tip || 0), tax = sum(o => o.tax);
@@ -2521,10 +2625,10 @@ $('#itemDlg').addEventListener('close', () => {
 const CUST = (() => {
   const dlg = $('#payScr'), sky = $('#custSky'), sunC = $('#custSun'), main = $('#custMain'), rc = $('#custRc'), thx = $('#custThx');
   const W = {
-    en: {total: 'Your total', tipQ: 'Leave a tip?', none: 'No tip', other: 'Other', otherL: 'Tip amount', add: 'Add tip', back: 'Back', tap: 'Tap or insert your card', tapS: 'Use the card reader. Phones and watches work too.',
+    en: {total: 'Your total', tipQ: 'Leave a tip?', none: 'No tip', other: 'Other', otherL: 'Tip amount', add: 'Add tip', back: 'Back', tap: 'Tap or insert your card', tapS: 'Use the card reader. Phones and watches work too.', chk: 'Checking your payment…', chkS: 'This takes a few seconds.',
       withTip: t => `Includes a ${t} tip`, noTipL: 'No tip', change: 'Change tip', order: 'Your order', sub: 'Subtotal', tax: 'Tax', tip: 'Tip', total2: 'Total', ok: 'Approved',
       thx: n => n ? `Gracias, ${n}!` : 'Gracias!', num: n => `Order #${n} · we'll call your number when it's ready`},
-    es: {total: 'Su total', tipQ: '¿Desea dejar propina?', none: 'Sin propina', other: 'Otra', otherL: 'Cantidad de propina', add: 'Agregar propina', back: 'Regresar', tap: 'Acerque o inserte su tarjeta', tapS: 'Use el lector de tarjetas. También sirve el celular o el reloj.',
+    es: {total: 'Su total', tipQ: '¿Desea dejar propina?', none: 'Sin propina', other: 'Otra', otherL: 'Cantidad de propina', add: 'Agregar propina', back: 'Regresar', tap: 'Acerque o inserte su tarjeta', tapS: 'Use el lector de tarjetas. También sirve el celular o el reloj.', chk: 'Revisando su pago…', chkS: 'Tarda unos segundos.',
       withTip: t => `Incluye ${t} de propina`, noTipL: 'Sin propina', change: 'Cambiar propina', order: 'Su orden', sub: 'Subtotal', tax: 'Impuesto', tip: 'Propina', total2: 'Total', ok: 'Aprobado',
       thx: n => n ? `¡Gracias, ${n}!` : '¡Gracias!', num: n => `Orden #${n} · le llamamos por su número cuando esté lista`}};
   let L = 'en', stage = 'tip', typed = '', thxT = 0, sunReady = false, raf = 0;
@@ -2561,7 +2665,7 @@ const CUST = (() => {
   }
   function renderRc() {
     const {tip, total} = payTotal();
-    rc.innerHTML = `<h3>${w().order}</h3><div class="ls">${items()}</div><div class="t"><span>${w().sub}</span><span>${money(P.sub)}</span><span>${w().tax}</span><span>${money(P.tax)}</span>${stage === 'pay' ? `<span>${w().tip}</span><span>${money(tip)}</span>` : ''}<span class="g">${w().total2}</span><span class="g">${money(total)}</span></div>`;
+    rc.innerHTML = `<h3>${w().order}</h3><div class="ls">${items()}</div><div class="t"><span>${w().sub}</span><span>${money(P.sub)}</span><span>${w().tax}</span><span>${money(P.tax)}</span>${stage === 'pay' || stage === 'open' || stage === 'check' ? `<span>${w().tip}</span><span>${money(tip)}</span>` : ''}<span class="g">${w().total2}</span><span class="g">${money(total)}</span></div>`;
   }
   function render() {
     dlg.querySelectorAll('.cu-lang button').forEach(b => { b.classList.toggle('on', b.dataset.l === L); b.setAttribute('aria-pressed', b.dataset.l === L); });
@@ -2573,7 +2677,10 @@ const CUST = (() => {
     } else if (stage === 'other') {
       const v = typed ? Number(typed) : 0;
       main.innerHTML = `<p class="cu-lab">${w().otherL}</p><div class="cu-amt">${money(Math.round(v * 100))}</div><div class="cu-pad">${['1', '2', '3', '4', '5', '6', '7', '8', '9', '.', '0', '⌫'].map(k => `<button data-act="cukey" data-k="${k}" aria-label="${k === '⌫' ? 'Delete' : k}">${k}</button>`).join('')}<button class="ok" data-act="cuotherok">${w().add}</button></div><button class="cu-link" data-act="cuchange">${w().back}</button>`;
-    } else if (stage === 'pay' || stage === 'ok') {
+    } else if (stage === 'check') {
+      main.innerHTML = `<p class="cu-lab">${w().total}</p><div class="cu-amt">${money(total)}</div><div class="cu-chk"><div class="cu-wait" aria-hidden="true"><i></i><i></i><i></i></div><h2>${w().chk}</h2><p>${w().chkS}</p></div>
+        <div class="cu-stf"><b>${p('Staff')}</b><button data-act="sqyes">${p('Square says it was paid')}</button><button data-act="cucancel">${p('Card did not go through')}</button></div>`;
+    } else if (stage === 'pay' || stage === 'ok' || stage === 'open') {
       main.innerHTML = `<p class="cu-lab">${w().total}</p><div class="cu-amt">${money(total)}</div><p class="cu-sub">${tip ? w().withTip(money(tip)) : w().noTipL}</p>
         <div class="cu-tap"><div class="cu-card" aria-hidden="true"><s></s><i></i></div><div><h2>${stage === 'ok' ? w().ok + ' ✓' : w().tap}</h2><p>${stage === 'ok' ? '' : w().tapS}</p></div></div>
         ${stage === 'pay' ? `<div class="cu-wait" aria-hidden="true"><i></i><i></i><i></i></div><button class="cu-link" data-act="cuchange">${w().change}</button>` : ''}`;
@@ -2581,7 +2688,7 @@ const CUST = (() => {
   }
   function startReader() {
     clearTimeout(P.timer);
-    if (SQ.live()) { P.timer = setTimeout(() => { if (P && stage === 'pay') SQ.send(payTotal().total); }, 900); return; }
+    if (SQ.live()) { P.timer = setTimeout(() => { if (P && stage === 'pay') SQ.send(); }, 900); return; }
     // demo: the card reader answers after a moment; the live version waits for Square's approval
     P.timer = setTimeout(() => { if (!P || stage !== 'pay') return; stage = 'ok'; render(); setTimeout(() => completeSale('card'), 500); }, 3200);
   }
@@ -2605,7 +2712,8 @@ const CUST = (() => {
   }
   function otherOk() { const v = Math.round((Number(typed) || 0) * 100); P.tipAmt = Math.min(v, 99999); P.tipPct = 0; stage = 'pay'; render(); startReader(); }
   function change() { clearTimeout(P && P.timer); stage = 'tip'; render(); }
-  function cancel() { if (P) clearTimeout(P.timer); close(); if (P) { P.stage = 'choose'; P.tipPct = 0; P.tipAmt = null; renderPay(); $('#payDlg').showModal(); } }
+  function cancel() { if (P) clearTimeout(P.timer); if (SQ.pend()) { SQ.cancel(); return; } close(); if (P) { P.stage = 'choose'; P.tipPct = 0; P.tipAmt = null; renderPay(); $('#payDlg').showModal(); } }
+  function setStage(x) { if (!P || !dlg.open || stage === x) return; stage = x; render(); }
   function lang(l) { L = l === 'es' ? 'es' : 'en'; render(); }
   function thanks(o, after) {
     dlg.classList.add('thx'); drawSky('dusk');
@@ -2618,7 +2726,7 @@ const CUST = (() => {
   }
   dlg.addEventListener('cancel', e => { e.preventDefault(); if (!dlg.classList.contains('thx')) cancel(); });
   addEventListener('resize', () => { if (dlg.open) drawSky(dlg.classList.contains('thx') ? 'dusk' : 'day'); });
-  return {open, close, tip, other, key, otherOk, change, cancel, lang, thanks};
+  return {stage: setStage, open, close, tip, other, key, otherOk, change, cancel, lang, thanks};
 })();
 
 // every finished sale starts with the ticket not printed
@@ -2759,6 +2867,9 @@ document.addEventListener('click', e => {
   else if (a === 'cuotherok') CUST.otherOk();
   else if (a === 'cuchange') CUST.change();
   else if (a === 'cucancel') CUST.cancel();
+  else if (a === 'sqyes') { const d = SQ.pend(); if (d) { if (!b.dataset.sure) { b.dataset.sure = 1; clearTimeout(SQ.timer); b.textContent = p('Tap again to confirm'); setTimeout(() => SQ.look(), 6000); } else SQ.mark(d, 'manual'); } }
+  else if (a === 'sqchk') { SQ.ask(ds.s).then(r => toast(p(r && r.paid ? 'Paid. Sent to the kitchen.' : 'Square has no payment for it yet'))); }
+  else if (a === 'sqvoid') { if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = p('Tap again to confirm'); } else SQ.ask(ds.s).then(r => { if (r && r.paid) toast(p('Paid. Sent to the kitchen.')); else patchOrder(ds.id, {status: 'void', at_void: Date.now(), sqCancel: true}); }); }
   else if (a === 'culang') CUST.lang(ds.l);
   else if (a === 'phwhen') { S.phWhen = ds.w; renderPhone(totals(S.cart)); }
   else if (a === 'kgo') { const o = orders.find(x => x.id === ds.id); if (o && o.status !== ds.s) { patchOrder(ds.id, {status: ds.s, ['at_' + ds.s]: Date.now()}); if (ds.s === 'ready') toast(p('Order #') + o.num + ' · ' + p('Ready for pickup')); } }
@@ -2851,6 +2962,8 @@ $('#langDlg').addEventListener('cancel', e => { e.preventDefault(); setLang('en'
 /* ---------- start ---------- */
 onOrders();
 route();
-connect().then(() => SQ.resume()).catch(e => report('error', 'square resume ' + (e && e.message)));
+const sqBack = SQ.answer(), sqMine = SQ.pend();
+if (sqBack && !(sqMine && sqMine.state === sqBack.state)) SQ.landing(sqBack);
+else connect().then(() => SQ.resume(sqBack)).catch(e => report('error', 'square resume ' + (e && e.message)));
 }
 </script>
