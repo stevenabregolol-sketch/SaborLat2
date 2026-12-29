@@ -1159,8 +1159,8 @@ body.pos .charge{grid-template-columns:1.4fr 1fr!important}
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
 <script src="firebase-config.js"></script>
 <script src="square-config.js"></script>
-<script src="menu.js?v=fe09f882"></script>
-<script src="es.js?v=4a4894c7"></script>
+<script src="menu.js?v=04e9b124"></script>
+<script src="es.js?v=9c8f3076"></script>
 <script>
 /* report script errors to the shared database so problems on the iPad can be checked remotely */
 window.__errs = [];
@@ -1472,7 +1472,7 @@ async function exportMonth() {
 /* ---------- carts ---------- */
 const sig = l => l.id + '|' + JSON.stringify(l.picks) + '|' + l.note + '|' + JSON.stringify(l.ing || {});
 const TABN = {f1: ['Flavor', 'Sabor'], f2: ['Flavors', 'Sabores'], f2c: ['Flavors', 'Sabores'], f2z: ['Flavors', 'Sabores'], f6: ['Flavors', 'Sabores'], sd: ['Drink', 'Bebida'], sdp: ['Drink', 'Bebida'], sd16: ['Drink', 'Bebida'], glc: ['Drink', 'Bebida'],
-  gls: ['Flavor', 'Sabor'], coco: ['Flavor', 'Sabor'], cook: ['Flavor', 'Sabor'], eggs: ['Eggs', 'Huevos'], meat: ['Protein', 'Proteína'], side2: ['Sides', 'Acompañantes'], ssal: ['Salsa', 'Salsa'], salm: ['Side', 'Acompañante'], caf: ['Changes', 'Cambios']};
+  gls: ['Flavor', 'Sabor'], coco: ['Flavor', 'Sabor'], cook: ['Flavor', 'Sabor'], eggs: ['Eggs', 'Huevos'], meat: ['Protein', 'Proteína'], side2: ['Sides', 'Acompañantes'], ssal: ['Salsa', 'Salsa'], caf: ['Changes', 'Cambios']};
 const tabName = g => (TABN[g] || [M.groups[g].label, ES.groups[g]])[SL === 'es' ? 1 : 0];
 document.querySelector('#custDlg .pad10').innerHTML = ['1','2','3','4','5','6','7','8','9','C','0','⌫'].map(k => `<button data-act="ckey" data-k="${k}" class="${k === 'C' ? 'k-c' : ''}" aria-label="${k === '⌫' ? 'Delete' : k === 'C' ? 'Clear' : k}">${k}</button>`).join('');
 function renderCust() { $('#cAmt').textContent = money(S.cAmt); $('#custAdd').disabled = !S.cAmt; }
@@ -1492,7 +1492,7 @@ const ING = {
   'steak-bk': ['Ribeye steak', 'Eggs', 'House potatoes', 'Cheese on potatoes', 'White toast'],
   'croissant': ['Croissant', 'Bacon', 'American cheese', 'Egg'],
   'country': ['Plantains', 'Salsa', 'Curtido'],
-  'pupusa': ['Salsa', 'Curtido'], 'pup-meal': ['Salsa', 'Curtido'], 'two-horch': ['Salsa', 'Curtido'],
+  'pupusa': ['Salsa', 'Curtido'], 'pup-meal': ['Salsa', 'Curtido'], 'two-horch': ['Salsa', 'Curtido'], 'half-doz': ['Salsa', 'Curtido'], 'half-plant': ['Plantains', 'Salsa', 'Curtido'], 'dozen': ['Salsa', 'Curtido'],
   'tipico': ['Refried beans', 'Plantains', 'Eggs', 'Bacon', 'Sour cream', 'Handmade tortilla'],
   'asada-fries': ['Fries', 'Ribeye steak', 'Pinto beans', 'Shredded cheese', 'Pico de gallo', 'Sour cream', 'Ranch', 'Avocado'],
   'las': ['Chicken', 'Steak', 'Shrimp', 'Tortilla'],
@@ -1500,8 +1500,8 @@ const ING = {
   'bbq': ['Patty', 'American cheese', 'Bacon', 'Onion rings', 'BBQ sauce'],
   'house-bur': ['Rice', 'Beans', 'Pico de gallo', 'Avocado', 'Shredded cheese'],
   'caldo': ['Beef ribs', 'Potatoes', 'Squash', 'Cabbage', 'Corn', 'Rice', 'Tortillas', 'Lemon'],
-  'saborburger': ['Patty', 'American cheese', 'Lettuce', 'Tomato', 'Onion', 'Pickles', 'Ketchup', 'Mayo', 'Mustard'],
-  'double': ['Patties', 'American cheese', 'Lettuce', 'Tomato', 'Onion', 'Pickles', 'Ketchup', 'Mayo', 'Mustard'],
+  'saborburger': ['Patty', 'American cheese', 'Lettuce', 'Tomato', 'Raw onion', 'Pickles', 'Ketchup', 'Mayo', 'Mustard'],
+  'double': ['Patties', 'American cheese', 'Lettuce', 'Tomato', 'Raw onion', 'Pickles', 'Ketchup', 'Mayo', 'Mustard'],
   'baleada': ['Tortilla', 'Refried beans', 'Queso fresco', 'Sour cream', 'Avocado', 'Scrambled eggs'],
   'jalapeno': ['Patty', 'Grilled jalapeños', 'Grilled onions', 'Bacon', 'Pepper jack', 'Jalapeño sauce'],
   'ch-salad': ['Grilled chicken', 'Lettuce', 'Avocado', 'Tomato', 'Carrots', 'Shredded cheese', 'Dressing'],
@@ -1510,7 +1510,7 @@ const ING = {
   'banana-shake': ['Whipped cream'], 'straw-shake': ['Whipped cream']
 };
 // Spanish words from the Spanish handheld menu, for staff screens set to ES
-const ING_ES = {'Carne asada': 'Carne asada', 'Onions': 'Cebolla', 'Onion': 'Cebolla', 'Tomato': 'Tomate', 'Eggs': 'Huevos', 'Egg': 'Huevo', 'Shredded cheese': 'Queso rallado', 'House potatoes': 'Papas de la casa',
+const ING_ES = {'Carne asada': 'Carne asada', 'Onions': 'Cebolla', 'Onion': 'Cebolla', 'Raw onion': 'Cebolla cruda', 'Tomato': 'Tomate', 'Eggs': 'Huevos', 'Egg': 'Huevo', 'Shredded cheese': 'Queso rallado', 'House potatoes': 'Papas de la casa',
   'Mushrooms': 'Hongos', 'Bacon': 'Tocino', 'Sausage': 'Salchicha', 'Ham': 'Jamón', 'Plantains': 'Plátanos', 'Pinto beans': 'Frijoles pintos', 'Sour cream': 'Crema agria', 'Scrambled egg': 'Huevo revuelto',
   'Scrambled eggs': 'Huevos revueltos', 'American cheese': 'Queso americano', 'Lettuce': 'Lechuga', 'Mayo': 'Mayonesa', 'Sourdough': 'Pan sourdough', 'Sourdough bread': 'Pan sourdough', 'Beef patty': 'Carne de res',
   'Whipped cream': 'Crema batida', 'Caramel': 'Caramelo', 'Cheese on potatoes': 'Queso en las papas', 'Burrito tortilla': 'Tortilla de burrito', 'Ribeye steak': 'Ribeye', 'White toast': 'Pan blanco',
@@ -1544,7 +1544,7 @@ const ingLow = n => /^[A-ZÁÉÍÓÚÑ][a-záéíóúñ]/.test(n) && !/^(America
 // Online store: customers can take ingredients off, never the main part of the item (use the note for that).
 // Removals travel inside the line's picks as {_no: {'Tomato': 1}}. The payment server saves picks as they are,
 // so the kitchen gets them without any server change. priceLine() ignores the _no key: prices never move.
-const ING_MAIN = {'steak-om': ['Carne asada', 'Eggs'], 'mush-om': ['Mushrooms', 'Eggs'], 'sup-om': ['Eggs'], 'plantain-pl': ['Plantains'], 'bagel': ['Bagel'], 'full-bk': ['Sourdough'], 'bk-burger': ['Beef patty'],
+const ING_MAIN = {'steak-om': ['Carne asada', 'Eggs'], 'mush-om': ['Mushrooms', 'Eggs'], 'sup-om': ['Eggs'], 'plantain-pl': ['Plantains'], 'half-plant': ['Plantains'], 'bagel': ['Bagel'], 'full-bk': ['Sourdough'], 'bk-burger': ['Beef patty'],
   'pancake': ['Pancakes'], 'muffin': ['English muffin'], 'canadian': ['Pancakes'], 'mega': ['Burrito tortilla'], 'steak-bk': ['Ribeye steak'], 'croissant': ['Croissant'], 'chick-sw': ['Sourdough bread', 'Chicken'],
   'bbq': ['Patty'], 'caldo': ['Beef ribs'], 'saborburger': ['Patty'], 'double': ['Patties'], 'baleada': ['Tortilla'], 'jalapeno': ['Patty'], 'ch-salad': ['Grilled chicken'], 'chicharron': ['Chicharrón']};
 function webIngs(it) {

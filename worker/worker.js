@@ -35,7 +35,6 @@
     meat: { label: 'Meat', n: 1, opts: [['Chicken', 0], ['Carne asada', 0]] },
     side2:{ label: 'Choose your sides', n: 2, extra: 350, cap: 3, xname: 'Extra side', opts: [['Rice', 0], ['Fries', 0], ['Salad', 0]] },
     ssal: { label: 'Salsa', n: 0, max: 1, opts: [['Salsa on the side', 0]] },   // only when they ask for it
-    salm: { label: 'Comes with', n: 1, opts: [['Rice & fries', 0], ['Salad', 0]] },
     cook: { label: 'Cookie flavor', n: 1, opts: [['Red Velvet', 0], ['Triple Chocolate', 0], ['Peanut', 0], ['Choco Chip', 0], ['Oatmeal', 0], ['Marshmallow', 0]] },
     // Drinks: same choices and upcharges as the Square menu.
     sd:   { label: 'Soft drink', n: 1, opts: [...soft, ['Glass Coke instead', GLASS_UP, 'g'], ['Glass Dr Pepper instead', GLASS_UP, 'g'], ...glassPop, ['Glass Fanta instead', GLASS_UP, 'g']] },   // combos
@@ -88,16 +87,16 @@
       ['country', 'Country Combo', 1550, '2 pupusas (any flavor), 3 plantains, salsa, curtido and a glass-bottle drink. Add more pupusas for $3.50 each.', ['f2c', 'glc']]
     ]],
     ['Pupusa Bundles', [
-      ['half-doz', 'Half Dozen Pupusas', 2100, 'Six handmade pupusas. Mix and match your fillings.', ['f6']],
-      ['half-plant', 'Half Dozen + Plantains', 2700, 'Six pupusas plus a side of fried sweet plantains.', ['f6']],
-      ['dozen', 'Dozen (all revueltas)', 4200, 'A dozen revuelta pupusas stuffed with chicharrón, beans and cheese.']
+      ['half-doz', 'Half Dozen Pupusas', 2100, 'Six handmade pupusas with a bigger curtido and salsa. Mix and match your fillings.', ['f6']],
+      ['half-plant', 'Half Dozen + Plantains', 2700, 'Six pupusas with a bigger curtido and salsa, plus a side of fried sweet plantains.', ['f6']],
+      ['dozen', 'Dozen (all revueltas)', 4200, 'A dozen revuelta pupusas stuffed with chicharrón, beans and cheese, with a bigger curtido and salsa.']
     ]],
     ['Burgers & Entrees', [
       ['chick-sw', 'Chicken Sandwich', 900, 'Sourdough bread, chicken, lettuce, tomato, mayo.'],
       ['bbq', 'BBQ Crunch', 850, '1 patty, American cheese, 2 slices of bacon, onion rings, BBQ sauce.'],
       ['house-bur', 'House Burrito', 1199, 'Rice, beans, chicken or carne asada, pico de gallo, avocado, shredded cheese.', ['meat']],
-      ['saborburger', 'Saborburger', 600, '1 patty, American cheese, lettuce, tomato, onion, pickles, ketchup, mayo, mustard.'],
-      ['double', 'Double Sabor', 850, '2 patties, American cheese, lettuce, tomato, onion, pickles, ketchup, mayo, mustard.'],
+      ['saborburger', 'Saborburger', 600, '1 patty, American cheese, lettuce, tomato, raw onion, pickles, ketchup, mayo, mustard.'],
+      ['double', 'Double Sabor', 850, '2 patties, American cheese, lettuce, tomato, raw onion, pickles, ketchup, mayo, mustard.'],
       ['baleada', 'Baleada Burrito', 850, 'Tortilla, refried beans, queso fresco, sour cream, avocado, 2 scrambled eggs.'],
       ['jalapeno', 'Jalapeño Smashed (1/2 lb)', 1375, 'Half-pound smashed patty with grilled jalapeños, grilled onions, bacon, melted pepper jack and jalapeño sauce.']
     ]],
@@ -112,7 +111,7 @@
     ]],
     ['Plates', [
       ['asada-fries', 'Carne Asada Fries', 1799, 'Fries, ribeye steak, pinto beans, shredded cheese, pico de gallo, sour cream, ranch, avocado.', ['caf']],
-      ['salmon', 'Salmon Platter', 1799, 'Salmon with rice & fries or salad.', ['salm']],
+      ['salmon', 'Salmon Platter', 1799, 'Salmon with 2 sides: rice, fries or salad. All 3 for $3.50 more.', ['side2']],
       ['steak', 'Grilled Steak', 1799, 'Ribeye steak with 2 sides: rice, fries or salad. All 3 for $3.50 more.', ['side2']],
       ['las', 'Land, Air, Sea', 2799, 'Chicken, steak, 3 shrimp, tortilla and 2 sides: rice, fries or salad. All 3 for $3.50 more.', ['side2']],
       ['gr-chick', 'Grilled Chicken', 1599, 'Grilled chicken with 2 sides: rice, fries or salad. All 3 for $3.50 more.', ['side2']],
@@ -236,7 +235,7 @@
 })(globalThis);
 
 const MENU = globalThis.MENU;
-const BUILD = '3dec2b80';   // changes with every build, so GET / shows which version is live
+const BUILD = 'f26ac0f7';   // changes with every build, so GET / shows which version is live
 
 const TZ = 'America/Denver';
 const json = (o, status, cors) => new Response(JSON.stringify(o), {status: status || 200, headers: {'content-type': 'application/json', ...cors}});
