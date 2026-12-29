@@ -17,6 +17,7 @@ Go-live: **Friday Jan 1, 2027**. Square stays the card processor.
   Staff screens need the Firebase email/password sign-in (once per device).
 - `order.html` — the public store. **Generated** from index.html: after editing index.html run
   `python3 tools/make_store_page.py index.html order.html` and commit both.
+  **Run it after changing `menu.js` or `es.js` too:** it updates their `?v=` tag in both pages, otherwise browsers keep the old menu.
 - `menu.js` — menu + prices in cents + `priceLine()`. Also bundled into the payment server:
   after changing it, run `bash worker/build.sh` and tell Stev to re-paste `worker/worker.js` into Cloudflare.
 - `es.js` — Spanish for the store. Staff Spanish is the `PES` dictionary inside index.html (`p()` helper); store text uses `t()`.
