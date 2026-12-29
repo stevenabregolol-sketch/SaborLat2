@@ -1417,7 +1417,7 @@ function subscribeDay(day) {
 async function fbConnect() {
   if (!firebase.apps.length) firebase.initializeApp(window.FB_CONFIG);
   const auth = firebase.auth(), fs = firebase.firestore();
-  const staffView = () => !/order(\.html)?$/.test(location.pathname) && (location.hash.slice(1) || 'register') !== 'order';
+  const staffView = () => false;
   const user = await new Promise(res => { const off = auth.onAuthStateChanged(u => { off(); res(u); }); });
   if (!user && staffView()) {
     $('#login').hidden = false;

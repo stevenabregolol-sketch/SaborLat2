@@ -16,6 +16,8 @@ def R(a, b):
     assert s.count(a) == 1, (s.count(a), a[:80]); s = s.replace(a, b)
 R("  const prev = S.view, next = VIEWS.includes(h) ? h : 'register';", "  const prev = S.view, next = 'order'; // public store page: only the store")
 R('    <a href="#register">Staff</a>\n', '')
+# on its own web address the store is just "/", so it cannot tell by the file name: it is never a staff screen
+R("const staffView = () => !/order(\\.html)?$/.test(location.pathname) && (location.hash.slice(1) || 'register') !== 'order';", "const staffView = () => false;")
 # phones need this or they shrink the store down to desktop width
 R('<meta charset="utf-8">\n', '<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n')
 R('<meta name="claude:viewport-fit-sides"', '''<meta name="description" content="Order handmade pupusas, all-day breakfast, burgers and plates for pickup from Sabor Latino Café & Pupusería in Cedar City, Utah.">
