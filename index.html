@@ -844,6 +844,7 @@ body.pos .mods .ch.lite{color:#b26a00}body.pos .mods .ch.side{color:#6a1b9a}
 #payScr.thx #custSun{right:auto;left:50%;width:clamp(200px,24vw,300px);transform:translateX(-50%)}
 @media (prefers-reduced-motion:no-preference){#payScr.thx #custSun{animation:cuHop .9s cubic-bezier(.3,1.4,.5,1) both}@keyframes cuHop{0%{transform:translate(-50%,60%) scale(.8)}100%{transform:translate(-50%,0) scale(1)}}}
 #payScr.thx .cu-staff{display:none}
+#payScr.thx.land .cu-thx{padding-top:9vh}#payScr.land .cu-thx h2{margin:0 0 14px;font-size:clamp(30px,3.6vw,46px);color:#fff}#payScr.land .cu-thx p{margin:4px 0}#payScr.land .cu-thx small{position:fixed;left:24px;bottom:20px;font-size:14px;color:#3b2a1a}
 @media (max-width:900px),(orientation:portrait){
   .cu{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr)}
   .cu-main{order:2;padding-bottom:16px}
@@ -1979,13 +1980,13 @@ const SQ = {
   },
   // Square's answer in a browser that did not send it: the register is the home screen app. Pass it on and point back there.
   async landing(r) {
-    const ok = r.status === 'ok', el = $('#sqLand'); el.hidden = false; el.classList.toggle('bad', !ok);
-    const say = (h, t) => { el.innerHTML = `<div><i>${ok ? '✓' : '!'}</i><h1>${esc(h)}</h1><p>${esc(t)}</p><small>${esc(p('You can close this Safari tab.'))}</small></div>`; };
-    say(p(ok ? 'Card approved' : 'The card was not charged'), p(ok ? 'Go back to the Sabor Latino app. The order is on its way to the kitchen.' : 'Go back to the Sabor Latino app and try again.'));
+    // customers are looking at this screen: it speaks to them, with one small line for staff
+    const ok = r.status === 'ok', el = $('#sqLand');
+    if (ok) CUST.landed(); else { el.hidden = false; el.classList.add('bad'); el.innerHTML = '<div><i>!</i><h1>The card was not charged</h1><p>Please try again with our staff.</p><p lang="es">No se cobró la tarjeta. Intente de nuevo con nuestro personal.</p><small>Staff: go back to the Sabor Latino app</small></div>'; }
     if (!r.state) return;
     for (let k = 0; k < 6; k++) {
       const a = await SQ.ask(r.state, ok ? '&txn=' + encodeURIComponent(r.transaction_id || '') : '&fail=' + encodeURIComponent(r.error_code || 'error'));
-      if (a && a.paid && ok) { say(p('Order #') + a.num + ' ' + p('is paid'), p('It is in the kitchen. Go back to the Sabor Latino app.')); return; }
+      if (a && a.paid && ok) { CUST.landed(a.num); return; }
       if (a && !ok) return;
       await new Promise(z => setTimeout(z, 2500));
     }
@@ -2758,7 +2759,13 @@ const CUST = (() => {
   }
   dlg.addEventListener('cancel', e => { e.preventDefault(); if (!dlg.classList.contains('thx')) cancel(); });
   addEventListener('resize', () => { if (dlg.open) drawSky(dlg.classList.contains('thx') ? 'dusk' : 'day'); });
-  return {stage: setStage, open, close, tip, other, key, otherOk, change, cancel, lang, thanks};
+  // the thank-you in Safari after Square; both languages, since this browser does not know which one they picked
+  function landed(num) {
+    if (!dlg.open) dlg.showModal();
+    dlg.classList.add('thx', 'land'); dlg.onclick = null; drawSky('dusk');
+    thx.innerHTML = `<h1>Thank you!</h1><h2 lang="es">¡Gracias!</h2><p>${num ? `Order #${num} · we'll call your number when it's ready` : 'Your payment went through'}</p><p lang="es">${num ? `Orden #${num} · le llamamos por su número cuando esté lista` : 'Su pago fue aprobado'}</p><small>Staff: go back to the Sabor Latino app</small>`;
+  }
+  return {landed, stage: setStage, open, close, tip, other, key, otherOk, change, cancel, lang, thanks};
 })();
 
 // every finished sale starts with the ticket not printed
