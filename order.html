@@ -1888,7 +1888,7 @@ let P = null;
    3. Square always answers in Safari, even when the register runs from the home screen icon, and those two share nothing.
       So this app does not wait for that answer: it asks our server, which looks the payment up at Square. The server also
       checks by itself every minute, so a charged card always ends up in the kitchen. */
-const VER = 'ba7f6bfd';   // stamped by tools/make_store_page.py
+const VER = 'aeb55c6e';   // stamped by tools/make_store_page.py
 const SQ = {
   KEY: 'sabor-sq-pending', busy: false, timer: 0,
   // with Square set up, never fake an approval: every card sale goes through the Square app
@@ -2133,7 +2133,7 @@ const REVIEW_LINES = ['Give us a review on Google!', '¡Déjenos su reseña en G
 async function ticketPng(text, review) {
   const logo = await ticketPic('img/receipt-logo.png'), qr = review ? await ticketPic('img/review-qr.png?v=2') : null;
   if (qr) text = text.replace(/\s+$/, '');
-  const fs = 28, lh = 34, pad = 8, lines = text.split('\n');
+  const fs = 29, lh = 35, pad = 8, lines = text.split('\n');
   const lw = logo ? Math.min(320, logo.naturalWidth) : 0, lhImg = logo ? Math.round(lw * logo.naturalHeight / logo.naturalWidth) : 0;
   const cv = document.createElement('canvas');
   cv.width = TICKET_W; cv.height = pad + (logo ? lhImg + 14 : 0) + lines.length * lh + pad + (qr ? 26 + REVIEW_LINES.length * lh + qr.naturalHeight + 24 : 0);
@@ -2142,7 +2142,9 @@ async function ticketPng(text, review) {
   let y = pad;
   if (logo) { g.filter = 'grayscale(1) contrast(1.4)'; g.drawImage(logo, (TICKET_W - lw) / 2, y, lw, lhImg); g.filter = 'none'; y += lhImg + 14; }
   g.fillStyle = '#000'; g.textBaseline = 'top';
-  lines.forEach(l => { const big = /^(TOTAL|Order #|QUOTE)/.test(l); g.font = (big ? '800 ' : '600 ') + fs + 'px "Courier New", ui-monospace, monospace'; g.fillText(l, 12, y); y += lh; });
+  g.font = '800 ' + fs + 'px "Courier New", ui-monospace, monospace';
+  const tw = Math.min(TICKET_W, g.measureText('0'.repeat(32)).width), left = Math.round((TICKET_W - tw) / 2);   // 32 letters, centered on the paper
+  lines.forEach(l => { if (/^-+$/.test(l)) { g.fillRect(left, y + Math.round(lh / 2) - 2, Math.round(tw), 3); y += lh; return; } const big = /^(TOTAL|Order #|QUOTE)/.test(l); g.font = (big ? '800 ' : '600 ') + fs + 'px "Courier New", ui-monospace, monospace'; g.fillText(l, left, y); y += lh; });
   if (qr) {
     y += 26; g.textAlign = 'center'; g.font = '800 ' + fs + 'px "Courier New", ui-monospace, monospace';
     REVIEW_LINES.forEach(l => { g.fillText(l, TICKET_W / 2, y); y += lh; });
