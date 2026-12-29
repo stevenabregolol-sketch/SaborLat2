@@ -41,10 +41,13 @@ export default {
     // printer health check: when the printer last asked for tickets and how many are waiting (no ticket contents)
     if (req.method === 'GET' && url.pathname === '/cloudprnt/status') {
       try { const fb = await firebase(env); const st = (await fb.get('config/printer')) || {}; const q = await fb.oldest('printJobs', 20);
-        return json({ok: true, keySet: !!env.PRINT_KEY, lastPoll: st.lastPoll ? new Date(st.lastPoll).toISOString() : null, lastAuthFail: st.lastAuthFail ? new Date(st.lastAuthFail).toISOString() : null, waiting: q.length, oldestWaitingSec: q.length ? Math.round((Date.now() - q[0].at) / 1000) : 0}, 200, cors); }
+        return json({ok: true, keySet: !!env.PRINT_KEY, lastPoll: st.lastPoll ? new Date(st.lastPoll).toISOString() : null, lastAuthFail: st.lastAuthFail ? new Date(st.lastAuthFail).toISOString() : null, seen: st.seen || null, waiting: q.length, oldestWaitingSec: q.length ? Math.round((Date.now() - q[0].at) / 1000) : 0}, 200, cors); }
       catch (e) { return json({ok: false, error: String(e.message || e).slice(0, 200)}, 500, cors); }
     }
-    if (url.pathname === '/cloudprnt') {
+    // Star firmware 2.2 and up asks for this file first; 404 is Star's documented way to say "plain HTTP polling"
+    if (/\/cloudprnt-setting\.json$/.test(url.pathname)) { await sawPrinter(req, env, 'setting'); return json({error: 'not_found'}, 404, {}); }
+    if (/^\/cloudprnt\/+$/.test(url.pathname) || (url.pathname !== '/cloudprnt' && /star|cloudprnt/i.test(req.headers.get('user-agent') || ''))) await sawPrinter(req, env, 'other');
+    if (/^\/cloudprnt\/*$/.test(url.pathname)) {
       try { return await cloudPrnt(req, url, env); }
       catch (e) { console.error('cloudprnt', e); return json({jobReady: false}, 200, {}); }
     }
@@ -168,12 +171,22 @@ function fromSquare(o, id, now) {
    The POS saves each ticket as printJobs/{id} {at, png (base64), text}. The printer polls:
    POST → is a job ready?   GET ?token=id → the ticket image   DELETE ?token=id → printed, remove it. */
 const JOB_MAX_AGE = 15 * 60e3;
-let prnSeen = 0;   // a ticket nobody printed within 15 minutes is dropped, so old tickets never surprise anyone
+   // a ticket nobody printed within 15 minutes is dropped, so old tickets never surprise anyone
+// remember when each kind of printer request last came in (never the password), for the status page; at most twice a minute each
+const prnAt = {};
+async function sawPrinter(req, env, kind, more) {
+  if (Date.now() - (prnAt[kind] || 0) < 30e3) return;
+  prnAt[kind] = Date.now();
+  try {
+    const fb = await firebase(env), old = (await fb.get('config/printer')) || {};
+    const u = new URL(req.url);
+    await fb.set('config/printer', {...more, seen: {...(old.seen || {}), [kind]: {at: new Date().toISOString(), method: req.method, path: u.pathname.slice(0, 80), secure: u.protocol === 'https:', login: !!req.headers.get('authorization'), device: String(req.headers.get('user-agent') || '').slice(0, 80)}}});
+  } catch (e) { console.error('printer seen', e); }
+}
 async function cloudPrnt(req, url, env) {
   const want = 'Basic ' + btoa('sabor:' + (env.PRINT_KEY || ''));
   const okAuth = !!env.PRINT_KEY && req.headers.get('authorization') === want;
-  // note at most once a minute that the printer checked in (or was turned away), for the status page
-  if (Date.now() - prnSeen > 60e3) { prnSeen = Date.now(); try { const fb0 = await firebase(env); await fb0.set('config/printer', okAuth ? {lastPoll: Date.now()} : {lastAuthFail: Date.now()}); } catch (e) { console.error('printer seen', e); } }
+  await sawPrinter(req, env, okAuth ? 'poll' : 'refused', okAuth ? {lastPoll: Date.now()} : {lastAuthFail: Date.now()});
   if (!okAuth) return new Response('unauthorized', {status: 401, headers: {'www-authenticate': 'Basic realm="sabor"'}});
   const fb = await firebase(env);
   if (req.method === 'POST') {
