@@ -228,14 +228,14 @@
     sections, featured,
     cutoff: 10,   // online orders stop this many minutes before closing
     hours: { 0: [8, 17], 1: [8, 20], 2: [8, 20], 3: [8, 20], 4: [8, 20], 5: [8, 20], 6: [8, 20] },
-    defaults: { taxRate: 6.75, prepMin: 20, online: true, soldOut: { 'apple-pie': true, 'sweet-bread': true } },
+    defaults: { taxRate: 7.75, prepMin: 20, online: true, soldOut: { 'apple-pie': true, 'sweet-bread': true } },
     groups, categories, items, priceLine, extraMod
   };
   root.MENU = M;
 })(globalThis);
 
 const MENU = globalThis.MENU;
-const BUILD = '754885ff';   // changes with every build, so GET / shows which version is live
+const BUILD = '0a333fb3';   // changes with every build, so GET / shows which version is live
 
 const TZ = 'America/Denver';
 const json = (o, status, cors) => new Response(JSON.stringify(o), {status: status || 200, headers: {'content-type': 'application/json', ...cors}});

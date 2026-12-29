@@ -217,7 +217,7 @@
     sections, featured,
     cutoff: 10,   // online orders stop this many minutes before closing
     hours: { 0: [8, 17], 1: [8, 20], 2: [8, 20], 3: [8, 20], 4: [8, 20], 5: [8, 20], 6: [8, 20] },
-    defaults: { taxRate: 6.75, prepMin: 20, online: true, soldOut: { 'apple-pie': true, 'sweet-bread': true } },
+    defaults: { taxRate: 7.75, prepMin: 20, online: true, soldOut: { 'apple-pie': true, 'sweet-bread': true } },
     groups, categories, items, priceLine, extraMod
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = M; else root.MENU = M;
