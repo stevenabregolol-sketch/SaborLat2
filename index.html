@@ -652,15 +652,7 @@ body[data-view=kitchen] .pad#v-kitchen{padding-top:14px}
 .kempty img{width:74px;height:auto}
 @media (prefers-reduced-motion:no-preference){.ktk.fresh{animation:kin .5s ease-out}@keyframes kin{from{transform:translateY(-10px);opacity:.3}to{transform:none;opacity:1}}}
 
-/* ---------- DoorDash on the register ---------- */
-body.pos #ticket #tType,body.pos #ticket #tName{grid-column:1/-1}
-body.pos #ticket .seg button{white-space:nowrap;padding:0 6px}
-body.pos #ticket .seg button.dd.on{background:#c62828;color:#fff}
 .tag.dd{background:#c62828;color:#fff}
-.charge[hidden],.ddsend[hidden],body.phone .ddsend{display:none!important}
-.ddsend{display:grid;gap:4px;place-items:center;width:100%;min-height:66px;border:0;border-radius:6px;background:#c62828;color:#fff;font:800 24px/1 "Barlow Condensed",system-ui,sans-serif;text-transform:uppercase;letter-spacing:.04em;cursor:pointer;box-shadow:inset 0 -5px 0 #00000038}
-.ddsend small{font-size:15px;font-weight:700}
-.ddsend:disabled{opacity:.45;cursor:default}
 
 /* ---------- online store: take ingredients off ---------- */
 .wing p{margin:0 0 10px;color:var(--mut);font-size:15px}
@@ -912,7 +904,7 @@ body.pos .charge{grid-template-columns:1.4fr 1fr!important}
     <aside class="ticket" id="ticket">
       <div class="thead">
         <div class="row"><h3 class="dsp" id="tNum">Order #101</h3><button class="clr" data-act="clear" id="tClear" data-p="Clear">Clear</button></div>
-        <div class="seg" id="tType"><button data-act="type" data-type="To go" data-p="To go">To go</button><button data-act="type" data-type="For here" data-p="For here">For here</button><button data-act="type" data-type="DoorDash" class="dd">DoorDash</button></div>
+        <div class="seg" id="tType"><button data-act="type" data-type="To go" data-p="To go">To go</button><button data-act="type" data-type="For here" data-p="For here">For here</button></div>
         <input class="f" id="tName" placeholder="Customer name (optional)" data-pph="Customer name (optional)" autocomplete="off" aria-label="Customer name">
         <div id="phHead">
           <div class="phr"><input class="f" id="phName" maxlength="40" placeholder="Caller name" data-pph="Caller name" autocomplete="off" aria-label="Caller name"><input class="f" id="phPhone" type="tel" inputmode="tel" maxlength="20" placeholder="Phone number" data-pph="Phone number" autocomplete="off" aria-label="Phone number"></div>
@@ -928,7 +920,6 @@ body.pos .charge{grid-template-columns:1.4fr 1fr!important}
           <button class="btn pri" data-act="pay" data-m="card" id="tCard" data-p="Charge card">Charge card</button>
           <button class="btn ghost callin" data-act="pay" data-m="later" id="tLater" data-p="Call-in (no charge)">Call-in (no charge)</button>
         </div>
-        <button class="ddsend" id="ddSend" data-act="ddsend" hidden><span data-p="Send to kitchen">Send to kitchen</span><small data-p="Paid through DoorDash">Paid through DoorDash</small></button>
         <button class="phsend" id="phSend" data-act="phsend" disabled><span data-p="Send to kitchen">Send to kitchen</span><span id="phTot">$0.00</span></button>
         <p class="phnote" data-p="The customer pays when they pick up.">The customer pays when they pick up.</p>
       </div>
@@ -1152,7 +1143,7 @@ const PES = {
   'Plays on this screen when a new order comes in. Each screen keeps its own pick, so the kitchen can be loud and the register quiet.': 'Suena en esta pantalla cuando llega una orden nueva. Cada pantalla guarda su propia opción: la cocina puede ser fuerte y la caja suave.',
   'Turn the iPad around. The customer picks a tip and pays on their side.': 'Voltea el iPad. El cliente escoge la propina y paga de su lado.', 'Show customer screen': 'Mostrar pantalla del cliente',
   'Reset': 'Reiniciar', 'No changes. Made the usual way.': 'Sin cambios. Como siempre.', 'In': 'Con', 'Lite': 'Poco', 'Side': 'Aparte', 'Only': 'Solo', 'No': 'Sin',
-  'Kitchen': 'Cocina', 'Phone order': 'Orden por teléfono', 'Over 5 min': 'Más de 5 min', 'Paid through DoorDash': 'Pagado por DoorDash', 'DoorDash (not in totals)': 'DoorDash (fuera del total)', 'Over 10 min': 'Más de 10 min', 'Test sound': 'Probar sonido', 'Full screen': 'Pantalla completa', 'Exit full screen': 'Salir de pantalla completa',
+  'Kitchen': 'Cocina', 'Phone order': 'Orden por teléfono', 'Over 5 min': 'Más de 5 min', 'DoorDash (not in totals)': 'DoorDash (fuera del total)', 'Over 10 min': 'Más de 10 min', 'Test sound': 'Probar sonido', 'Full screen': 'Pantalla completa', 'Exit full screen': 'Salir de pantalla completa',
   'Ready for pickup': 'Listas para recoger', 'Tap one to bring it back': 'Toca una para regresarla', 'Nothing ready yet': 'Nada listo todavía', 'on the line': 'en la línea', 'new': 'nuevas', 'START': 'EMPEZAR', 'BUMP · READY': 'LISTO',
   'No orders on the line': 'No hay órdenes en la línea', 'New orders from the register, the phone and the online store show up here with a chime.': 'Las órdenes nuevas de la caja, el teléfono y la tienda en línea aparecen aquí con un timbre.',
   'NEW': 'NUEVA', 'ONLINE': 'EN LÍNEA', 'PHONE': 'TELÉFONO', 'IN STORE': 'EN TIENDA', 'TO GO': 'PARA LLEVAR', 'FOR HERE': 'PARA AQUÍ', 'PICKUP': 'RECOGER', 'back on the line': 'regresó a la línea',
@@ -1750,9 +1741,6 @@ function renderCarts() {
   $('#tTot').innerHTML = totHTML(tt);
   const none = !S.cart.length;
   $('#tCash').disabled = $('#tCard').disabled = $('#tLater').disabled = $('#tClear').disabled = none;
-  // DoorDash already took the payment, so there is nothing to charge here
-  const dd = S.type === 'DoorDash' && S.view !== 'phone';
-  $('.charge').hidden = dd; $('#ddSend').hidden = !dd; $('#ddSend').disabled = none || !!S.ddBusy;
   const pn = S.cart.reduce((a, l) => a + l.qty, 0);
   $('#tBar').hidden = !pn || (S.view !== 'register' && S.view !== 'phone');
   renderPhone(tt);
@@ -1839,23 +1827,12 @@ function openPay(method, ord) {
   renderPay();
   $('#payDlg').showModal();
 }
-async function sendDoorDash() {
-  if (S.ddBusy || !S.cart.length || !ticketReady(true)) return;
-  const tt = totals(S.cart);
-  P = {method: 'doordash', stage: 'choose', tendered: 0, tipPct: 0, sub: tt.sub, tax: tt.tax, ord: null};
-  S.ddBusy = true; renderCarts();
-  try { await completeSale('doordash'); } finally { S.ddBusy = false; renderCarts(); }
-}
 function payTotal() { const tip = P.method === 'card' ? (P.tipAmt != null ? P.tipAmt : Math.round(P.sub * P.tipPct / 100)) : 0; return {tip, total: P.sub + P.tax + tip}; }
 function renderPay() {
   const {tip, total} = payTotal();
   $('#pTitle').textContent = P.method === 'later' ? p('Call-in order') : P.method === 'pick' ? p('Order #') + P.ord.num + ' · ' + p('Take payment') : p(P.method === 'cash' ? 'Cash payment' : 'Card payment');
   $('#pX').hidden = P.stage === 'wait';
-  if (P.method === 'doordash') {   // only seen if saving failed the first time
-    $('#pTitle').textContent = 'DoorDash';
-    $('#pBody').innerHTML = `<div class="big-total">${money(total)}</div><p class="mut" style="text-align:center">${p('Paid through DoorDash')}</p>`;
-    $('#pFoot').innerHTML = `<button class="btn red" style="flex:1" data-act="ddsend">${p('Send to kitchen')}</button>`;
-  } else if (P.method === 'pick') {
+  if (P.method === 'pick') {
     $('#pBody').innerHTML = `<div class="big-total">${money(total)}</div><p class="mut" style="text-align:center">${P.ord.name ? esc(P.ord.name) + ' · ' : ''}${p('How are they paying?')}</p>`;
     $('#pFoot').innerHTML = `<button class="btn cash" style="flex:1" data-act="pmeth" data-m="cash">${p('Cash')}</button><button class="btn pri" style="flex:1.35" data-act="pmeth" data-m="card">${p('Charge card')}</button>`;
   } else if (P.method === 'later') {
@@ -1913,7 +1890,6 @@ async function completeSale(pay) {
   const head = P.ord ? p('Order #') + o.num + ' ' + p('is paid') : p('Order #') + o.num + ' ' + p('sent to the kitchen');
   const sub = pay === 'cash' ? `<p style="font-size:24px;font-weight:900;margin-top:10px">${p('Change due:')} ${money(o.change)}</p>`
     : pay === 'later' || pay === 'send' ? `<p style="font-size:18px;font-weight:800;margin-top:8px;color:#a3221c">${p('Not paid yet. Take payment when they pick up.')}</p>`
-    : pay === 'doordash' ? `<p class="mut" style="margin-top:6px">${p('Paid through DoorDash')}</p>`
     : `<p class="mut" style="margin-top:6px">${p(P.sqTxn ? 'Card approved' : 'Card approved (demo)')}</p>`;
   $('#dBody').innerHTML = `<div style="text-align:center"><span class="spr big" aria-hidden="true"></span><h2 class="dsp" style="font-size:30px;color:var(--blue)">${head}</h2>${sub}</div>
     <div class="rcw"><img class="rlogo" src="img/receipt-logo.png" alt="Sabor Latino"><pre class="rc" id="rcpt"></pre></div><p class="note">${p('Ask if they want a receipt. It prints only when you tap Print ticket.')}</p>`;
@@ -2534,7 +2510,7 @@ document.addEventListener('click', e => {
   else if (a === 'stopen') openState(ds.id);
   else if (a === 'setst') setState(S.stId, ds.k);
   else if (a === 'resetall') { if (!S.resetArm) { S.resetArm = true; renderManageBar(); clearTimeout(S.armT); S.armT = setTimeout(() => { S.resetArm = false; renderManageBar(); }, 4000); } else { S.resetArm = false; saveCfg({status: {}, soldOut: {}}); toast(p('Everything is available again')); } }
-  else if (a === 'type') { S.type = ds.type; $('#tType').classList.remove('miss'); [...$('#tType').children].forEach(x => x.classList.toggle('on', x === b)); renderCarts(); }
+  else if (a === 'type') { S.type = ds.type; $('#tType').classList.remove('miss'); [...$('#tType').children].forEach(x => x.classList.toggle('on', x === b)); }
   else if (a === 'lq') {
     const cart = ds.t === 'pos' ? S.cart : S.ocart, i = cart.findIndex(l => l.key === ds.k);
     if (i < 0) return;
@@ -2612,7 +2588,6 @@ document.addEventListener('click', e => {
   else if (a === 'adv') patchOrder(ds.id, {status: ds.s, ['at_' + ds.s]: Date.now()});
   else if (a === 'ost') { const o = orders.find(x => x.id === ds.id); if (o && o.status !== ds.s) patchOrder(ds.id, {status: ds.s, ['at_' + ds.s]: Date.now()}); }
   else if (a === 'phsend') sendPhone();
-  else if (a === 'ddsend') sendDoorDash();
   else if (a === 'cuuopen') CUST.open();
   else if (a === 'cutip') CUST.tip(ds.p);
   else if (a === 'cuother') CUST.other();
