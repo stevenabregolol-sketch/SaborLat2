@@ -1169,8 +1169,8 @@ body.pos .charge{grid-template-columns:1.4fr 1fr!important}
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
 <script src="firebase-config.js"></script>
 <script src="square-config.js"></script>
-<script src="menu.js?v=0e3944a0"></script>
-<script src="es.js?v=a3f04a05"></script>
+<script src="menu.js?v=51c0710f"></script>
+<script src="es.js?v=da6945f3"></script>
 <script>
 /* report script errors to the shared database so problems on the iPad can be checked remotely */
 window.__errs = [];
@@ -1510,6 +1510,7 @@ const ING = {
   'bbq': ['Patty', 'American cheese', 'Bacon', 'Onion rings', 'BBQ sauce'],
   'house-bur': ['Rice', 'Beans', 'Pico de gallo', 'Avocado', 'Shredded cheese'],
   'caldo': ['Beef ribs', 'Potatoes', 'Squash', 'Cabbage', 'Corn', 'Rice', 'Tortillas', 'Lemon'],
+  'kid-burger': ['Patty', 'Cheese', 'Pickles', 'Ketchup', 'Mayo', 'Mustard'],
   'saborburger': ['Patty', 'American cheese', 'Lettuce', 'Tomato', 'Raw onion', 'Pickles', 'Ketchup', 'Mayo', 'Mustard'],
   'double': ['Patties', 'American cheese', 'Lettuce', 'Tomato', 'Raw onion', 'Pickles', 'Ketchup', 'Mayo', 'Mustard'],
   'baleada': ['Tortilla', 'Refried beans', 'Queso fresco', 'Sour cream', 'Avocado', 'Scrambled eggs'],
@@ -1556,7 +1557,7 @@ const ingLow = n => /^[A-ZÁÉÍÓÚÑ][a-záéíóúñ]/.test(n) && !/^(America
 // so the kitchen gets them without any server change. priceLine() ignores the _no key: prices never move.
 const ING_MAIN = {'steak-om': ['Carne asada', 'Eggs'], 'mush-om': ['Mushrooms', 'Eggs'], 'sup-om': ['Eggs'], 'plantain-pl': ['Plantains'], 'half-plant': ['Plantains'], 'bagel': ['Bagel'], 'full-bk': ['Sourdough'], 'bk-burger': ['Beef patty'],
   'pancake': ['Pancakes'], 'muffin': ['English muffin'], 'canadian': ['Pancakes'], 'mega': ['Burrito tortilla'], 'steak-bk': ['Ribeye steak'], 'croissant': ['Croissant'], 'chick-sw': ['Sourdough bread', 'Chicken'],
-  'bbq': ['Patty'], 'caldo': ['Beef ribs'], 'saborburger': ['Patty'], 'double': ['Patties'], 'baleada': ['Tortilla'], 'jalapeno': ['Patty'], 'ch-salad': ['Grilled chicken'], 'chicharron': ['Chicharrón']};
+  'bbq': ['Patty'], 'caldo': ['Beef ribs'], 'saborburger': ['Patty'], 'kid-burger': ['Patty'], 'double': ['Patties'], 'baleada': ['Tortilla'], 'jalapeno': ['Patty'], 'ch-salad': ['Grilled chicken'], 'chicharron': ['Chicharrón']};
 function webIngs(it) {
   if (it.groups.includes('caf')) return [];   // these already have their own No / Extra list
   const main = ING_MAIN[it.id === 'sabor-c' ? 'saborburger' : it.id.replace(/-c$/, '')] || [];

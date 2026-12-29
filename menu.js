@@ -27,7 +27,7 @@
     cook: { label: 'Cookie flavor', n: 1, opts: [['Red Velvet', 0], ['Triple Chocolate', 0], ['Peanut', 0], ['Choco Chip', 0], ['Oatmeal', 0], ['Marshmallow', 0]] },
     // Drinks: same choices and upcharges as the Square menu.
     sd:   { label: 'Soft drink', n: 1, opts: [...soft, ['Glass Coke instead', GLASS_UP, 'g'], ['Glass Dr Pepper instead', GLASS_UP, 'g'], ...glassPop, ['Glass Fanta instead', GLASS_UP, 'g']] },   // combos
-    kidd: { label: 'Kids drink', n: 1, opts: soft.slice(0, 6) },   // included with every kids meal
+    kidd: { label: 'Kids drink', n: 1, opts: [...soft.slice(0, 6), ['Hi-C juice box', 0], ['Orange juice', 200]] },   // included with every kids meal
     sdp:  { label: 'Soft drink', n: 1, opts: soft },   // a soft drink on its own
     sd16: { label: 'Drink (16 oz)', n: 1, opts: [['Coke', 0], ['Diet Coke', 0], ['Sprite', 0], ['Blue Powerade', 0], ['Lemonade', 0], ['Dr Pepper', 0], ['Glass Coke instead', GLASS_UP, 'g'], ['Glass Dr Pepper instead', GLASS_UP, 'g'], ['Glass Fanta instead', GLASS_UP, 'g'], ['Horchata instead', 350], ['Cebada instead', 350], ...glassPop] },
     glc:  { label: 'Glass drink', n: 1, opts: [['Glass Coke', 0], ['Glass Dr Pepper', 0], ['Jarritos Mandarin', 0], ['Jarritos Mango', 0], ['Jarritos Pineapple', 0], ['Jarritos Tamarind', 0], ['Jarritos Mexican Cola', 0], ['Mundet Apple', 0], ['Glass Fanta', 0], ['Sangria', 0]] },
@@ -115,8 +115,8 @@
     // board prices $5.75, $5.75 and $5.99 plus the 1% increase of Dec 29, 2026
     ['Kids Menu', [
       ['kid-cheese', 'Kids Grilled Cheese', 581, 'Grilled cheese with fries and a kids drink.', ['kidd']],
-      ['kid-burger', 'Jr Cheeseburger', 581, 'Kids-size cheeseburger with fries and a kids drink.', ['kidd']],
-      ['kid-nuggets', 'Kids Chicken Nuggets', 605, 'Chicken nuggets with fries and a kids drink.', ['kidd']]
+      ['kid-burger', 'Jr Cheeseburger', 581, 'Cheeseburger with pickles, ketchup, mayo and mustard. Comes with fries and a kids drink.', ['kidd']],
+      ['kid-nuggets', 'Kids Chicken Nuggets', 605, '3 big, crispy, hand-breaded nuggets with fries and a kids drink.', ['kidd']]
     ]],
     ['Sides', [
       ['rings', 'Onion Rings', 403, 'Crispy golden onion rings.'],
@@ -209,7 +209,7 @@
   ].map(([name, subs]) => ({ name, subs: subs.map(s => categories.find(c => c.name === s)) }));
 
   // Items with a photo in img/<id>.jpg (from the restaurant's own photo library).
-  const photos = 'chocoflan rana tres-leches rings hashbrown beans side-salad curtido salsa apple-pie asada-fries bagel-c bagel baleada-c baleada banana-shake bbq-c bbq bk-burger-c bk-burger caldo canadian cebada ch-salad cheesecake chicharron chick-sw-c chick-sw cinnamon coconut coffee cookie country croissant-c croissant double-c double dozen fries full-bk-c full-bk glass gr-chick half-doz half-plant horchata hot-choc house-bur-c house-bur jalapeno-c jalapeno kola kola2l las machomen mango mega-c mega meringues mocha monster muffin-c muffin mush-om-c mush-om oj pancake plantain-pl plantains pup-meal pupusa sabor-c saborburger salmon soda16 soda32 steak-bk steak-om-c steak-om steak straw-shake sup-om-c sup-om sweet-bread tipico two-horch'.split(' ');
+  const photos = 'chocoflan rana tres-leches rings hashbrown beans side-salad curtido salsa apple-pie asada-fries bagel-c bagel baleada-c baleada banana-shake bbq-c bbq bk-burger-c bk-burger caldo canadian cebada ch-salad cheesecake chicharron chick-sw-c chick-sw cinnamon coconut coffee cookie country croissant-c croissant double-c double dozen fries full-bk-c full-bk glass gr-chick half-doz half-plant horchata hot-choc house-bur-c house-bur jalapeno-c jalapeno kola kola2l las machomen mango mega-c mega meringues mocha kid-burger monster muffin-c muffin mush-om-c mush-om oj pancake plantain-pl plantains pup-meal pupusa sabor-c saborburger salmon soda16 soda32 steak-bk steak-om-c steak-om steak straw-shake sup-om-c sup-om sweet-bread tipico two-horch'.split(' ');
   photos.forEach(id => { if (items[id]) items[id].img = 'img/' + id + '.jpg'; });
   ['jalapeno', 'jalapeno-c'].forEach(id => { items[id].isNew = true; });
 
