@@ -2119,8 +2119,8 @@ function renderCartDlg() {
 }
 /* ---------- Square card form (Web Payments SDK) ---------- */
 const PAYW = {card: null, loading: null,
-  // in sandbox (test) mode the card form only shows on ...order.html?test so real customers never place test orders
-  on: () => !!(window.SQUARE && SQUARE.workerUrl) && (SQUARE.env === 'production' || /[?&]test\b/.test(location.search)),
+  // until launch (SQUARE.open false) the card form only shows on ...order.html?test, so customers can't order early
+  on: () => !!(window.SQUARE && SQUARE.workerUrl) && ((SQUARE.env === 'production' && SQUARE.open) || /[?&]test\b/.test(location.search)),
   ids: () => SQUARE.env === 'production' ? {app: SQUARE.appId, loc: SQUARE.locationId} : {app: SQUARE.sandboxAppId, loc: SQUARE.sandboxLocationId},
   async ready() {
     if (PAYW.card) return PAYW.card;
