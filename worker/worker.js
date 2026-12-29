@@ -244,7 +244,7 @@
 })(globalThis);
 
 const MENU = globalThis.MENU;
-const BUILD = '57952429';   // changes with every build, so GET / shows which version is live
+const BUILD = 'b89c8928';   // changes with every build, so GET / shows which version is live
 
 const TZ = 'America/Denver';
 const json = (o, status, cors) => new Response(JSON.stringify(o), {status: status || 200, headers: {'content-type': 'application/json', ...cors}});
@@ -271,6 +271,12 @@ export default {
       catch (e) { console.error('settle', e); return json({ok: false, error: e.code || 'failed'}, e.status || 500, cors); }
     }
     // Star CloudPRNT: the receipt printer asks here every few seconds for tickets the POS queued
+    // printer health check: when the printer last asked for tickets and how many are waiting (no ticket contents)
+    if (req.method === 'GET' && url.pathname === '/cloudprnt/status') {
+      try { const fb = await firebase(env); const st = (await fb.get('config/printer')) || {}; const q = await fb.oldest('printJobs', 20);
+        return json({ok: true, keySet: !!env.PRINT_KEY, lastPoll: st.lastPoll ? new Date(st.lastPoll).toISOString() : null, lastAuthFail: st.lastAuthFail ? new Date(st.lastAuthFail).toISOString() : null, waiting: q.length, oldestWaitingSec: q.length ? Math.round((Date.now() - q[0].at) / 1000) : 0}, 200, cors); }
+      catch (e) { return json({ok: false, error: String(e.message || e).slice(0, 200)}, 500, cors); }
+    }
     if (url.pathname === '/cloudprnt') {
       try { return await cloudPrnt(req, url, env); }
       catch (e) { console.error('cloudprnt', e); return json({jobReady: false}, 200, {}); }
@@ -389,10 +395,14 @@ function fromSquare(o, id, now) {
 /* ---------- Star CloudPRNT (TSP143IV on the counter) ----------
    The POS saves each ticket as printJobs/{id} {at, png (base64), text}. The printer polls:
    POST → is a job ready?   GET ?token=id → the ticket image   DELETE ?token=id → printed, remove it. */
-const JOB_MAX_AGE = 15 * 60e3;   // a ticket nobody printed within 15 minutes is dropped, so old tickets never surprise anyone
+const JOB_MAX_AGE = 15 * 60e3;
+let prnSeen = 0;   // a ticket nobody printed within 15 minutes is dropped, so old tickets never surprise anyone
 async function cloudPrnt(req, url, env) {
   const want = 'Basic ' + btoa('sabor:' + (env.PRINT_KEY || ''));
-  if (!env.PRINT_KEY || req.headers.get('authorization') !== want) return new Response('unauthorized', {status: 401, headers: {'www-authenticate': 'Basic realm="sabor"'}});
+  const okAuth = !!env.PRINT_KEY && req.headers.get('authorization') === want;
+  // note at most once a minute that the printer checked in (or was turned away), for the status page
+  if (Date.now() - prnSeen > 60e3) { prnSeen = Date.now(); try { const fb0 = await firebase(env); await fb0.set('config/printer', okAuth ? {lastPoll: Date.now()} : {lastAuthFail: Date.now()}); } catch (e) { console.error('printer seen', e); } }
+  if (!okAuth) return new Response('unauthorized', {status: 401, headers: {'www-authenticate': 'Basic realm="sabor"'}});
   const fb = await firebase(env);
   if (req.method === 'POST') {
     for (const job of await fb.oldest('printJobs', 3)) {
@@ -474,6 +484,7 @@ async function firebase(env) {
   const h = {authorization: 'Bearer ' + token, 'content-type': 'application/json'};
   const call = async (u, init) => { const r = await fetch(u, {headers: h, ...init}); const j = await r.json(); if (!r.ok) throw bad('Database: ' + ((j.error && j.error.message) || r.status), 'db_error', 500); return j; };
   return {
+    async set(path, p) { await call(`${base}/${path}?${Object.keys(p).map(k => 'updateMask.fieldPaths=' + k).join('&')}`, {method: 'PATCH', body: JSON.stringify({fields: toFS(p).mapValue.fields})}); },
     async del(path) { const r = await fetch(`${base}/${path}`, {method: 'DELETE', headers: h}); if (!r.ok && r.status !== 404) throw bad('Database delete ' + r.status, 'db_error', 500); },
     async oldest(col, n) {
       const j = await call(`${base}:runQuery`, {method: 'POST', body: JSON.stringify({structuredQuery: {from: [{collectionId: col}], orderBy: [{field: {fieldPath: 'at'}, direction: 'ASCENDING'}], limit: n}})});
