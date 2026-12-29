@@ -34,8 +34,10 @@ Go-live: **Friday Jan 1, 2027**. Square stays the card processor.
   worker saves `picks` untouched, so keep passing `picks` through. `ingText()` turns both into the kitchen's NO tags.
 - Menu groups with `extra` are open-ended: `n` picks are included and each one past that costs `extra` (Pupusa Meal $4.50, Country $3.50). They add a `{fee:true}`
   price line to `mods`, which kitchen and order screens skip. A `'g'` third value on a drink option marks a glass bottle.
-- **DoorDash (not connected yet, planned through Square; technical agent):** save those orders with `source:'doordash'`, `type:'DoorDash'`, `pay:'doordash'`, `status:'new'` and
-  they show red in the kitchen on their own. They get their own line in Sales, outside the totals. There is no DoorDash button on the register, on purpose.
+- **DoorDash:** already connected inside Square. The worker's `scheduled()` (Cloudflare cron, every minute) searches Square for orders whose source is DoorDash and saves them as
+  `orders/dd-<square id>` with `source:'doordash'`, `type:'DoorDash'`, `pay:'doordash'`, `status:'new'`, so they show red in the kitchen. Canceled in Square = voided here.
+  Opening `<worker>/doordash` runs one check by hand. They get their own line in Sales, outside the totals. No DoorDash button on the register, on purpose.
+- `GET <worker>/` shows `build`: compare with `BUILD` in `worker/worker.js` to see if the live server is up to date.
 - Kitchen ticket colors (`kKind`): DoorDash red, to go / pickup / phone green, for here blue. The clock shows the wait: yellow over 5 min, white with red over 10.
 
 ## Payments

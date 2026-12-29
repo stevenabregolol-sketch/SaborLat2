@@ -9,6 +9,7 @@
      ALLOW_ORIGINS  comma list, e.g. https://stevenabregolol-sketch.github.io,https://saborlatinocafe.com */
 
 /*__MENU__*/
+const BUILD = '__BUILD__';   // changes with every build, so GET / shows which version is live
 
 const TZ = 'America/Denver';
 const json = (o, status, cors) => new Response(JSON.stringify(o), {status: status || 200, headers: {'content-type': 'application/json', ...cors}});
@@ -20,13 +21,75 @@ export default {
     const cors = allowed.includes(origin) ? {'access-control-allow-origin': origin, 'access-control-allow-methods': 'POST, OPTIONS', 'access-control-allow-headers': 'content-type', vary: 'origin'} : {};
     if (req.method === 'OPTIONS') return new Response(null, {status: 204, headers: cors});
     const url = new URL(req.url);
-    if (req.method === 'GET' && url.pathname === '/') return json({ok: true, env: env.SQUARE_ENV || 'sandbox'}, 200, cors);
+    if (req.method === 'GET' && url.pathname === '/') return json({ok: true, env: env.SQUARE_ENV || 'sandbox', build: BUILD}, 200, cors);
+    // open this address to run the DoorDash check by hand; it only answers with counts
+    if (req.method === 'GET' && url.pathname === '/doordash') {
+      if (Date.now() - ddLast < 10000) return json({ok: true, wait: 'try again in 10 seconds'}, 200, cors);
+      ddLast = Date.now();
+      try { return json({ok: true, ...await pullDoorDash(env)}, 200, cors); }
+      catch (e) { console.error('doordash', e); return json({ok: false, error: e.code || 'failed'}, 500, cors); }
+    }
     if (req.method !== 'POST' || url.pathname !== '/pay') return json({error: 'not_found'}, 404, cors);
     if (!cors['access-control-allow-origin']) return json({error: 'origin_not_allowed'}, 403, cors);
     try { return json(await pay(await req.json(), env), 200, cors); }
     catch (e) { return json({error: e.code || 'failed', message: String(e.message || e).slice(0, 300)}, e.status || 400, cors); }
-  }
+  },
+  // Cloudflare cron trigger, every minute (* * * * *)
+  async scheduled(ev, env, ctx) { ctx.waitUntil(pullDoorDash(env).catch(e => { console.error('doordash', e); throw e; })); }
 };
+
+/* ---------- DoorDash orders, by way of Square ----------
+   DoorDash is connected inside Square, so its orders are Square orders whose source is named DoorDash.
+   Each run looks at what changed in the last hour. The Firestore id comes from the Square order id,
+   so running it again never makes a second ticket. */
+let ddLast = 0;
+const DD_WINDOW = 60 * 60e3, DD_PREP = 20 * 60e3;
+const sqBase = env => (env.SQUARE_ENV || 'sandbox') === 'production' ? 'https://connect.squareup.com' : 'https://connect.squareupsandbox.com';
+const isDoorDash = o => /door\s*dash/i.test((o.source && o.source.name) || '');
+const cents = m => (m && Number(m.amount)) || 0;
+const localDay = ms => new Intl.DateTimeFormat('en-CA', {timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit'}).format(new Date(ms));
+
+async function pullDoorDash(env) {
+  const now = Date.now();
+  const r = await fetch(sqBase(env) + '/v2/orders/search', {method: 'POST', headers: {authorization: 'Bearer ' + env.SQUARE_TOKEN, 'content-type': 'application/json', 'square-version': '2025-01-23'},
+    body: JSON.stringify({location_ids: [env.SQUARE_LOCATION], limit: 500, query: {
+      filter: {date_time_filter: {updated_at: {start_at: new Date(now - DD_WINDOW).toISOString()}}, state_filter: {states: ['OPEN', 'COMPLETED', 'CANCELED']}},
+      sort: {sort_field: 'UPDATED_AT', sort_order: 'DESC'}}})});
+  const j = await r.json();
+  if (!r.ok) throw bad(((j.errors && j.errors[0]) || {}).detail || 'Square order search failed', 'square_error', 502);
+  const list = (j.orders || []).filter(isDoorDash).slice(0, 25);
+  const out = {found: list.length, added: 0, canceled: 0};
+  if (!list.length) return out;
+  const fb = await firebase(env);
+  for (const o of list) {
+    const id = 'dd-' + o.id, have = await fb.get('orders/' + id);
+    if (o.state === 'CANCELED') {
+      if (have && have.status !== 'void' && have.status !== 'done') { await fb.voidOrder(id); out.canceled++; }
+    } else if (!have && now - Date.parse(o.created_at) < DD_WINDOW) { await fb.saveWithNumber(fromSquare(o, id, now)); out.added++; }
+  }
+  return out;
+}
+
+function fromSquare(o, id, now) {
+  const f = (o.fulfillments || [])[0] || {}, d = f.delivery_details || f.pickup_details || {};
+  const due = d.schedule_type === 'SCHEDULED' ? Date.parse(d.deliver_at || d.pickup_at || '') || 0 : 0;
+  // an order for later starts its kitchen clock shortly before it is due, on the day it is due
+  const at = due ? Math.max(now, due - DD_PREP) : now;
+  const lines = (o.line_items || []).filter(l => !l.item_type || l.item_type === 'ITEM' || l.item_type === 'CUSTOM_AMOUNT').slice(0, 60).map(l => {
+    const qty = Math.max(1, Math.round(Number(l.quantity) || 1));
+    const v = l.variation_name && !/^(regular|default)$/i.test(l.variation_name) ? ' (' + l.variation_name + ')' : '';
+    const mods = (l.modifiers || []).map(m => { const q = Math.round(Number(m.quantity) || 1); return {name: ((q > 1 ? q + '× ' : '') + (m.name || '')).slice(0, 80), price: cents(m.total_price_money)}; }).filter(m => m.name);
+    const total = cents(l.gross_sales_money) || cents(l.total_money);
+    return {id: 'dd', custom: true, name: ((l.name || 'Item') + v).slice(0, 80), qty, unit: Math.round(total / qty), total, mods, note: String(l.note || '').slice(0, 300), picks: {}};
+  });
+  // the kitchen ticket only shows notes on items, so the note for the whole order goes on the last one
+  const on = [...new Set([o.note, d.note].filter(Boolean).map(x => String(x).trim()))].join(' / ').slice(0, 300), last = lines[lines.length - 1];
+  if (on && last) last.note = [last.note, 'ORDER NOTE: ' + on].filter(Boolean).join(' / ');
+  const total = cents(o.total_money), tax = cents(o.total_tax_money), tip = cents(o.total_tip_money);
+  return {id, num: 0, day: localDay(at), at, source: 'doordash', type: 'DoorDash', name: String((d.recipient && d.recipient.display_name) || o.ticket_name || '').slice(0, 40), phone: '',
+    pickup: due ? new Intl.DateTimeFormat('en-US', {timeZone: TZ, hour: 'numeric', minute: '2-digit'}).format(new Date(due)) : '',
+    lines, sub: total - tax - tip, tax, tip, total, pay: 'doordash', status: 'new', sqOrder: o.id};
+}
 
 function bad(msg, code = 'bad_request', status = 400) { const e = new Error(msg); e.code = code; e.status = status; return e; }
 
@@ -79,6 +142,7 @@ async function firebase(env) {
   const call = async (u, init) => { const r = await fetch(u, {headers: h, ...init}); const j = await r.json(); if (!r.ok) throw bad('Database: ' + ((j.error && j.error.message) || r.status), 'db_error', 500); return j; };
   return {
     async get(path) { const r = await fetch(`${base}/${path}`, {headers: h}); if (r.status === 404) return null; const j = await r.json(); return fromFS({mapValue: {fields: j.fields || {}}}); },
+    async voidOrder(id) { await call(`${base}/orders/${id}?updateMask.fieldPaths=status&updateMask.fieldPaths=at_void&currentDocument.exists=true`, {method: 'PATCH', body: JSON.stringify({fields: toFS({status: 'void', at_void: Date.now()}).mapValue.fields})}); },
     // claim the next order number and save the order in one transaction, retrying if two land at once
     async saveWithNumber(o) {
       for (let i = 0; i < 6; i++) {
