@@ -63,3 +63,5 @@ Go-live: **Friday Jan 1, 2027**. Square stays the card processor.
 Star TSP143IV-UE on the counter (DHCP, firmware 2.2) uses CloudPRNT: every 5 s it asks `<worker>/cloudprnt` for `printJobs`. Settings page: `http://<printer ip>` > CloudPRNT.
 The Server URL is **http**, not https, on purpose: this printer cannot make a TLS connection to workers.dev (tried TLS 1.2/1.3 and accept-all). Stev agreed to this on Dec 29, 2026. Tickets hold no card numbers, and `PRINT_KEY` only opens the print queue.
 Offer only `image/png`: when text is offered too, it prints the text copy, without logo and with broken accents. `<worker>/cloudprnt/status` shows the last contact.
+The review code on receipts (`img/review-qr.png`) opens Google's write-a-review box: `https://search.google.com/local/writereview?placeid=ChIJf_wJSgJhtYARmbUndBiwQIQ`. If it changes, raise the `?v=` in `ticketPng`.
+Kitchen tickets show a count on every pick; with more than one of an item the counts are totals for the whole line ("Total to make").

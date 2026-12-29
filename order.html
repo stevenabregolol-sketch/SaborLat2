@@ -673,10 +673,12 @@ body[data-view=kitchen] .pad#v-kitchen{padding-top:14px}
 .ktk li .kn{font:800 22px/1.1 "Barlow Condensed",system-ui,sans-serif;text-transform:uppercase;letter-spacing:.01em}
 .ktk li .ch{display:block;font:700 17px/1.25 "Barlow Condensed",system-ui,sans-serif;text-transform:uppercase;padding-left:12px;position:relative;color:#3c4650}
 .ktk li .ch::before{content:"–";position:absolute;left:0}
+.ktk li .ch.kpk{display:grid;grid-template-columns:auto 1fr;gap:7px;padding-left:0;font-size:20px;margin-top:3px;color:#14181d}.ktk li .ch.kpk::before{content:none}.ktk li .ch.kpk b{font-weight:800;color:#c62828;min-width:1.3em}
+.ktk li .ktot{display:block;font:800 14px/1.2 "Barlow Condensed",system-ui,sans-serif;text-transform:uppercase;letter-spacing:.06em;color:#5b6672;margin-top:4px}
 .ktk li .ch.no{color:#c62828}.ktk li .ch.only{color:#1565c0}.ktk li .ch.extra{color:#2e7d32}.ktk li .ch.plain{color:#8d5a00}
 .ktk li .kno{display:block;margin-top:4px;background:#fff3c4;border-left:4px solid #f2b705;padding:4px 8px;font:700 17px/1.25 system-ui,sans-serif;color:#14181d}
 .ktk li.kdone{background:#eef1f4}
-.ktk li.kdone .kn,.ktk li.kdone .ch,.ktk li.kdone .kno{text-decoration:line-through;opacity:.45}
+.ktk li.kdone .kn,.ktk li.kdone .ktot,.ktk li.kdone .ch,.ktk li.kdone .kno{text-decoration:line-through;opacity:.45}
 .ktk li.kdone .q{background:#9aa6b2}
 .kgo{text-align:center;font:800 24px/1 "Barlow Condensed",system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;border:0;min-height:62px;color:#14181d;background:var(--sun);cursor:pointer}
 .kgo.bump{background:#14181d;color:#fff}
@@ -1235,7 +1237,7 @@ const PES = {
   'Card approved': 'Tarjeta aprobada', 'Card payments only work on the iPad with the Square app': 'Los pagos con tarjeta solo funcionan en el iPad con la app de Square', 'Card payment canceled in Square': 'Pago con tarjeta cancelado en Square', 'Square could not take the card. Try again.': 'Square no pudo cobrar la tarjeta. Intente otra vez.', 'Square says a card was charged, but this screen lost the sale. Check Square transactions.': 'Square cobró una tarjeta, pero esta pantalla perdió la venta. Revise las transacciones en Square.',
   'Download month (spreadsheet)': 'Descargar mes (hoja de cálculo)', 'Getting orders…': 'Juntando órdenes…', 'orders saved to the file': 'órdenes guardadas en el archivo',
   'Downloads are not available on this screen': 'Las descargas no están disponibles en esta pantalla', 'Could not make the file': 'No se pudo hacer el archivo',
-  'Print': 'Imprimir', 'Printing…': 'Imprimiendo…', 'Nothing printed. Check that the printer is on and connected, then try again.': 'No se imprimió. Revisa que la impresora esté encendida y conectada, y vuelve a intentar.', 'Print ticket': 'Imprimir ticket', 'Ticket printed': 'Ticket impreso', 'Ticket sent to the printer (demo)': 'Ticket enviado a la impresora (demo)',
+  'Total to make': 'Total para hacer', 'Print': 'Imprimir', 'Printing…': 'Imprimiendo…', 'Nothing printed. Check that the printer is on and connected, then try again.': 'No se imprimió. Revisa que la impresora esté encendida y conectada, y vuelve a intentar.', 'Print ticket': 'Imprimir ticket', 'Ticket printed': 'Ticket impreso', 'Ticket sent to the printer (demo)': 'Ticket enviado a la impresora (demo)',
   'Ask if they want a receipt. It prints only when you tap Print ticket.': 'Pregunta si quieren recibo. Solo se imprime si tocas Imprimir ticket.',
   'Order sound': 'Sonido de orden', 'Play': 'Escuchar', 'Use': 'Usar', 'In use': 'En uso',
   'Plays on this screen when a new order comes in. Each screen keeps its own pick, so the kitchen can be loud and the register quiet.': 'Suena en esta pantalla cuando llega una orden nueva. Cada pantalla guarda su propia opción: la cocina puede ser fuerte y la caja suave.',
@@ -1886,7 +1888,7 @@ let P = null;
    3. Square always answers in Safari, even when the register runs from the home screen icon, and those two share nothing.
       So this app does not wait for that answer: it asks our server, which looks the payment up at Square. The server also
       checks by itself every minute, so a charged card always ends up in the kitchen. */
-const VER = 'a4dd3d19';   // stamped by tools/make_store_page.py
+const VER = '56b102a8';   // stamped by tools/make_store_page.py
 const SQ = {
   KEY: 'sabor-sq-pending', busy: false, timer: 0,
   // with Square set up, never fake an approval: every card sale goes through the Square app
@@ -2129,7 +2131,7 @@ function ticketPic(src) {
 // the Google review code at the very bottom; black and white on purpose, colors print as gray on receipt paper
 const REVIEW_LINES = ['Give us a review on Google!', '¡Déjenos su reseña en Google!'];
 async function ticketPng(text, review) {
-  const logo = await ticketPic('img/receipt-logo.png'), qr = review ? await ticketPic('img/review-qr.png') : null;
+  const logo = await ticketPic('img/receipt-logo.png'), qr = review ? await ticketPic('img/review-qr.png?v=2') : null;
   if (qr) text = text.replace(/\s+$/, '');
   const fs = 28, lh = 34, pad = 8, lines = text.split('\n');
   const lw = logo ? Math.min(320, logo.naturalWidth) : 0, lhImg = logo ? Math.round(lw * logo.naturalHeight / logo.naturalWidth) : 0;
@@ -2575,6 +2577,8 @@ const roShead = new ResizeObserver(measure); roShead.observe($('#shead'));
 /* ---------- kitchen screen ---------- */
 S.kx = new Set(); S.phWhen = 'ASAP';
 const kMod = n => /^(NO|SIN)\b/i.test(n) ? 'no' : /^(ONLY|SOLO)\b/i.test(n) ? 'only' : /^EXTRA\b/i.test(n) ? 'extra' : /^(LITE|POCO)\b/i.test(n) ? 'lite' : /^(SIDE|APARTE)\b/i.test(n) ? 'side' : /^(PLAIN|SENCILL)/i.test(n) ? 'plain' : '';
+// picks you can count (pupusas, drinks, sides) get a number on the kitchen ticket; how to cook it and special requests do not
+const kCounts = n => !/^(fried|scrambled|over (easy|medium|hard)|sunny.*|salsa on the side)$/i.test(n.trim());
 const kAge = o => Date.now() - (o.at || Date.now());
 const kCls = ms => ms < 5 * 60e3 ? 'kg' : ms < 10 * 60e3 ? 'ky' : 'kr';
 const kClock = ms => { const t = Math.max(0, Math.floor(ms / 1000)); return Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'); };
@@ -2585,7 +2589,13 @@ function kTicket(o) {
   const when = o.pickup && o.pickup !== 'ASAP' ? o.pickup : '';
   const items = o.lines.map((l, i) => {
     const k = o.id + ':' + i, x = S.kx.has(k);
-    const mods = l.mods.filter(m => !m.fee).map(m => modName(m.name, 'pos')).concat(ingText(l)).map(n => `<span class="ch ${kMod(n)}">${esc(n)}</span>`).join('');
+    const picks = l.mods.filter(m => !m.fee).map(m => {
+      const [, c, n] = m.name.match(/^(?:(\d+)× )?(.*)$/), t = modName(n, 'pos'), k2 = kMod(n) || kMod(t);
+      return kCounts(n) && !k2 ? {n: Number(c || 1) * l.qty, t} : {t: (c ? c + '× ' : '') + t, k: k2};
+    });
+    const mods = (l.qty > 1 && picks.some(x => x.n) ? `<span class="ktot">${p('Total to make')}</span>` : '')
+      + picks.map(x => x.n ? `<span class="ch kpk"><b>${x.n}×</b>${esc(x.t)}</span>` : `<span class="ch ${x.k}">${esc(x.t)}</span>`).join('')
+      + ingText(l).map(n => `<span class="ch ${kMod(n)}">${esc(n)}</span>`).join('');
     return `<li class="${x ? 'kdone' : ''}" data-act="kx" data-k="${esc(k)}" role="button" tabindex="0" aria-pressed="${x}"><b class="q">${l.qty}</b><div><span class="kn">${esc(kName(l))}</span>${mods}${l.note ? `<span class="kno">${esc(l.note)}</span>` : ''}</div></li>`;
   }).join('');
   const go = o.status === 'new' ? `<button class="kgo" data-act="kgo" data-id="${esc(o.id)}" data-s="cooking">${p('START')}</button>`
