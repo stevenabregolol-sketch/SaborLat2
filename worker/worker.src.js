@@ -6,7 +6,8 @@
      SQUARE_ENV     "sandbox" or "production"
      SQUARE_LOCATION  LP0SXQS687XTR (production) or the sandbox location id
      FB_SA          the Firebase service-account JSON key, pasted whole                [secret]
-     ALLOW_ORIGINS  comma list, e.g. https://stevenabregolol-sketch.github.io,https://saborlatinocafe.com */
+     ALLOW_ORIGINS  comma list, e.g. https://stevenabregolol-sketch.github.io,https://saborlatinocafe.com
+     PRINT_KEY      password the receipt printer uses for CloudPRNT (user name: sabor)       [secret] */
 
 /*__MENU__*/
 const BUILD = '__BUILD__';   // changes with every build, so GET / shows which version is live
@@ -34,6 +35,11 @@ export default {
       if (!cors['access-control-allow-origin']) return json({error: 'origin_not_allowed'}, 403, cors);
       try { return json(await settle(env, url.searchParams.get('state') || '', {txn: url.searchParams.get('txn') || '', fail: url.searchParams.get('fail') || ''}), 200, cors); }
       catch (e) { console.error('settle', e); return json({ok: false, error: e.code || 'failed'}, e.status || 500, cors); }
+    }
+    // Star CloudPRNT: the receipt printer asks here every few seconds for tickets the POS queued
+    if (url.pathname === '/cloudprnt') {
+      try { return await cloudPrnt(req, url, env); }
+      catch (e) { console.error('cloudprnt', e); return json({jobReady: false}, 200, {}); }
     }
     if (req.method !== 'POST' || url.pathname !== '/pay') return json({error: 'not_found'}, 404, cors);
     if (!cors['access-control-allow-origin']) return json({error: 'origin_not_allowed'}, 403, cors);
@@ -146,6 +152,34 @@ function fromSquare(o, id, now) {
     lines, sub: total - tax - tip, tax, tip, total, pay: 'doordash', status: 'new', sqOrder: o.id};
 }
 
+/* ---------- Star CloudPRNT (TSP143IV on the counter) ----------
+   The POS saves each ticket as printJobs/{id} {at, png (base64), text}. The printer polls:
+   POST → is a job ready?   GET ?token=id → the ticket image   DELETE ?token=id → printed, remove it. */
+const JOB_MAX_AGE = 15 * 60e3;   // a ticket nobody printed within 15 minutes is dropped, so old tickets never surprise anyone
+async function cloudPrnt(req, url, env) {
+  const want = 'Basic ' + btoa('sabor:' + (env.PRINT_KEY || ''));
+  if (!env.PRINT_KEY || req.headers.get('authorization') !== want) return new Response('unauthorized', {status: 401, headers: {'www-authenticate': 'Basic realm="sabor"'}});
+  const fb = await firebase(env);
+  if (req.method === 'POST') {
+    for (const job of await fb.oldest('printJobs', 3)) {
+      if (Date.now() - (job.at || 0) > JOB_MAX_AGE) { await fb.del('printJobs/' + job.id); continue; }
+      return json({jobReady: true, mediaTypes: job.png ? ['image/png', 'text/plain'] : ['text/plain'], jobToken: job.id, deleteMethod: 'DELETE'});
+    }
+    return json({jobReady: false});
+  }
+  const id = String(url.searchParams.get('token') || '').replace(/[^\w-]/g, '');
+  if (!id) return new Response('no token', {status: 400});
+  if (req.method === 'GET') {
+    const job = await fb.get('printJobs/' + id);
+    if (!job) return new Response('gone', {status: 404});
+    const type = url.searchParams.get('type') || '';
+    if (job.png && type !== 'text/plain') return new Response(Uint8Array.from(atob(job.png), c => c.charCodeAt(0)), {headers: {'content-type': 'image/png'}});
+    return new Response((job.text || '') + '\n\n\n', {headers: {'content-type': 'text/plain; charset=utf-8'}});
+  }
+  if (req.method === 'DELETE') { await fb.del('printJobs/' + id); return new Response('ok'); }
+  return new Response('method', {status: 405});
+}
+
 function bad(msg, code = 'bad_request', status = 400) { const e = new Error(msg); e.code = code; e.status = status; return e; }
 
 function isOpenNow() {
@@ -206,6 +240,11 @@ async function firebase(env) {
   const h = {authorization: 'Bearer ' + token, 'content-type': 'application/json'};
   const call = async (u, init) => { const r = await fetch(u, {headers: h, ...init}); const j = await r.json(); if (!r.ok) throw bad('Database: ' + ((j.error && j.error.message) || r.status), 'db_error', 500); return j; };
   return {
+    async del(path) { const r = await fetch(`${base}/${path}`, {method: 'DELETE', headers: h}); if (!r.ok && r.status !== 404) throw bad('Database delete ' + r.status, 'db_error', 500); },
+    async oldest(col, n) {
+      const j = await call(`${base}:runQuery`, {method: 'POST', body: JSON.stringify({structuredQuery: {from: [{collectionId: col}], orderBy: [{field: {fieldPath: 'at'}, direction: 'ASCENDING'}], limit: n}})});
+      return j.filter(x => x.document).map(x => ({...fromFS({mapValue: {fields: x.document.fields || {}}}), id: x.document.name.split('/').pop()}));
+    },
     async get(path) { const r = await fetch(`${base}/${path}`, {headers: h}); if (r.status === 404) return null; const j = await r.json(); return fromFS({mapValue: {fields: j.fields || {}}}); },
     async patch(path, p) { await call(`${base}/${path}?${Object.keys(p).map(k => 'updateMask.fieldPaths=' + k).join('&')}&currentDocument.exists=true`, {method: 'PATCH', body: JSON.stringify({fields: toFS(p).mapValue.fields})}); },
     async voidOrder(id) { await call(`${base}/orders/${id}?updateMask.fieldPaths=status&updateMask.fieldPaths=at_void&currentDocument.exists=true`, {method: 'PATCH', body: JSON.stringify({fields: toFS({status: 'void', at_void: Date.now()}).mapValue.fields})}); },

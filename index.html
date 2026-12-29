@@ -1212,6 +1212,7 @@ const secItems = s => s.subs.flatMap(c => c.items);
 let SL = 'en';
 try { SL = localStorage.getItem('sabor-pos-lang') || 'en'; } catch {}
 const PES = {
+  'Sent to the printer': 'Enviado a la impresora', 'Could not reach the printer. Try again.': 'No se pudo enviar a la impresora. Intente otra vez.',
   'Staff': 'Personal', 'Square says it was paid': 'Square dice que se pagó', 'Card did not go through': 'La tarjeta no pasó', 'You can close this Safari tab.': 'Puedes cerrar esta pestaña de Safari.',
   'The card was not charged': 'No se cobró la tarjeta', 'Go back to the Sabor Latino app. The order is on its way to the kitchen.': 'Regresa a la app de Sabor Latino. La orden va para la cocina.', 'Go back to the Sabor Latino app and try again.': 'Regresa a la app de Sabor Latino e intenta otra vez.', 'It is in the kitchen. Go back to the Sabor Latino app.': 'Ya está en la cocina. Regresa a la app de Sabor Latino.',
   'Not connected. Check the Wi-Fi and try again. Nothing was charged.': 'Sin conexión. Revisa el Wi-Fi e intenta otra vez. No se cobró nada.', 'Could not save. Nothing was charged. Try again.': 'No se pudo guardar. No se cobró nada. Intenta otra vez.',
@@ -2080,15 +2081,46 @@ function saleDone(o, pay, was) {
   P = null;
   if ($('#payScr').open) CUST.thanks(o, () => $('#doneDlg').showModal()); else $('#doneDlg').showModal();
 }
-// One place that prints. Today it uses the iPad's print dialog (AirPrint);
-// when the receipt printer is set up this is the only function that changes.
-function printTicket(o, quote) {
+// One place that prints. With the shared database, the ticket is drawn as a picture and queued in
+// printJobs; the counter printer (Star TSP143IV, CloudPRNT) picks it up through the payment server.
+// Without the database (local demo) it falls back to the device's print dialog.
+const TICKET_W = 576;   // 80 mm paper at 203 dpi
+let ticketLogo = null;
+function loadTicketLogo() {
+  if (ticketLogo) return ticketLogo;
+  return ticketLogo = new Promise(res => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = 'img/receipt-logo.png'; });
+}
+async function ticketPng(text) {
+  const logo = await loadTicketLogo();
+  const fs = 28, lh = 34, pad = 8, lines = text.split('\n');
+  const lw = logo ? Math.min(320, logo.naturalWidth) : 0, lhImg = logo ? Math.round(lw * logo.naturalHeight / logo.naturalWidth) : 0;
+  const cv = document.createElement('canvas');
+  cv.width = TICKET_W; cv.height = pad + (logo ? lhImg + 14 : 0) + lines.length * lh + pad;
+  const g = cv.getContext('2d');
+  g.fillStyle = '#fff'; g.fillRect(0, 0, cv.width, cv.height);
+  let y = pad;
+  if (logo) { g.filter = 'grayscale(1) contrast(1.4)'; g.drawImage(logo, (TICKET_W - lw) / 2, y, lw, lhImg); g.filter = 'none'; y += lhImg + 14; }
+  g.fillStyle = '#000'; g.textBaseline = 'top';
+  lines.forEach(l => { const big = /^(TOTAL|Order #|QUOTE)/.test(l); g.font = (big ? '800 ' : '600 ') + fs + 'px "Courier New", ui-monospace, monospace'; g.fillText(l, 12, y); y += lh; });
+  return cv.toDataURL('image/png').split(',')[1];
+}
+window.__ticketPng = (o, quote) => ticketPng(receipt(o, quote));   // for checking the printed look
+async function printTicket(o, quote) {
+  const text = receipt(o, quote);
+  if (db && db.runTransaction) {
+    try {
+      const png = await ticketPng(text), id = uid();
+      await db.doc('printJobs/' + id).set({at: Date.now(), png, text, by: S.view});
+      toast(p('Sent to the printer'));
+    } catch (e) { report('error', 'print ' + (e && e.message)); toast(p('Could not reach the printer. Try again.')); }
+    return;
+  }
   const el = $('#printArea');
   el.innerHTML = '<img src="img/receipt-logo.png" alt="">';
-  const pre = document.createElement('div'); pre.textContent = receipt(o, quote); el.appendChild(pre);
+  const pre = document.createElement('div'); pre.textContent = text; el.appendChild(pre);
   const go = () => { try { window.print(); } catch { toast(p('Could not open the printer')); } };
   const im = el.querySelector('img');
-  if (im.complete) go(); else { im.onload = im.onerror = go; setTimeout(go, 1500); im.onload = () => { im.onload = null; go(); }; }
+  if (im.complete) go(); else { im.onload = () => { im.onload = null; go(); }; setTimeout(go, 1500); }
 }
 function quoteOrder() {
   if (!S.cart.length) return;

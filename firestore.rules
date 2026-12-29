@@ -22,6 +22,9 @@ service cloud.firestore {
 
     match /archive/{doc} { allow read, write: if staff(); }
 
+    // tickets waiting for the receipt printer (the payment server hands them to it)
+    match /printJobs/{id} { allow create, read, delete: if staff(); }
+
     match /debug/{doc} {
       allow create: if request.resource.data.msg is string && request.resource.data.msg.size() <= 300;
       allow read, delete: if staff();
