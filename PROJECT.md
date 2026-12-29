@@ -66,3 +66,4 @@ Offer only `image/png`: when text is offered too, it prints the text copy, witho
 The review code on receipts (`img/review-qr.png`) opens Google's write-a-review box: `https://search.google.com/local/writereview?placeid=ChIJf_wJSgJhtYARmbUndBiwQIQ`. If it changes, raise the `?v=` in `ticketPng`.
 Kitchen tickets show a count on every pick; with more than one of an item the counts are totals for the whole line ("Total to make").
 Ticket pictures must be 1-bit black-and-white PNGs (`bwPng`): full-color ones fail on this printer once they are tall (511 Media Decoding Error), and the server then sends the plain text copy. `/cloudprnt/status` keeps the last error in `lastFail`.
+The receipt logo (`img/receipt-logo.png`) is made from the color wordmark by `tools/make_receipt_logo.py`, at its exact print size; bump its `?v=` when it changes.

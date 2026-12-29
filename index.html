@@ -1882,7 +1882,7 @@ let P = null;
    3. Square always answers in Safari, even when the register runs from the home screen icon, and those two share nothing.
       So this app does not wait for that answer: it asks our server, which looks the payment up at Square. The server also
       checks by itself every minute, so a charged card always ends up in the kitchen. */
-const VER = 'a15c1c81';   // stamped by tools/make_store_page.py
+const VER = '6c0accfa';   // stamped by tools/make_store_page.py
 const SQ = {
   KEY: 'sabor-sq-pending', busy: false, timer: 0,
   // with Square set up, never fake an approval: every card sale goes through the Square app
@@ -2108,7 +2108,7 @@ function saleDone(o, pay, was) {
     : pay === 'later' || pay === 'send' ? `<p style="font-size:18px;font-weight:800;margin-top:8px;color:#a3221c">${p('Not paid yet. Take payment when they pick up.')}</p>`
     : `<p class="mut" style="margin-top:6px">${p(o.sqTxn ? 'Card approved' : 'Card approved (demo)')}</p>`;
   $('#dBody').innerHTML = `<div style="text-align:center"><span class="spr big" aria-hidden="true"></span><h2 class="dsp" style="font-size:30px;color:var(--blue)">${head}</h2>${sub}</div>
-    <div class="rcw"><img class="rlogo" src="img/receipt-logo.png" alt="Sabor Latino"><pre class="rc" id="rcpt"></pre></div><p class="note">${p('Ask if they want a receipt. It prints only when you tap Print ticket.')}</p>`;
+    <div class="rcw"><img class="rlogo" src="img/receipt-logo.png?v=2" alt="Sabor Latino"><pre class="rc" id="rcpt"></pre></div><p class="note">${p('Ask if they want a receipt. It prints only when you tap Print ticket.')}</p>`;
   $('#rcpt').textContent = receipt(o);
   S.lastSale = o;
   P = null;
@@ -2125,16 +2125,16 @@ function ticketPic(src) {
 // the Google review code at the very bottom; black and white on purpose, colors print as gray on receipt paper
 const REVIEW_LINES = ['Give us a review on Google!', '¡Déjenos su reseña en Google!'];
 async function ticketPng(text, review) {
-  const logo = await ticketPic('img/receipt-logo.png'), qr = review ? await ticketPic('img/review-qr.png?v=2') : null;
+  const logo = await ticketPic('img/receipt-logo.png?v=2'), qr = review ? await ticketPic('img/review-qr.png?v=2') : null;
   if (qr) text = text.replace(/\s+$/, '');
   const fs = 29, lh = 35, pad = 8, lines = text.split('\n');
-  const lw = logo ? Math.min(320, logo.naturalWidth) : 0, lhImg = logo ? Math.round(lw * logo.naturalHeight / logo.naturalWidth) : 0;
+  const lw = logo ? Math.min(TICKET_W, logo.naturalWidth) : 0, lhImg = logo ? Math.round(lw * logo.naturalHeight / logo.naturalWidth) : 0;
   const cv = document.createElement('canvas');
   cv.width = TICKET_W; cv.height = pad + (logo ? lhImg + 14 : 0) + lines.length * lh + pad + (qr ? 26 + REVIEW_LINES.length * lh + qr.naturalHeight + 24 : 0);
   const g = cv.getContext('2d', {willReadFrequently: true});
   g.fillStyle = '#fff'; g.fillRect(0, 0, cv.width, cv.height);
   let y = pad;
-  if (logo) { g.filter = 'grayscale(1) contrast(1.4)'; g.drawImage(logo, (TICKET_W - lw) / 2, y, lw, lhImg); g.filter = 'none'; y += lhImg + 14; }
+  if (logo) { g.drawImage(logo, Math.round((TICKET_W - lw) / 2), y, lw, lhImg); y += lhImg + 14; }
   g.fillStyle = '#000'; g.textBaseline = 'top';
   g.font = '800 ' + fs + 'px "Courier New", ui-monospace, monospace';
   const tw = Math.min(TICKET_W, g.measureText('0'.repeat(32)).width), left = Math.round((TICKET_W - tw) / 2);   // 32 letters, centered on the paper
@@ -2190,7 +2190,7 @@ async function printTicket(o, quote) {
     return;
   }
   const el = $('#printArea');
-  el.innerHTML = '<img src="img/receipt-logo.png" alt="">';
+  el.innerHTML = '<img src="img/receipt-logo.png?v=2" alt="">';
   const pre = document.createElement('div'); pre.textContent = text; el.appendChild(pre);
   const go = () => { try { window.print(); } catch { toast(p('Could not open the printer')); } };
   const im = el.querySelector('img');
@@ -2718,7 +2718,7 @@ async function sendPhone() {
   const when = o.pickup === 'ASAP' ? p('ASAP') : p(o.pickup);
   $('#dBody').innerHTML = `<div style="text-align:center"><span class="spr big" aria-hidden="true"></span><h2 class="dsp" style="font-size:30px;color:var(--blue)">${p('Order #') + o.num + ' ' + p('sent to the kitchen')}</h2>
     <p style="font-size:20px;font-weight:800;margin-top:12px">${p('Tell the caller')}: ${money(o.total)} · ${esc(when)}</p><p class="mut" style="margin-top:6px">${esc(o.name)} · ${esc(o.phone)} · ${p('They pay when they pick up.')}</p></div>
-    <div class="rcw"><img class="rlogo" src="img/receipt-logo.png" alt="Sabor Latino"><pre class="rc" id="rcpt"></pre></div><p class="note">${p('Ask if they want a receipt. It prints only when you tap Print ticket.')}</p>`;
+    <div class="rcw"><img class="rlogo" src="img/receipt-logo.png?v=2" alt="Sabor Latino"><pre class="rc" id="rcpt"></pre></div><p class="note">${p('Ask if they want a receipt. It prints only when you tap Print ticket.')}</p>`;
   $('#rcpt').textContent = receipt(o);
   $('#doneDlg').showModal();
 }
