@@ -1230,7 +1230,7 @@ const PES = {
   'Card approved': 'Tarjeta aprobada', 'Card payments only work on the iPad with the Square app': 'Los pagos con tarjeta solo funcionan en el iPad con la app de Square', 'Card payment canceled in Square': 'Pago con tarjeta cancelado en Square', 'Square could not take the card. Try again.': 'Square no pudo cobrar la tarjeta. Intente otra vez.', 'Square says a card was charged, but this screen lost the sale. Check Square transactions.': 'Square cobró una tarjeta, pero esta pantalla perdió la venta. Revise las transacciones en Square.',
   'Download month (spreadsheet)': 'Descargar mes (hoja de cálculo)', 'Getting orders…': 'Juntando órdenes…', 'orders saved to the file': 'órdenes guardadas en el archivo',
   'Downloads are not available on this screen': 'Las descargas no están disponibles en esta pantalla', 'Could not make the file': 'No se pudo hacer el archivo',
-  'Print': 'Imprimir', 'Print ticket': 'Imprimir ticket', 'Ticket printed': 'Ticket impreso', 'Ticket sent to the printer (demo)': 'Ticket enviado a la impresora (demo)',
+  'Print': 'Imprimir', 'Printing…': 'Imprimiendo…', 'Nothing printed. Check that the printer is on and connected, then try again.': 'No se imprimió. Revisa que la impresora esté encendida y conectada, y vuelve a intentar.', 'Print ticket': 'Imprimir ticket', 'Ticket printed': 'Ticket impreso', 'Ticket sent to the printer (demo)': 'Ticket enviado a la impresora (demo)',
   'Ask if they want a receipt. It prints only when you tap Print ticket.': 'Pregunta si quieren recibo. Solo se imprime si tocas Imprimir ticket.',
   'Order sound': 'Sonido de orden', 'Play': 'Escuchar', 'Use': 'Usar', 'In use': 'En uso',
   'Plays on this screen when a new order comes in. Each screen keeps its own pick, so the kitchen can be loud and the register quiet.': 'Suena en esta pantalla cuando llega una orden nueva. Cada pantalla guarda su propia opción: la cocina puede ser fuerte y la caja suave.',
@@ -1881,7 +1881,7 @@ let P = null;
    3. Square always answers in Safari, even when the register runs from the home screen icon, and those two share nothing.
       So this app does not wait for that answer: it asks our server, which looks the payment up at Square. The server also
       checks by itself every minute, so a charged card always ends up in the kitchen. */
-const VER = '94a22353';   // stamped by tools/make_store_page.py
+const VER = '73c69b82';   // stamped by tools/make_store_page.py
 const SQ = {
   KEY: 'sabor-sq-pending', busy: false, timer: 0,
   // with Square set up, never fake an approval: every card sale goes through the Square app
@@ -2134,7 +2134,11 @@ async function printTicket(o, quote) {
     try {
       const png = await ticketPng(text), id = uid();
       await db.doc('printJobs/' + id).set({at: Date.now(), png, text, by: S.view});
-      toast(p('Sent to the printer'));
+      toast(p('Printing…'));
+      // the printer deletes the ticket once it is on paper; still there means nothing came out
+      setTimeout(async () => {
+        try { if ((await db.doc('printJobs/' + id).get()).exists) { await db.doc('printJobs/' + id).delete(); toast(p('Nothing printed. Check that the printer is on and connected, then try again.')); } } catch {}
+      }, 30000);
     } catch (e) { report('error', 'print ' + (e && e.message)); toast(p('Could not reach the printer. Try again.')); }
     return;
   }
