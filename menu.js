@@ -8,11 +8,17 @@
     ['Jalapeños', up], ['Chicken Revuelta', up], ['Chicken', up], ['Pork + Cheese', up]
   ];
 
+  // Glass bottles as a paid swap in combo drinks ('g' marks a glass bottle for the screens).
+  const GLASS_UP = 250;
+  const glassPop = ['Jarritos Mango', 'Jarritos Tamarind', 'Jarritos Pineapple', 'Jarritos Mandarin', 'Jarritos Mexican Cola', 'Mundet Apple', 'Sangria'].map(n => [n, GLASS_UP, 'g']);
+  const soft = [['Coke', 0], ['Diet Coke', 0], ['Sprite', 0], ['Dr Pepper', 0], ['Lemonade', 0], ['Powerade', 0], ['Horchata instead', 350], ['Cebada instead', 350]];
+
+  // extra = price of each pick past n (these groups have no fixed limit, only a sanity cap)
   // Modifier groups. n = how many picks the guest must make (counts can repeat).
   const groups = {
     f1:   { label: 'Pupusa flavor', n: 1, opts: flav(SPECIAL) },
-    f2:   { label: 'Choose 2 pupusa flavors', n: 2, opts: flav(SPECIAL) },
-    f3:   { label: 'Choose 3 pupusa flavors', n: 3, opts: flav(SPECIAL) },
+    f2:   { label: 'Choose your pupusas', n: 2, extra: 450, cap: 40, opts: flav(SPECIAL) },
+    f2c:  { label: 'Choose your pupusas', n: 2, extra: 350, cap: 40, opts: flav(0) },
     f2z:  { label: 'Choose 2 pupusas (any flavor)', n: 2, opts: flav(0) },
     f6:   { label: 'Choose 6 pupusas', n: 6, opts: flav(70) },
     meat: { label: 'Meat', n: 1, opts: [['Chicken', 0], ['Carne asada', 0]] },
@@ -20,8 +26,9 @@
     salm: { label: 'Comes with', n: 1, opts: [['Rice & fries', 0], ['Salad', 0]] },
     cook: { label: 'Cookie flavor', n: 1, opts: [['Red Velvet', 0], ['Triple Chocolate', 0], ['Peanut', 0], ['Choco Chip', 0], ['Oatmeal', 0], ['Marshmallow', 0]] },
     // Drinks: same choices and upcharges as the Square menu.
-    sd:   { label: 'Soft drink', n: 1, opts: [['Coke', 0], ['Diet Coke', 0], ['Sprite', 0], ['Dr Pepper', 0], ['Lemonade', 0], ['Powerade', 0], ['Horchata instead', 350], ['Cebada instead', 350]] },
-    sd16: { label: 'Drink (16 oz)', n: 1, opts: [['Coke', 0], ['Diet Coke', 0], ['Sprite', 0], ['Blue Powerade', 0], ['Lemonade', 0], ['Dr Pepper', 0], ['Glass Coke instead', 250], ['Glass Dr Pepper instead', 250], ['Glass Fanta instead', 250], ['Horchata instead', 350], ['Cebada instead', 350]] },
+    sd:   { label: 'Soft drink', n: 1, opts: [...soft, ['Glass Coke instead', GLASS_UP, 'g'], ['Glass Dr Pepper instead', GLASS_UP, 'g'], ...glassPop] },   // combos
+    sdp:  { label: 'Soft drink', n: 1, opts: soft },   // a soft drink on its own
+    sd16: { label: 'Drink (16 oz)', n: 1, opts: [['Coke', 0], ['Diet Coke', 0], ['Sprite', 0], ['Blue Powerade', 0], ['Lemonade', 0], ['Dr Pepper', 0], ['Glass Coke instead', GLASS_UP, 'g'], ['Glass Dr Pepper instead', GLASS_UP, 'g'], ['Glass Fanta instead', GLASS_UP, 'g'], ['Horchata instead', 350], ['Cebada instead', 350], ...glassPop] },
     glc:  { label: 'Glass drink', n: 1, opts: [['Glass Coke', 0], ['Glass Dr Pepper', 0], ['Jarritos Mandarin', 0], ['Jarritos Mango', 0], ['Jarritos Pineapple', 0], ['Jarritos Tamarind', 0], ['Jarritos Mexican Cola', 0], ['Mundet Apple', 0], ['Glass Fanta', 0], ['Sangria', 0]] },
     gls:  { label: 'Soda flavor', n: 1, opts: [['Coke', 0], ['Dr Pepper', 0], ['Jarritos Mango', 0], ['Jarritos Tamarind', 0], ['Sangria', 0], ['Jarritos Pineapple', 0], ['Jarritos Mandarin', 0], ['Jarritos Mexican Cola', 0], ['Mundet Apple', 0]] },
     coco: { label: 'Coconut milk flavor', n: 0, max: 1, opts: [['Coconut', 0], ['Mango', 0], ['Strawberry', 0]] },
@@ -64,10 +71,9 @@
     ]],
     ['Pupusas', [
       ['pupusa', 'Pupusa', 450, 'One handmade pupusa. Revuelta $4.50, specialty flavors $5.50.', ['f1']],
-      ['pup-meal', 'Pupusa Meal', 1199, '2 revuelta pupusas and a soft drink. Other flavors +$1 each.', ['f2', 'sd']],
+      ['pup-meal', 'Pupusa Meal', 1199, '2 revuelta pupusas and a soft drink. Other flavors +$1 each. Add more pupusas for $4.50 each.', ['f2', 'sd']],
       ['two-horch', '2 Pupusas + Horchata', 1350, 'Two handmade pupusas (any flavor) plus a horchata.', ['f2z']],
-      ['three-c', '3 Pupusa Combo', 1500, 'Three handmade pupusas and a soft drink.', ['f3', 'sd']],
-      ['country', 'Country Combo', 1550, '2 pupusas (any flavor), 3 plantains, salsa, curtido and a glass-bottle drink.', ['f2z', 'glc']]
+      ['country', 'Country Combo', 1550, '2 pupusas (any flavor), 3 plantains, salsa, curtido and a glass-bottle drink. Add more pupusas for $3.50 each.', ['f2c', 'glc']]
     ]],
     ['Pupusa Bundles', [
       ['half-doz', 'Half Dozen Pupusas', 2100, 'Six handmade pupusas. Mix and match your fillings.', ['f6']],
@@ -139,8 +145,8 @@
       ['kola2l', 'Kolashampan 2 Liter', 650, '2-liter bottle of Kolashampan.'],
       ['glass', 'Glass Bottle Soda', 350, 'Glass-bottle soda. Pick your flavor.', ['gls']],
       ['coconut', 'Coconut Milk', 550, 'Refreshing coconut milk drink.', ['coco']],
-      ['soda32', 'Soft Drink 32 oz', 350, '32 oz soft drink. Pick your flavor.', ['sd']],
-      ['soda16', 'Soft Drink 16 oz', 250, '16 oz soft drink. Pick your flavor.', ['sd']],
+      ['soda32', 'Soft Drink 32 oz', 350, '32 oz soft drink. Pick your flavor.', ['sdp']],
+      ['soda16', 'Soft Drink 16 oz', 250, '16 oz soft drink. Pick your flavor.', ['sdp']],
       ['oj', 'Orange Juice', 400, 'Cold orange juice.']
     ]],
     ['Snacks', [
@@ -154,6 +160,10 @@
     name,
     items: list.map(([id, n, price, desc, g]) => (items[id] = { id, name: n, price, desc, cat: name, groups: g || [] }).id)
   }));
+
+  // Picks past the included ones. fee marks a price line: the kitchen skips it, since the flavor counts already include these.
+  const extraPicks = (g, count) => g.extra && count > g.n ? count - g.n : 0;
+  const extraMod = (g, count) => { const x = extraPicks(g, count); return x ? [{ name: x + '× Extra pupusa', price: g.extra * x, fee: true }] : []; };
 
   // Price one cart line from ids only, so nobody can change a price from the browser.
   // line = {id, qty, picks: {groupId: {optionIndex: count}}, note}
@@ -171,7 +181,8 @@
         const c = pk[i] | 0;
         if (c > 0) { count += c; unit += up * c; mods.push({ name: (c > 1 ? c + '× ' : '') + name, price: up * c }); }
       });
-      if (g.n ? count !== g.n : count > g.max || Object.values(pk).some(c => c > 1)) throw new Error(it.name + ': ' + g.label + ' needs ' + (g.n || 'up to ' + g.max));
+      extraMod(g, count).forEach(m => { unit += m.price; mods.push(m); });
+      if (g.n ? (count < g.n || count > (g.extra ? g.cap : g.n)) : count > g.max || Object.values(pk).some(c => c > 1)) throw new Error(it.name + ': ' + g.label + ' needs ' + (g.n || 'up to ' + g.max));
     }
     const note = String(line.note || '').slice(0, 140);
     return { id: it.id, name: it.name, qty, unit, total: unit * qty, mods, note, picks: line.picks || {} };
@@ -190,7 +201,7 @@
   ].map(([name, subs]) => ({ name, subs: subs.map(s => categories.find(c => c.name === s)) }));
 
   // Items with a photo in img/<id>.jpg (from the restaurant's own photo library).
-  const photos = 'chocoflan rana tres-leches rings hashbrown beans side-salad curtido salsa apple-pie asada-fries bagel-c bagel baleada-c baleada banana-shake bbq-c bbq bk-burger-c bk-burger caldo canadian cebada ch-salad cheesecake chicharron chick-sw-c chick-sw cinnamon coconut coffee cookie country croissant-c croissant double-c double dozen fries full-bk-c full-bk glass gr-chick half-doz half-plant horchata hot-choc house-bur-c house-bur jalapeno-c jalapeno kola kola2l las machomen mango mega-c mega meringues mocha muffin-c muffin mush-om-c mush-om oj pancake plantain-pl plantains pup-meal pupusa sabor-c saborburger salmon soda16 soda32 steak-bk steak-om-c steak-om steak straw-shake sup-om-c sup-om sweet-bread three-c tipico two-horch'.split(' ');
+  const photos = 'chocoflan rana tres-leches rings hashbrown beans side-salad curtido salsa apple-pie asada-fries bagel-c bagel baleada-c baleada banana-shake bbq-c bbq bk-burger-c bk-burger caldo canadian cebada ch-salad cheesecake chicharron chick-sw-c chick-sw cinnamon coconut coffee cookie country croissant-c croissant double-c double dozen fries full-bk-c full-bk glass gr-chick half-doz half-plant horchata hot-choc house-bur-c house-bur jalapeno-c jalapeno kola kola2l las machomen mango mega-c mega meringues mocha muffin-c muffin mush-om-c mush-om oj pancake plantain-pl plantains pup-meal pupusa sabor-c saborburger salmon soda16 soda32 steak-bk steak-om-c steak-om steak straw-shake sup-om-c sup-om sweet-bread tipico two-horch'.split(' ');
   photos.forEach(id => { if (items[id]) items[id].img = 'img/' + id + '.jpg'; });
   ['jalapeno', 'jalapeno-c'].forEach(id => { items[id].isNew = true; });
 
@@ -206,7 +217,7 @@
     sections, featured,
     hours: { 0: [8, 17], 1: [8, 20], 2: [8, 20], 3: [8, 20], 4: [8, 20], 5: [8, 20], 6: [8, 20] },
     defaults: { taxRate: 7.75, prepMin: 20, online: true, soldOut: { 'apple-pie': true, 'sweet-bread': true } },
-    groups, categories, items, priceLine
+    groups, categories, items, priceLine, extraMod
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = M; else root.MENU = M;
 })(this);

@@ -674,6 +674,22 @@ body.pos #ticket .seg button.dd.on{background:#c62828;color:#fff}
 .wingg .off i::after{width:12px;height:0;border-width:0 0 3px;transform:none}
 .wingg button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
 
+/* ---------- drinks with a glass bottle box, open-ended pupusa picks ---------- */
+.xhint{margin:0 0 6px;color:var(--mut);font-size:15px}
+.optp{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:8px;align-items:center;border-bottom:1px solid #eef2f8}
+.optp .opt{border-bottom:0}
+.optp .opt+.opt{border:2px solid var(--line);border-radius:14px;padding:2px 10px;min-height:50px;margin:4px 0}
+.optp .opt+.opt.sel{border-color:var(--blue);background:var(--b50)}
+#itemDlg:not(.pos) .optp .opt+.opt .n{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 10px;font-size:15px;line-height:1.15;align-content:center}
+#itemDlg:not(.pos) .optp .opt+.opt .dot{grid-row:1/3}
+#itemDlg:not(.pos) .optp .opt+.opt small{grid-column:2}
+.gb{font-style:normal;font-size:13px;color:var(--mut);font-weight:700}
+body.pos #itemDlg.pos .xhint{grid-column:1/-1;font-size:16px;color:#3c4650}
+body.pos #itemDlg.pos .optp{grid-column:span 2;border:0;align-items:stretch}
+body.pos #itemDlg.pos .optp .opt{margin:0}
+body.pos #itemDlg.pos .opt .gb{display:block;font-size:14px;color:inherit;opacity:.75}
+body.pos #itemDlg.pos .opt .n{flex-wrap:wrap;gap:2px 8px;align-content:center}
+
 /* ---------- phone order screen (register in phone mode) ---------- */
 #phHead,.phsend,.phnote{display:none}
 body.phone #phHead{display:grid;gap:8px}
@@ -1126,6 +1142,7 @@ const secItems = s => s.subs.flatMap(c => c.items);
 let SL = 'en';
 try { SL = localStorage.getItem('sabor-pos-lang') || 'en'; } catch {}
 const PES = {
+  'Next': 'Sigue', 'Glass bottle': 'Botella de vidrio', 'Glass bottle instead': 'En botella de vidrio',
   'Card approved': 'Tarjeta aprobada', 'Card payments only work on the iPad with the Square app': 'Los pagos con tarjeta solo funcionan en el iPad con la app de Square', 'Card payment canceled in Square': 'Pago con tarjeta cancelado en Square', 'Square could not take the card. Try again.': 'Square no pudo cobrar la tarjeta. Intente otra vez.', 'Square says a card was charged, but this screen lost the sale. Check Square transactions.': 'Square cobró una tarjeta, pero esta pantalla perdió la venta. Revise las transacciones en Square.',
   'Download month (spreadsheet)': 'Descargar mes (hoja de cálculo)', 'Getting orders…': 'Juntando órdenes…', 'orders saved to the file': 'órdenes guardadas en el archivo',
   'Downloads are not available on this screen': 'Las descargas no están disponibles en esta pantalla', 'Could not make the file': 'No se pudo hacer el archivo',
@@ -1401,7 +1418,7 @@ async function exportMonth() {
 
 /* ---------- carts ---------- */
 const sig = l => l.id + '|' + JSON.stringify(l.picks) + '|' + l.note + '|' + JSON.stringify(l.ing || {});
-const TABN = {f1: ['Flavor', 'Sabor'], f2: ['Flavors', 'Sabores'], f3: ['Flavors', 'Sabores'], f2z: ['Flavors', 'Sabores'], f6: ['Flavors', 'Sabores'], sd: ['Drink', 'Bebida'], sd16: ['Drink', 'Bebida'], glc: ['Drink', 'Bebida'],
+const TABN = {f1: ['Flavor', 'Sabor'], f2: ['Flavors', 'Sabores'], f2c: ['Flavors', 'Sabores'], f2z: ['Flavors', 'Sabores'], f6: ['Flavors', 'Sabores'], sd: ['Drink', 'Bebida'], sdp: ['Drink', 'Bebida'], sd16: ['Drink', 'Bebida'], glc: ['Drink', 'Bebida'],
   gls: ['Flavor', 'Sabor'], coco: ['Flavor', 'Sabor'], cook: ['Flavor', 'Sabor'], eggs: ['Eggs', 'Huevos'], meat: ['Protein', 'Proteína'], side2: ['Sides', 'Acompañantes'], salm: ['Side', 'Acompañante'], caf: ['Changes', 'Cambios']};
 const tabName = g => (TABN[g] || [M.groups[g].label, ES.groups[g]])[SL === 'es' ? 1 : 0];
 document.querySelector('#custDlg .pad10').innerHTML = ['1','2','3','4','5','6','7','8','9','C','0','⌫'].map(k => `<button data-act="ckey" data-k="${k}" class="${k === 'C' ? 'k-c' : ''}" aria-label="${k === '⌫' ? 'Delete' : k === 'C' ? 'Clear' : k}">${k}</button>`).join('');
@@ -1491,6 +1508,7 @@ function priceLoose(raw) {
   for (const gid of it.groups) {
     const g = M.groups[gid], pk = picks[gid] || {}; let count = 0;
     g.opts.forEach(([name, up], i) => { const c = pk[i] | 0; if (c > 0) { count += c; unit += up * c; mods.push({name: (c > 1 ? c + '× ' : '') + name, price: up * c}); } });
+    M.extraMod(g, count).forEach(m => { unit += m.price; mods.push(m); });
     if (g.n && count < g.n) missing.push(gid);
   }
   return {id: it.id, name: it.name, qty, unit, total: unit * qty, mods, note: String(raw.note || '').slice(0, 140), picks, missing};
@@ -1582,7 +1600,7 @@ function posSync() {
 // after a pick: move to the next tab that still needs a choice; close when everything is filled
 function posAfterPick(gid) {
   const g = M.groups[gid];
-  if (!g.n || dlgCount(gid) < g.n) return;
+  if (!g.n || g.extra || dlgCount(gid) < g.n) return;   // open-ended pupusa picks stay put so more can be added
   const next = D.it.groups.findIndex(x => M.groups[x].n && dlgCount(x) < M.groups[x].n);
   if (next > -1) { D.tab = next; return; }
   const k = D.editKey; setTimeout(() => { if (D && D.editKey === k && $('#itemDlg').open) $('#itemDlg').close(); }, 220);
@@ -1590,7 +1608,15 @@ function posAfterPick(gid) {
 function dlgUnit() {
   let u = D.it.price;
   for (const gid of D.it.groups) M.groups[gid].opts.forEach(([, up], i) => { u += up * ((D.picks[gid] || {})[i] || 0); });
+  for (const gid of D.it.groups) M.extraMod(M.groups[gid], dlgCount(gid)).forEach(m => { u += m.price; });
   return u;
+}
+const moreHint = (g, w) => (w ? LANG === 'es' : SL === 'es') ? `${g.n} incluidas. Toca + para agregar más, +${money(g.extra)} c/u.` : `${g.n} included. Tap + to add more, +${money(g.extra)} each.`;
+// Drinks: a soda that also comes in glass gets both boxes in one row; the other glass bottles go last.
+function optRows(g, one) {
+  const at = n => g.opts.findIndex(o => o[0] === n), pair = g.opts.map(o => o[2] ? -1 : at('Glass ' + o[0] + ' instead')), used = new Set(pair.filter(i => i > -1));
+  const main = g.opts.map((o, i) => o[2] ? '' : pair[i] > -1 ? `<div class="optp">${one(o, i)}${one(g.opts[pair[i]], pair[i], true)}</div>` : one(o, i));
+  return main.concat(g.opts.map((o, i) => o[2] && !used.has(i) ? one(o, i) : '')).join('');
 }
 function renderItemDlg() {
   const tg = D.target, w = web(tg);
@@ -1611,24 +1637,27 @@ function renderItemDlg() {
   } else
   $('#iGroups').innerHTML = tabs + D.it.groups.filter((gid, i) => !pos || i === D.tab).map(gid => {
     const g = M.groups[gid], c = dlgCount(gid), pk = D.picks[gid] || {};
-    const badge = !g.n ? `<span>${w ? t('optional') : p('Optional')}</span>` : `<span class="${c === g.n ? 'done' : ''}">${c === g.n ? (w ? t('done') : p('Done')) : c + ' ' + (w ? t('of') : p('of')) + ' ' + g.n}</span>`;
-    return `<div class="grp"><h4>${esc(tg === 'pos' && SL === 'es' ? ES.groups[gid] : gLabel(gid, tg))} ${badge}</h4>` +
-      g.opts.map(([name, up], i) => {
-        const n = pk[i] || 0, upt = up ? `<small>+${money(up)}</small>` : '', nm = esc(oName(name, tg));
+    const badge = !g.n ? `<span>${w ? t('optional') : p('Optional')}</span>` : g.extra && c >= g.n ? `<span class="done">${c} pupusas</span>` : `<span class="${c === g.n ? 'done' : ''}">${c === g.n ? (w ? t('done') : p('Done')) : c + ' ' + (w ? t('of') : p('of')) + ' ' + g.n}</span>`;
+    return `<div class="grp"><h4>${esc(tg === 'pos' && SL === 'es' ? ES.groups[gid] : gLabel(gid, tg))} ${badge}</h4>` + (g.extra ? `<p class="xhint">${esc(moreHint(g, w))}</p>` : '') +
+      optRows(g, ([name, up, gb], i, paired) => {
+        const n = pk[i] || 0, upt = up ? `<small>+${money(up)}</small>` : '', gt = gb ? (paired ? 'Glass bottle instead' : 'Glass bottle') : '', gw = w && LANG !== 'es' ? gt : w ? PES[gt] : p(gt),
+          nm = paired ? esc(gw) : esc(oName(name, tg)) + (gb && !/^Glass/.test(name) ? ` <em class="gb">${esc(gw)}</em>` : '');
         if (!g.n) return `<div class="opt ${n ? 'sel' : ''}"><button class="n" data-act="pkt" data-g="${gid}" data-i="${i}" aria-pressed="${n ? 'true' : 'false'}"><span class="dot sq"></span>${nm} ${upt}</button></div>`;
         return g.n === 1
           ? `<div class="opt ${n ? 'sel' : ''}"><button class="n" data-act="pk1" data-g="${gid}" data-i="${i}"><span class="dot"></span>${optImg(name)}${nm} ${upt}</button></div>`
-          : `<div class="opt multi ${n ? 'sel' : ''}"><span class="n">${optImg(name)}${nm} ${upt}</span><button class="qb" data-act="pk" data-g="${gid}" data-i="${i}" data-d="-1" ${n ? '' : 'disabled'} aria-label="− ${nm}">−</button><span class="cnt">${n}</span><button class="qb" data-act="pk" data-g="${gid}" data-i="${i}" data-d="1" ${c >= g.n ? 'disabled' : ''} aria-label="+ ${nm}">+</button></div>`;
-      }).join('') + '</div>';
+          : `<div class="opt multi ${n ? 'sel' : ''}"><span class="n">${optImg(name)}${nm} ${upt}</span><button class="qb" data-act="pk" data-g="${gid}" data-i="${i}" data-d="-1" ${n ? '' : 'disabled'} aria-label="− ${nm}">−</button><span class="cnt">${n}</span><button class="qb" data-act="pk" data-g="${gid}" data-i="${i}" data-d="1" ${c >= (g.extra ? g.cap : g.n) ? 'disabled' : ''} aria-label="+ ${nm}">+</button></div>`;
+      }) + '</div>';
   }).join('') + (w && D.ings.length ? `<div class="grp wing"><h4 id="wingH">${esc(t('ingH'))}</h4><p>${esc(t('ingS'))}</p><div class="wingg" role="group" aria-labelledby="wingH">` + D.ings.map((n, i) => {
     const off = !!(D.picks._no || {})[n], nm = ingW(n);
     return `<button data-act="wing" data-i="${i}" class="${off ? 'off' : ''}" role="checkbox" aria-checked="${!off}"><i aria-hidden="true"></i><span>${esc(off ? (LANG === 'es' ? 'Sin ' : 'No ') + ingLow(nm) : nm)}</span></button>`; }).join('') + '</div></div>' : '');
   if (pos) {
+    // the pupusa tab no longer jumps ahead by itself, so point to whatever is still missing
+    const cur = M.groups[D.it.groups[D.tab]], nx = cur && cur.extra && dlgCount(D.it.groups[D.tab]) >= cur.n ? D.it.groups.findIndex(x => M.groups[x].n && dlgCount(x) < M.groups[x].n) : -1;
     $('#iFoot').innerHTML = `<button class="btn red" data-act="irem">${p('Remove')}</button><button class="qb" data-act="iq" data-d="-1" ${D.qty > 1 ? '' : 'disabled'} aria-label="Fewer">−</button><span class="cnt" style="font-size:18px">${D.qty}</span><button class="qb" data-act="iq" data-d="1" aria-label="More">+</button>
-      <button class="btn pri" style="flex:1" data-close="itemDlg">${p('Done')} · ${money(dlgUnit() * D.qty)}</button>`;
+      ${nx > -1 ? `<button class="btn sun" style="flex:1" data-act="itab" data-i="${nx}">${p('Next')}: ${esc(tabName(D.it.groups[nx]))}</button>` : ''}<button class="btn pri" style="flex:1" data-close="itemDlg">${p('Done')} · ${money(dlgUnit() * D.qty)}</button>`;
     return;
   }
-  const left = D.it.groups.reduce((a, g) => a + (M.groups[g].n ? M.groups[g].n - dlgCount(g) : 0), 0);
+  const left = D.it.groups.reduce((a, g) => a + (M.groups[g].n ? Math.max(0, M.groups[g].n - dlgCount(g)) : 0), 0);
   const label = left ? (w ? t('more', left) : p('Choose') + ' ' + left + ' ' + p('more')) : (D.editKey ? (w ? t('update') : p('Update')) : (w ? t('addTo') : p('Add to order'))) + ' · ' + money(dlgUnit() * D.qty);
   $('#iFoot').innerHTML = `<button class="qb" data-act="iq" data-d="-1" ${D.qty > 1 ? '' : 'disabled'} aria-label="Fewer">−</button><span class="cnt" style="font-size:18px">${D.qty}</span><button class="qb" data-act="iq" data-d="1" aria-label="More">+</button>
     <button class="btn pri" style="flex:1" data-act="iadd" ${left ? 'disabled' : ''}>${esc(label)}</button>`;
@@ -1917,7 +1946,7 @@ const srcName = o => o.source === 'online' ? 'Online' : isDD(o) ? 'DoorDash' : o
 const OST = [['new', 'New'], ['cooking', 'In progress'], ['ready', 'Ready'], ['done', 'Completed']];
 const ST_NAME = {new: 'New', cooking: 'In progress', ready: 'Ready', done: 'Completed'};
 function orderRow(o) {
-  const items = o.lines.map(l => `<li><b>${l.qty}×</b>${esc(l.name)}${l.mods.length || ingText(l).length ? `<div class="mods">${l.mods.map(m => esc(m.name)).concat(ingText(l).map(esc)).join(', ')}</div>` : ''}${l.note ? `<div class="mods"><em>${p('Note:')}</em> ${esc(l.note)}</div>` : ''}</li>`).join('');
+  const items = o.lines.map(l => `<li><b>${l.qty}×</b>${esc(l.name)}${l.mods.length || ingText(l).length ? `<div class="mods">${l.mods.filter(m => !m.fee).map(m => esc(m.name)).concat(ingText(l).map(esc)).join(', ')}</div>` : ''}${l.note ? `<div class="mods"><em>${p('Note:')}</em> ${esc(l.note)}</div>` : ''}</li>`).join('');
   const w = o.source === 'online', unpaid = o.pay === 'unpaid';
   const when = o.pickup ? p('Pickup') + ' ' + esc(o.pickup === 'ASAP' && SL === 'es' ? 'lo antes posible' : p(o.pickup)) : esc(p(o.type));
   return `<div class="orow st-${o.status} ${S.fresh.has(o.id) ? 'fresh' : ''}">
@@ -1935,7 +1964,7 @@ function orderRow(o) {
 }
 const NEXT = {new: ['cooking', 'Start cooking', 'pri'], cooking: ['ready', 'Mark ready', 'sun'], ready: ['done', 'Picked up', 'ok']};
 function orderCard(o) {
-  const items = o.lines.map(l => `<li><b>${l.qty}×</b>${esc(l.name)}${l.mods.length || ingText(l).length ? `<div class="mods">${l.mods.map(m => esc(m.name)).concat(ingText(l).map(esc)).join(', ')}</div>` : ''}${l.note ? `<div class="mods"><em>${p('Note:')}</em> ${esc(l.note)}</div>` : ''}</li>`).join('');
+  const items = o.lines.map(l => `<li><b>${l.qty}×</b>${esc(l.name)}${l.mods.length || ingText(l).length ? `<div class="mods">${l.mods.filter(m => !m.fee).map(m => esc(m.name)).concat(ingText(l).map(esc)).join(', ')}</div>` : ''}${l.note ? `<div class="mods"><em>${p('Note:')}</em> ${esc(l.note)}</div>` : ''}</li>`).join('');
   const nx = NEXT[o.status];
   const w = o.source === 'online';
   return `<div class="oc ${w ? 'web' : ''} ${S.fresh.has(o.id) ? 'fresh' : ''}">
@@ -2268,7 +2297,7 @@ function kTicket(o) {
   const when = o.pickup && o.pickup !== 'ASAP' ? o.pickup : '';
   const items = o.lines.map((l, i) => {
     const k = o.id + ':' + i, x = S.kx.has(k);
-    const mods = l.mods.map(m => modName(m.name, 'pos')).concat(ingText(l)).map(n => `<span class="ch ${kMod(n)}">${esc(n)}</span>`).join('');
+    const mods = l.mods.filter(m => !m.fee).map(m => modName(m.name, 'pos')).concat(ingText(l)).map(n => `<span class="ch ${kMod(n)}">${esc(n)}</span>`).join('');
     return `<li class="${x ? 'kdone' : ''}" data-act="kx" data-k="${esc(k)}" role="button" tabindex="0" aria-pressed="${x}"><b class="q">${l.qty}</b><div><span class="kn">${esc(kName(l))}</span>${mods}${l.note ? `<span class="kno">${esc(l.note)}</span>` : ''}</div></li>`;
   }).join('');
   const go = o.status === 'new' ? `<button class="kgo" data-act="kgo" data-id="${esc(o.id)}" data-s="cooking">${p('START')}</button>`
@@ -2552,7 +2581,7 @@ document.addEventListener('click', e => {
   }
   else if (a === 'pk') {
     const g = M.groups[ds.g], pk = D.picks[ds.g] || (D.picks[ds.g] = {}), d = Number(ds.d);
-    if (d > 0 && dlgCount(ds.g) >= g.n) return;
+    if (d > 0 && dlgCount(ds.g) >= (g.extra ? g.cap : g.n)) return;
     pk[ds.i] = Math.max(0, (pk[ds.i] || 0) + d); if (!pk[ds.i]) delete pk[ds.i];
     if (D.target === 'pos') { posSync(); if (d > 0) posAfterPick(ds.g); }
     renderItemDlg();

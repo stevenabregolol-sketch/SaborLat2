@@ -31,6 +31,8 @@ Go-live: **Friday Jan 1, 2027**. Square stays the card processor.
 
 - Ingredients taken off by online customers live in the line's `picks._no`, e.g. `{Tomato: 1}` (POS lines use `ing`). `priceLine()` ignores it and the
   worker saves `picks` untouched, so keep passing `picks` through. `ingText()` turns both into the kitchen's NO tags.
+- Menu groups with `extra` are open-ended: `n` picks are included and each one past that costs `extra` (Pupusa Meal $4.50, Country $3.50). They add a `{fee:true}`
+  price line to `mods`, which kitchen and order screens skip. A `'g'` third value on a drink option marks a glass bottle.
 - DoorDash orders keyed in at the register: `type:'DoorDash'`, `pay:'doordash'`, `source:'pos'`. A future DoorDash feed can use `source:'doordash'`. They stay out of the sales totals.
 - Kitchen ticket colors (`kKind`): DoorDash red, to go / pickup / phone green, for here blue. The clock shows the wait: yellow over 5 min, white with red over 10.
 
