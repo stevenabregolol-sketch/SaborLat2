@@ -1881,7 +1881,7 @@ let P = null;
    3. Square always answers in Safari, even when the register runs from the home screen icon, and those two share nothing.
       So this app does not wait for that answer: it asks our server, which looks the payment up at Square. The server also
       checks by itself every minute, so a charged card always ends up in the kitchen. */
-const VER = 'c96147df';   // stamped by tools/make_store_page.py
+const VER = '20327697';   // stamped by tools/make_store_page.py
 const SQ = {
   KEY: 'sabor-sq-pending', busy: false, timer: 0,
   // with Square set up, never fake an approval: every card sale goes through the Square app
@@ -2166,7 +2166,7 @@ function quoteOrder() {
 function receipt(o, quote) {
   const W = 32, c = s => ' '.repeat(Math.max(0, Math.floor((W - s.length) / 2))) + s;
   const lr = (a, b) => { a = String(a); b = String(b); return a.slice(0, W - b.length - 1).padEnd(W - b.length) + b; };
- const L = [c('Café & Pupusería'), c('Cedar City, UT'), '', quote ? lr('QUOTE', new Date(o.at).toLocaleDateString() + ' ' + tfmt(o.at)) : lr('Order #' + o.num, new Date(o.at).toLocaleDateString() + ' ' + tfmt(o.at))];
+ const L = [c('Café & Pupusería'), c('1075 W 200 N'), c('Cedar City, UT 84720'), c('(435) 708-0215'), '', quote ? lr('QUOTE', new Date(o.at).toLocaleDateString() + ' ' + tfmt(o.at)) : lr('Order #' + o.num, new Date(o.at).toLocaleDateString() + ' ' + tfmt(o.at))];
   if (o.name) L.push('Name: ' + o.name);
   if (o.type || o.pickup) L.push((o.type || '') + (o.pickup ? ' · ' + o.pickup : ''));
   L.push('-'.repeat(W));
