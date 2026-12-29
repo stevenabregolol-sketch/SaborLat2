@@ -87,7 +87,7 @@
       ['saborburger', 'Saborburger', 600, '1 patty, American cheese, lettuce, tomato, onion, pickles, ketchup, mayo, mustard.'],
       ['double', 'Double Sabor', 850, '2 patties, American cheese, lettuce, tomato, onion, pickles, ketchup, mayo, mustard.'],
       ['baleada', 'Baleada Burrito', 850, 'Tortilla, refried beans, queso fresco, sour cream, avocado, 2 scrambled eggs.'],
-      ['jalapeno', 'Jalapeño Smashed (1/2 lb)', 1375, 'Half-pound smashed patty with grilled jalapeños, bacon, melted cheese and jalapeño sauce.']
+      ['jalapeno', 'Jalapeño Smashed (1/2 lb)', 1375, 'Half-pound smashed patty with grilled jalapeños, grilled onions, bacon, melted cheese and jalapeño sauce.']
     ]],
     ['Lunch Combos', [
       ['chick-sw-c', 'Chicken Sandwich Combo', 1299, 'With fries and a drink.', ['sd']],
@@ -215,6 +215,7 @@
   const M = {
     restaurant: 'Sabor Latino Café & Pupusería',
     sections, featured,
+    cutoff: 10,   // online orders stop this many minutes before closing
     hours: { 0: [8, 17], 1: [8, 20], 2: [8, 20], 3: [8, 20], 4: [8, 20], 5: [8, 20], 6: [8, 20] },
     defaults: { taxRate: 7.75, prepMin: 20, online: true, soldOut: { 'apple-pie': true, 'sweet-bread': true } },
     groups, categories, items, priceLine, extraMod

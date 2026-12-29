@@ -98,7 +98,7 @@
       ['saborburger', 'Saborburger', 600, '1 patty, American cheese, lettuce, tomato, onion, pickles, ketchup, mayo, mustard.'],
       ['double', 'Double Sabor', 850, '2 patties, American cheese, lettuce, tomato, onion, pickles, ketchup, mayo, mustard.'],
       ['baleada', 'Baleada Burrito', 850, 'Tortilla, refried beans, queso fresco, sour cream, avocado, 2 scrambled eggs.'],
-      ['jalapeno', 'Jalapeño Smashed (1/2 lb)', 1375, 'Half-pound smashed patty with grilled jalapeños, bacon, melted cheese and jalapeño sauce.']
+      ['jalapeno', 'Jalapeño Smashed (1/2 lb)', 1375, 'Half-pound smashed patty with grilled jalapeños, grilled onions, bacon, melted cheese and jalapeño sauce.']
     ]],
     ['Lunch Combos', [
       ['chick-sw-c', 'Chicken Sandwich Combo', 1299, 'With fries and a drink.', ['sd']],
@@ -226,6 +226,7 @@
   const M = {
     restaurant: 'Sabor Latino Café & Pupusería',
     sections, featured,
+    cutoff: 10,   // online orders stop this many minutes before closing
     hours: { 0: [8, 17], 1: [8, 20], 2: [8, 20], 3: [8, 20], 4: [8, 20], 5: [8, 20], 6: [8, 20] },
     defaults: { taxRate: 7.75, prepMin: 20, online: true, soldOut: { 'apple-pie': true, 'sweet-bread': true } },
     groups, categories, items, priceLine, extraMod
@@ -234,7 +235,7 @@
 })(globalThis);
 
 const MENU = globalThis.MENU;
-const BUILD = '95109176';   // changes with every build, so GET / shows which version is live
+const BUILD = 'f33b73b8';   // changes with every build, so GET / shows which version is live
 
 const TZ = 'America/Denver';
 const json = (o, status, cors) => new Response(JSON.stringify(o), {status: status || 200, headers: {'content-type': 'application/json', ...cors}});
@@ -320,7 +321,7 @@ function bad(msg, code = 'bad_request', status = 400) { const e = new Error(msg)
 
 function isOpenNow() {
   const d = new Date(new Date().toLocaleString('en-US', {timeZone: TZ})), h = MENU.hours[d.getDay()] || (MENU.defaults && MENU.defaults.hours || {})[d.getDay()], tm = d.getHours() + d.getMinutes() / 60;
-  return !h || (tm >= h[0] - 0.05 && tm < h[1] + 0.1);   // a few minutes of slack for a payment already on its way
+  return !h || (tm >= h[0] - 0.05 && tm < h[1] - (MENU.cutoff || 0) / 60 + 0.05);   // a few minutes of slack for a payment already on its way
 }
 async function pay(b, env) {
   if (!b || typeof b.token !== 'string' || !b.token) throw bad('Missing card token');

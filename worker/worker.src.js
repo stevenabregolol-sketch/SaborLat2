@@ -95,7 +95,7 @@ function bad(msg, code = 'bad_request', status = 400) { const e = new Error(msg)
 
 function isOpenNow() {
   const d = new Date(new Date().toLocaleString('en-US', {timeZone: TZ})), h = MENU.hours[d.getDay()] || (MENU.defaults && MENU.defaults.hours || {})[d.getDay()], tm = d.getHours() + d.getMinutes() / 60;
-  return !h || (tm >= h[0] - 0.05 && tm < h[1] + 0.1);   // a few minutes of slack for a payment already on its way
+  return !h || (tm >= h[0] - 0.05 && tm < h[1] - (MENU.cutoff || 0) / 60 + 0.05);   // a few minutes of slack for a payment already on its way
 }
 async function pay(b, env) {
   if (!b || typeof b.token !== 'string' || !b.token) throw bad('Missing card token');

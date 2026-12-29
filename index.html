@@ -657,6 +657,7 @@ body[data-view=kitchen] .pad#v-kitchen{padding-top:14px}
 .tag.dd{background:#c62828;color:#fff}
 
 /* ---------- online store: footer links ---------- */
+#v-order:has(#oBar:not([hidden])) .sfoot{padding-bottom:110px}
 @media(max-width:480px){.track .steps{font-size:12px;letter-spacing:0}.track{gap:0 8px}.track .ms{width:68px}}
 .flinks{display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:6px}
 .sfoot .flinks a{color:inherit;font-weight:800;text-decoration:underline;text-underline-offset:3px;padding:10px 0;font-size:16px}
@@ -1042,7 +1043,7 @@ body.pos .charge{grid-template-columns:1.4fr 1fr!important}
   <div class="flag"></div>
   <footer class="sfoot pad">
     <img class="ms" src="img/mascot.webp" alt="">
-    <div class="info"><b class="dsp">Sabor Latino Café & Pupusería</b><span data-i18n="hours"></span> · Cedar City, Utah<div class="flinks"><a href="tel:+14357080215" id="fCall">(435) 708-0215</a><a href="https://www.google.com/maps/search/?api=1&amp;query=Sabor+Latino+Cafe+Pupuseria+Cedar+City+UT" target="_blank" rel="noopener" data-i18n="dirs"></a></div></div>
+    <div class="info"><b class="dsp">Sabor Latino Café & Pupusería</b><span data-i18n="hours"></span> · 1075 W 200 N, Cedar City, Utah<div class="flinks"><a href="tel:+14357080215" id="fCall">(435) 708-0215</a><a href="https://www.google.com/maps/search/?api=1&amp;query=Sabor+Latino+Cafe+Pupuseria+1075+W+200+N+Cedar+City+UT" target="_blank" rel="noopener" data-i18n="dirs"></a></div></div>
     <a href="#register">Staff</a>
   </footer>
   <button class="btn pri cartbar" id="oBar" data-act="cart" hidden><span id="oBarN"></span><span id="oBarT"></span></button>
@@ -1153,8 +1154,8 @@ body.pos .charge{grid-template-columns:1.4fr 1fr!important}
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
 <script src="firebase-config.js"></script>
 <script src="square-config.js"></script>
-<script src="menu.js?v=d019409b"></script>
-<script src="es.js?v=ab075b65"></script>
+<script src="menu.js?v=fcd33ab4"></script>
+<script src="es.js?v=c66e8644"></script>
 <script>
 /* report script errors to the shared database so problems on the iPad can be checked remotely */
 window.__errs = [];
@@ -1257,7 +1258,7 @@ try { LANG = localStorage.getItem('sabor-lang'); } catch {}
 const TX = {
   en: {cart: 'Cart', cuisine: 'Salvadoran + American', heroH: 'Order ahead<br>for pickup', lead: 'Handmade pupusas, breakfast all day, burgers and plates from Sabor Latino Café & Pupusería in Cedar City.', see: 'See the menu',
     open: c => 'Open now · closes ' + c, closed: o => 'Closed · opens ' + o, ready: n => 'Ready in about ' + n + ' min', featured: 'Featured', newTag: 'NEW', add: 'Add',
-    paused: 'Online ordering is paused right now. Call us at (435) 708-0215 or stop by and we’ll take care of you.', closedB: o => 'We’re closed right now. Look around, and order once we open at ' + o + '.',
+    paused: 'Online ordering is paused right now. Call us at (435) 708-0215 or stop by and we’ll take care of you.', lastB: 'Online orders stop 10 minutes before we close. Call (435) 708-0215 and we’ll see what we can do.', lastBtn: 'Online orders are done for today', nye: 'Happy New Year! We’re open New Year’s Eve and New Year’s Day. Please call before coming: (435) 708-0215.', closedB: o => 'We’re closed right now. Look around, and order once we open at ' + o + '.',
     view: n => 'View order · ' + n + (n === 1 ? ' item' : ' items'), yourOrder: 'Your order', nameL: 'Name for the order', phoneL: 'Phone, in case we need to reach you (optional)', pickL: 'Pickup time', tipL: 'Add a tip for the crew', none: 'None',
     subtotal: 'Subtotal', tax: 'Tax', tip: 'Tip', total: 'Total', pay: x => 'Pay ' + x, pausedBtn: 'Online ordering paused',
     secure: 'Your card is handled securely by Square.', soon: 'Online ordering opens soon. For now, call (435) 708-0215 to order.', soonBtn: 'Opening soon', charging: 'Placing your order…', again: 'Check my order',
@@ -1271,7 +1272,7 @@ const TX = {
     hours: 'Mon–Sat 8 AM–8 PM · Sun 8 AM–5 PM'},
   es: {cart: 'Carrito', cuisine: 'Salvadoreña + Americana', heroH: '¡Ordena y<br>recoge!', lead: 'Pupusas hechas a mano, desayunos todo el día, hamburguesas y platos de Sabor Latino Café & Pupusería en Cedar City.', see: 'Ver el menú',
     open: c => 'Abierto · cierra ' + c, closed: o => 'Cerrado · abre ' + o, ready: n => 'Listo en unos ' + n + ' min', featured: 'Destacados', newTag: 'NUEVO', add: 'Agregar',
-    paused: 'Los pedidos en línea están pausados. Llámanos al (435) 708-0215 o visítanos y con gusto te atendemos.', closedB: o => 'Estamos cerrados. Mira el menú y ordena cuando abramos a las ' + o + '.',
+    paused: 'Los pedidos en línea están pausados. Llámanos al (435) 708-0215 o visítanos y con gusto te atendemos.', lastB: 'Los pedidos en línea terminan 10 minutos antes de cerrar. Llama al (435) 708-0215 y vemos qué podemos hacer.', lastBtn: 'Ya no hay pedidos en línea hoy', nye: '¡Feliz Año Nuevo! Estamos abiertos el 31 de diciembre y el 1 de enero. Llámanos antes de venir: (435) 708-0215.', closedB: o => 'Estamos cerrados. Mira el menú y ordena cuando abramos a las ' + o + '.',
     view: n => 'Ver orden · ' + n + (n === 1 ? ' artículo' : ' artículos'), yourOrder: 'Tu orden', nameL: 'Nombre para la orden', phoneL: 'Teléfono, por si necesitamos llamarte (opcional)', pickL: 'Hora para recoger', tipL: 'Propina para el equipo', none: 'Nada',
     subtotal: 'Subtotal', tax: 'Impuesto', tip: 'Propina', total: 'Total', pay: x => 'Pagar ' + x, pausedBtn: 'Pedidos en línea pausados',
     secure: 'Square procesa tu tarjeta de forma segura.', soon: 'Los pedidos en línea abren muy pronto. Por ahora, llama al (435) 708-0215.', soonBtn: 'Muy pronto', charging: 'Enviando tu orden…', again: 'Revisar mi orden',
@@ -1496,7 +1497,7 @@ const ING = {
   'saborburger': ['Patty', 'American cheese', 'Lettuce', 'Tomato', 'Onion', 'Pickles', 'Ketchup', 'Mayo', 'Mustard'],
   'double': ['Patties', 'American cheese', 'Lettuce', 'Tomato', 'Onion', 'Pickles', 'Ketchup', 'Mayo', 'Mustard'],
   'baleada': ['Tortilla', 'Refried beans', 'Queso fresco', 'Sour cream', 'Avocado', 'Scrambled eggs'],
-  'jalapeno': ['Patty', 'Grilled jalapeños', 'Bacon', 'Cheese', 'Jalapeño sauce'],
+  'jalapeno': ['Patty', 'Grilled jalapeños', 'Grilled onions', 'Bacon', 'Cheese', 'Jalapeño sauce'],
   'ch-salad': ['Grilled chicken', 'Lettuce', 'Avocado', 'Tomato', 'Carrots', 'Shredded cheese', 'Dressing'],
   'chicharron': ['Chicharrón', 'Rice', 'Red beans', 'Avocado', 'Eggs', 'Handmade tortillas'],
   'machomen': ['Ribeye', 'Chicken fillet', 'Plantains', 'Red beans', 'Rice', 'Avocado', 'Sour cream', 'Handmade tortillas'],
@@ -1509,7 +1510,7 @@ const ING_ES = {'Carne asada': 'Carne asada', 'Onions': 'Cebolla', 'Onion': 'Ceb
   'Whipped cream': 'Crema batida', 'Caramel': 'Caramelo', 'Cheese on potatoes': 'Queso en las papas', 'Burrito tortilla': 'Tortilla de burrito', 'Ribeye steak': 'Ribeye', 'White toast': 'Pan blanco',
   'Refried beans': 'Frijoles refritos', 'Handmade tortilla': 'Tortilla hecha a mano', 'Handmade tortillas': 'Tortillas hechas a mano', 'Fries': 'Papas fritas', 'Avocado': 'Aguacate', 'Chicken': 'Pollo',
   'Steak': 'Bistec', 'Shrimp': 'Camarones', 'Patty': 'Carne', 'Patties': 'Carnes', 'Onion rings': 'Aros de cebolla', 'BBQ sauce': 'Salsa BBQ', 'Rice': 'Arroz', 'Beans': 'Frijoles', 'Beef ribs': 'Costilla de res',
-  'Potatoes': 'Papas', 'Squash': 'Ayote', 'Cabbage': 'Repollo', 'Corn': 'Elote', 'Lemon': 'Limón', 'Pickles': 'Pepinillos', 'Mustard': 'Mostaza', 'Grilled jalapeños': 'Jalapeños asados', 'Jalapeño sauce': 'Salsa de jalapeño', 'Cheese': 'Queso',
+  'Potatoes': 'Papas', 'Squash': 'Ayote', 'Cabbage': 'Repollo', 'Corn': 'Elote', 'Lemon': 'Limón', 'Pickles': 'Pepinillos', 'Mustard': 'Mostaza', 'Grilled jalapeños': 'Jalapeños asados', 'Jalapeño sauce': 'Salsa de jalapeño', 'Grilled onions': 'Cebolla asada', 'Cheese': 'Queso',
   'Grilled chicken': 'Pollo a la parrilla', 'Carrots': 'Zanahoria', 'Dressing': 'Aderezo', 'Red beans': 'Frijoles rojos', 'Chicken fillet': 'Filete de pollo'};
 const ING_IMG = {'Avocado': 'avocado', 'Bacon': 'bacon', 'Eggs': 'eggs', 'Egg': 'eggs', 'Sour cream': 'sourcream', 'Rice': 'rice', 'Beans': 'beans', 'Refried beans': 'beans', 'Pinto beans': 'beans',
   'Red beans': 'ricebeans', 'Tortilla': 'tortilla', 'Tortillas': 'tortilla', 'Handmade tortilla': 'tortilla', 'Handmade tortillas': 'tortilla', 'Queso fresco': 'queso', 'Lemon': 'lime',
@@ -2104,7 +2105,8 @@ function renderMenuMgr() {
 const storeNow = () => new Date(new Date().toLocaleString('en-US', {timeZone: 'America/Denver'}));
 function hoursNow() {
   const d = storeNow(), h = M.hours[d.getDay()], tm = d.getHours() + d.getMinutes() / 60;
-  return {open: tm >= h[0] && tm < h[1], o: h[0], c: h[1]};
+  const open = tm >= h[0] && tm < h[1], take = open && tm < h[1] - M.cutoff / 60;   // take = still taking online orders
+  return {open, take, o: h[0], c: h[1]};
 }
 function applyLang() {
   document.documentElement.lang = LANG === 'es' ? 'es' : 'en';
@@ -2121,6 +2123,9 @@ function renderStoreHead() {
   const ban = [];
   if (cfg.online === false) ban.push(t('paused'));
   else if (!hn.open) ban.push(t('closedB', hr12(hn.o)));
+  else if (!hn.take) ban.push(t('lastB'));
+  const day = dayOf(storeNow());
+  if (day <= '2027-01-01') ban.unshift(t('nye'));   // New Year's announcement, goes away by itself on Jan 2
   $('#oBanner').innerHTML = ban.map(b => `<div class="banner">${esc(b)}</div>`).join('');
   renderTrack();
 }
@@ -2199,7 +2204,7 @@ function renderCartDlg() {
   $('#cTips').innerHTML = [0, 10, 15, 20].map(p => `<button data-act="otip" data-p="${p}" class="${S.otip === p ? 'on' : ''}">${p ? p + '%' : esc(t('none'))}</button>`).join('');
   $('#cTot').innerHTML = totHTML(tt, true, true);
   const paused = cfg.online === false;
-  const hn = hoursNow(), stop = S.pend ? '' : paused ? t('pausedBtn') : !PAYW.on() ? t('soonBtn') : !hn.open ? t('closed', hr12(hn.o)) : '';
+  const hn = hoursNow(), stop = S.pend ? '' : paused ? t('pausedBtn') : !PAYW.on() ? t('soonBtn') : !hn.open ? t('closed', hr12(hn.o)) : !hn.take ? t('lastBtn') : '';
   $('#cPay').disabled = !S.ocart.length || !!stop || !!S.paying;
   $('#cPay').textContent = S.paying ? t('charging') : S.pend ? t('again') : stop || t('pay', money(tt.total));
   $('#cDemo').textContent = t(PAYW.on() ? 'secure' : 'soon');
@@ -2249,7 +2254,7 @@ async function placeOnline() {
   const name = $('#cName').value.trim(), err = m => { S.paying = false; renderCartDlg(); $('#cErr').textContent = m; $('#cErr').scrollIntoView({block: 'nearest'}); };
   if (!PAYW.on()) return;
   if (!S.pend) {
-    if (!hoursNow().open) return err(t('closedB', hr12(hoursNow().o)));
+    if (!hoursNow().take) return err(hoursNow().open ? t('lastB') : t('closedB', hr12(hoursNow().o)));
     if (!name) { $('#cName').focus(); return err(t('needName')); }
   }
   S.paying = true; $('#cErr').textContent = ''; $('#cPay').disabled = true; $('#cPay').textContent = t('charging');

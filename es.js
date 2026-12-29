@@ -50,7 +50,7 @@ window.MENU_ES = {
     'saborburger': ['Saborburger', '1 carne, queso americano, lechuga, tomate, cebolla, pepinillos, kétchup, mayonesa, mostaza.'],
     'double': ['Double Sabor', '2 carnes, queso americano, lechuga, tomate, cebolla, pepinillos, kétchup, mayonesa, mostaza.'],
     'baleada': ['Burrito Baleada', 'Tortilla, frijoles refritos, queso fresco, crema, aguacate, 2 huevos revueltos.'],
-    'jalapeno': ['Jalapeño Smashed (1/2 lb)', 'Carne smash de media libra con jalapeños asados, tocino, queso derretido y salsa de jalapeño.'],
+    'jalapeno': ['Jalapeño Smashed (1/2 lb)', 'Carne smash de media libra con jalapeños y cebolla asados, tocino, queso derretido y salsa de jalapeño.'],
     'chick-sw-c': ['Combo Sándwich de Pollo', 'Con papas fritas y bebida.'],
     'bbq-c': ['Combo BBQ Crunch', 'Con papas fritas y bebida.'],
     'house-bur-c': ['Combo Burrito de la Casa', 'Tu carne a elegir, con papas fritas y bebida.'],
