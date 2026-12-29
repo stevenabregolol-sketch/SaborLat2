@@ -49,7 +49,7 @@ Go-live: **Friday Jan 1, 2027**. Square stays the card processor.
 
 - Store checkout: one attempt = one `key`. After a dropped connection the same request is sent again (`S.pend`, `sendPay`) and the worker returns the order it already made, so nobody is
   charged twice. The site sends the `total` it showed; the worker refuses to charge anything else. Site and worker both refuse orders outside `hours` in menu.js (Denver time).
-- Launch switch: `open: true` in `square-config.js`. Before that the store shows "Opening soon" (test with `order.html?test`, which charges real cards in production).
+- Launch switch: `open: true` in `square-config.js`. After changing it run `python3 tools/make_store_page.py index.html order.html`, or browsers keep the old setting for hours. Opened Dec 29, 2026. Before that the store shows "Opening soon" (test with `order.html?test`, which charges real cards in production).
 
 ## Rules of the road
 - Commit small, pull before you push (`git pull --rebase`), never force-push.

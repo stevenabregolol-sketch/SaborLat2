@@ -3,7 +3,7 @@ s = open(sys.argv[1]).read()
 # Stamp menu.js / es.js with a fingerprint of their contents, so browsers never keep an old menu after a change
 import hashlib, os, re
 root = os.path.dirname(os.path.abspath(sys.argv[1]))
-for f in ('menu.js', 'es.js'):
+for f in ('menu.js', 'es.js', 'square-config.js'):   # square-config.js holds the open/closed switch, so it must never be stale
     h = hashlib.sha1(open(os.path.join(root, f), 'rb').read()).hexdigest()[:8]
     s, n = re.subn(r'src="' + re.escape(f) + r'\?v=\w+"', f'src="{f}?v={h}"', s)
     assert n == 1, f
