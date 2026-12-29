@@ -1887,7 +1887,7 @@ let P = null;
    3. Square always answers in Safari, even when the register runs from the home screen icon, and those two share nothing.
       So this app does not wait for that answer: it asks our server, which looks the payment up at Square. The server also
       checks by itself every minute, so a charged card always ends up in the kitchen. */
-const VER = '87f1f4ee';   // stamped by tools/make_store_page.py
+const VER = 'a15c1c81';   // stamped by tools/make_store_page.py
 const SQ = {
   KEY: 'sabor-sq-pending', busy: false, timer: 0,
   // with Square set up, never fake an approval: every card sale goes through the Square app
@@ -2218,10 +2218,10 @@ function receipt(o, quote) {
   if (o.tip) L.push(lr('Tip', money(o.tip)));
   L.push(lr('TOTAL', money(o.total)));
   // quotes and unpaid tickets print no payment line: "not paid" on paper confused customers
-  if (quote || o.pay === 'unpaid' || !o.pay) { if (quote) L.push('', c('Prices include tax')); }
+  if (quote || o.pay === 'unpaid' || !o.pay) {}
   else if (o.pay === 'cash') L.push(lr('Cash', money(o.tendered)), lr('Change', money(o.change)));
   else L.push(lr(o.pay === 'card' ? 'Card' : o.pay === 'doordash' ? 'DoorDash' : 'Paid online', money(o.total)));
-  L.push('', c('¡Gracias!'), '', '');
+  L.push('', c('¡Gracias! / Thanks!'), '', '');
   return L.join('\n');
 }
 
