@@ -22,7 +22,8 @@
     f2z:  { label: 'Choose 2 pupusas (any flavor)', n: 2, opts: flav(0) },
     f6:   { label: 'Choose 6 pupusas', n: 6, opts: flav(70) },
     meat: { label: 'Meat', n: 1, opts: [['Chicken', 0], ['Carne asada', 0]] },
-    side2:{ label: 'Choose 2 sides', n: 2, opts: [['Rice', 0], ['Fries', 0], ['Salad', 0]] },
+    side2:{ label: 'Choose your sides', n: 2, extra: 350, cap: 3, xname: 'Extra side', opts: [['Rice', 0], ['Fries', 0], ['Salad', 0]] },
+    ssal: { label: 'Salsa', n: 0, max: 1, opts: [['Salsa on the side', 0]] },   // only when they ask for it
     salm: { label: 'Comes with', n: 1, opts: [['Rice & fries', 0], ['Salad', 0]] },
     cook: { label: 'Cookie flavor', n: 1, opts: [['Red Velvet', 0], ['Triple Chocolate', 0], ['Peanut', 0], ['Choco Chip', 0], ['Oatmeal', 0], ['Marshmallow', 0]] },
     // Drinks: same choices and upcharges as the Square menu.
@@ -66,13 +67,13 @@
       ['tipico', 'Típico', 1450, 'Refried beans, plantains, 2 eggs, bacon, sour cream, handmade tortilla.', ['eggs']],
       ['pancake', 'Pancake Plate', 899, '3 pancakes with whipped cream, mango & caramel.'],
       ['canadian', 'Canadian Platter', 1450, '2 pancakes with whipped cream & caramel, bacon, 2 eggs any style, house potatoes topped with cheese.', ['eggs']],
-      ['steak-bk', 'Steak Breakfast', 1550, 'Ribeye steak, 2 eggs any style, house potatoes topped with cheese, white toast.', ['eggs']],
+      ['steak-bk', 'Steak Breakfast', 1550, 'Ribeye steak, 2 eggs any style, house potatoes topped with cheese, white toast. Salsa if you ask for it.', ['eggs', 'ssal']],
       ['plantain-pl', 'Plantain Platter', 1099, '6 plantains, pinto beans, sour cream.']
     ]],
     ['Pupusas', [
-      ['pupusa', 'Pupusa', 450, 'One handmade pupusa. Revuelta $4.50, specialty flavors $5.50.', ['f1']],
-      ['pup-meal', 'Pupusa Meal', 1199, '2 revuelta pupusas and a soft drink. Other flavors +$1 each. Add more pupusas for $4.50 each.', ['f2', 'sd']],
-      ['two-horch', '2 Pupusas + Horchata', 1350, 'Two handmade pupusas (any flavor) plus a horchata.', ['f2z']],
+      ['pupusa', 'Pupusa', 450, 'One handmade pupusa with curtido and salsa. Revuelta $4.50, specialty flavors $5.50.', ['f1']],
+      ['pup-meal', 'Pupusa Meal', 1199, '2 revuelta pupusas with curtido and salsa, and a soft drink. Other flavors +$1 each. Add more pupusas for $4.50 each.', ['f2', 'sd']],
+      ['two-horch', '2 Pupusas + Horchata', 1350, 'Two handmade pupusas (any flavor) with curtido and salsa, plus a horchata.', ['f2z']],
       ['country', 'Country Combo', 1550, '2 pupusas (any flavor), 3 plantains, salsa, curtido and a glass-bottle drink. Add more pupusas for $3.50 each.', ['f2c', 'glc']]
     ]],
     ['Pupusa Bundles', [
@@ -87,7 +88,7 @@
       ['saborburger', 'Saborburger', 600, '1 patty, American cheese, lettuce, tomato, onion, pickles, ketchup, mayo, mustard.'],
       ['double', 'Double Sabor', 850, '2 patties, American cheese, lettuce, tomato, onion, pickles, ketchup, mayo, mustard.'],
       ['baleada', 'Baleada Burrito', 850, 'Tortilla, refried beans, queso fresco, sour cream, avocado, 2 scrambled eggs.'],
-      ['jalapeno', 'Jalapeño Smashed (1/2 lb)', 1375, 'Half-pound smashed patty with grilled jalapeños, grilled onions, bacon, melted cheese and jalapeño sauce.']
+      ['jalapeno', 'Jalapeño Smashed (1/2 lb)', 1375, 'Half-pound smashed patty with grilled jalapeños, grilled onions, bacon, melted pepper jack and jalapeño sauce.']
     ]],
     ['Lunch Combos', [
       ['chick-sw-c', 'Chicken Sandwich Combo', 1299, 'With fries and a drink.', ['sd']],
@@ -99,17 +100,17 @@
       ['jalapeno-c', 'Jalapeño Smashed Combo', 1975, 'The new half-pound Jalapeño Smashed with fries and a drink.', ['sd']]
     ]],
     ['Plates', [
-      ['asada-fries', 'Carne Asada Fries', 1799, 'Fries, ribeye steak, pinto beans, shredded cheese, sour cream, ranch, avocado.', ['caf']],
+      ['asada-fries', 'Carne Asada Fries', 1799, 'Fries, ribeye steak, pinto beans, shredded cheese, pico de gallo, sour cream, ranch, avocado.', ['caf']],
       ['salmon', 'Salmon Platter', 1799, 'Salmon with rice & fries or salad.', ['salm']],
-      ['steak', 'Grilled Steak', 1799, 'Ribeye steak with 2 sides.', ['side2']],
-      ['las', 'Land, Air, Sea', 2799, 'Chicken, steak, 3 shrimp, tortilla, 2 sides.', ['side2']],
-      ['gr-chick', 'Grilled Chicken', 1599, 'Grilled chicken with 2 sides.', ['side2']],
+      ['steak', 'Grilled Steak', 1799, 'Ribeye steak with 2 sides: rice, fries or salad. All 3 for $3.50 more.', ['side2']],
+      ['las', 'Land, Air, Sea', 2799, 'Chicken, steak, 3 shrimp, tortilla and 2 sides: rice, fries or salad. All 3 for $3.50 more.', ['side2']],
+      ['gr-chick', 'Grilled Chicken', 1599, 'Grilled chicken with 2 sides: rice, fries or salad. All 3 for $3.50 more.', ['side2']],
       ['ch-salad', 'Chicken Salad', 1550, 'Grilled chicken over lettuce, avocado, tomato, carrots, shredded cheese, dressing on the side.'],
       ['chicharron', 'Chicharrón Platter', 1799, 'Chicharrón, rice, red beans, avocado, 2 eggs, 2 handmade tortillas.', ['eggs']],
       ['machomen', 'Machomen Plate', 2799, 'Ribeye, chicken fillet, plantains, red beans, rice, avocado, sour cream, 2 handmade tortillas.']
     ]],
     ['Soup', [
-      ['caldo', 'Caldo de Res', 1950, 'Beef ribs, potatoes, squash, cabbage, corn, rice, 2 tortillas, half a lemon.']
+      ['caldo', 'Caldo de Res', 1950, 'Beef ribs, potatoes, squash, cabbage, carrots, corn, rice, 2 tortillas, half a lemon.']
     ]],
     ['Sides', [
       ['rings', 'Onion Rings', 399, 'Crispy golden onion rings.'],
@@ -163,7 +164,7 @@
 
   // Picks past the included ones. fee marks a price line: the kitchen skips it, since the flavor counts already include these.
   const extraPicks = (g, count) => g.extra && count > g.n ? count - g.n : 0;
-  const extraMod = (g, count) => { const x = extraPicks(g, count); return x ? [{ name: x + '× Extra pupusa', price: g.extra * x, fee: true }] : []; };
+  const extraMod = (g, count) => { const x = extraPicks(g, count); return x ? [{ name: x + '× ' + (g.xname || 'Extra pupusa'), price: g.extra * x, fee: true }] : []; };
 
   // Price one cart line from ids only, so nobody can change a price from the browser.
   // line = {id, qty, picks: {groupId: {optionIndex: count}}, note}

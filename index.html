@@ -1154,8 +1154,8 @@ body.pos .charge{grid-template-columns:1.4fr 1fr!important}
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
 <script src="firebase-config.js"></script>
 <script src="square-config.js"></script>
-<script src="menu.js?v=fcd33ab4"></script>
-<script src="es.js?v=c66e8644"></script>
+<script src="menu.js?v=a3a95336"></script>
+<script src="es.js?v=6fb032b7"></script>
 <script>
 /* report script errors to the shared database so problems on the iPad can be checked remotely */
 window.__errs = [];
@@ -1467,7 +1467,7 @@ async function exportMonth() {
 /* ---------- carts ---------- */
 const sig = l => l.id + '|' + JSON.stringify(l.picks) + '|' + l.note + '|' + JSON.stringify(l.ing || {});
 const TABN = {f1: ['Flavor', 'Sabor'], f2: ['Flavors', 'Sabores'], f2c: ['Flavors', 'Sabores'], f2z: ['Flavors', 'Sabores'], f6: ['Flavors', 'Sabores'], sd: ['Drink', 'Bebida'], sdp: ['Drink', 'Bebida'], sd16: ['Drink', 'Bebida'], glc: ['Drink', 'Bebida'],
-  gls: ['Flavor', 'Sabor'], coco: ['Flavor', 'Sabor'], cook: ['Flavor', 'Sabor'], eggs: ['Eggs', 'Huevos'], meat: ['Protein', 'Proteína'], side2: ['Sides', 'Acompañantes'], salm: ['Side', 'Acompañante'], caf: ['Changes', 'Cambios']};
+  gls: ['Flavor', 'Sabor'], coco: ['Flavor', 'Sabor'], cook: ['Flavor', 'Sabor'], eggs: ['Eggs', 'Huevos'], meat: ['Protein', 'Proteína'], side2: ['Sides', 'Acompañantes'], ssal: ['Salsa', 'Salsa'], salm: ['Side', 'Acompañante'], caf: ['Changes', 'Cambios']};
 const tabName = g => (TABN[g] || [M.groups[g].label, ES.groups[g]])[SL === 'es' ? 1 : 0];
 document.querySelector('#custDlg .pad10').innerHTML = ['1','2','3','4','5','6','7','8','9','C','0','⌫'].map(k => `<button data-act="ckey" data-k="${k}" class="${k === 'C' ? 'k-c' : ''}" aria-label="${k === '⌫' ? 'Delete' : k === 'C' ? 'Clear' : k}">${k}</button>`).join('');
 function renderCust() { $('#cAmt').textContent = money(S.cAmt); $('#custAdd').disabled = !S.cAmt; }
@@ -1487,17 +1487,18 @@ const ING = {
   'steak-bk': ['Ribeye steak', 'Eggs', 'House potatoes', 'Cheese on potatoes', 'White toast'],
   'croissant': ['Croissant', 'Bacon', 'American cheese', 'Egg'],
   'country': ['Plantains', 'Salsa', 'Curtido'],
+  'pupusa': ['Salsa', 'Curtido'], 'pup-meal': ['Salsa', 'Curtido'], 'two-horch': ['Salsa', 'Curtido'],
   'tipico': ['Refried beans', 'Plantains', 'Eggs', 'Bacon', 'Sour cream', 'Handmade tortilla'],
-  'asada-fries': ['Fries', 'Ribeye steak', 'Pinto beans', 'Shredded cheese', 'Sour cream', 'Ranch', 'Avocado'],
+  'asada-fries': ['Fries', 'Ribeye steak', 'Pinto beans', 'Shredded cheese', 'Pico de gallo', 'Sour cream', 'Ranch', 'Avocado'],
   'las': ['Chicken', 'Steak', 'Shrimp', 'Tortilla'],
   'chick-sw': ['Sourdough bread', 'Chicken', 'Lettuce', 'Tomato', 'Mayo'],
   'bbq': ['Patty', 'American cheese', 'Bacon', 'Onion rings', 'BBQ sauce'],
   'house-bur': ['Rice', 'Beans', 'Pico de gallo', 'Avocado', 'Shredded cheese'],
-  'caldo': ['Beef ribs', 'Potatoes', 'Squash', 'Cabbage', 'Corn', 'Rice', 'Tortillas', 'Lemon'],
+  'caldo': ['Beef ribs', 'Potatoes', 'Squash', 'Cabbage', 'Carrots', 'Corn', 'Rice', 'Tortillas', 'Lemon'],
   'saborburger': ['Patty', 'American cheese', 'Lettuce', 'Tomato', 'Onion', 'Pickles', 'Ketchup', 'Mayo', 'Mustard'],
   'double': ['Patties', 'American cheese', 'Lettuce', 'Tomato', 'Onion', 'Pickles', 'Ketchup', 'Mayo', 'Mustard'],
   'baleada': ['Tortilla', 'Refried beans', 'Queso fresco', 'Sour cream', 'Avocado', 'Scrambled eggs'],
-  'jalapeno': ['Patty', 'Grilled jalapeños', 'Grilled onions', 'Bacon', 'Cheese', 'Jalapeño sauce'],
+  'jalapeno': ['Patty', 'Grilled jalapeños', 'Grilled onions', 'Bacon', 'Pepper jack', 'Jalapeño sauce'],
   'ch-salad': ['Grilled chicken', 'Lettuce', 'Avocado', 'Tomato', 'Carrots', 'Shredded cheese', 'Dressing'],
   'chicharron': ['Chicharrón', 'Rice', 'Red beans', 'Avocado', 'Eggs', 'Handmade tortillas'],
   'machomen': ['Ribeye', 'Chicken fillet', 'Plantains', 'Red beans', 'Rice', 'Avocado', 'Sour cream', 'Handmade tortillas'],
@@ -1510,7 +1511,7 @@ const ING_ES = {'Carne asada': 'Carne asada', 'Onions': 'Cebolla', 'Onion': 'Ceb
   'Whipped cream': 'Crema batida', 'Caramel': 'Caramelo', 'Cheese on potatoes': 'Queso en las papas', 'Burrito tortilla': 'Tortilla de burrito', 'Ribeye steak': 'Ribeye', 'White toast': 'Pan blanco',
   'Refried beans': 'Frijoles refritos', 'Handmade tortilla': 'Tortilla hecha a mano', 'Handmade tortillas': 'Tortillas hechas a mano', 'Fries': 'Papas fritas', 'Avocado': 'Aguacate', 'Chicken': 'Pollo',
   'Steak': 'Bistec', 'Shrimp': 'Camarones', 'Patty': 'Carne', 'Patties': 'Carnes', 'Onion rings': 'Aros de cebolla', 'BBQ sauce': 'Salsa BBQ', 'Rice': 'Arroz', 'Beans': 'Frijoles', 'Beef ribs': 'Costilla de res',
-  'Potatoes': 'Papas', 'Squash': 'Ayote', 'Cabbage': 'Repollo', 'Corn': 'Elote', 'Lemon': 'Limón', 'Pickles': 'Pepinillos', 'Mustard': 'Mostaza', 'Grilled jalapeños': 'Jalapeños asados', 'Jalapeño sauce': 'Salsa de jalapeño', 'Grilled onions': 'Cebolla asada', 'Cheese': 'Queso',
+  'Potatoes': 'Papas', 'Squash': 'Ayote', 'Cabbage': 'Repollo', 'Corn': 'Elote', 'Lemon': 'Limón', 'Pickles': 'Pepinillos', 'Mustard': 'Mostaza', 'Grilled jalapeños': 'Jalapeños asados', 'Jalapeño sauce': 'Salsa de jalapeño', 'Pepper jack': 'Queso pepper jack', 'Grilled onions': 'Cebolla asada', 'Cheese': 'Queso',
   'Grilled chicken': 'Pollo a la parrilla', 'Carrots': 'Zanahoria', 'Dressing': 'Aderezo', 'Red beans': 'Frijoles rojos', 'Chicken fillet': 'Filete de pollo'};
 const ING_IMG = {'Avocado': 'avocado', 'Bacon': 'bacon', 'Eggs': 'eggs', 'Egg': 'eggs', 'Sour cream': 'sourcream', 'Rice': 'rice', 'Beans': 'beans', 'Refried beans': 'beans', 'Pinto beans': 'beans',
   'Red beans': 'ricebeans', 'Tortilla': 'tortilla', 'Tortillas': 'tortilla', 'Handmade tortilla': 'tortilla', 'Handmade tortillas': 'tortilla', 'Queso fresco': 'queso', 'Lemon': 'lime',
@@ -1659,7 +1660,7 @@ function dlgUnit() {
   for (const gid of D.it.groups) M.extraMod(M.groups[gid], dlgCount(gid)).forEach(m => { u += m.price; });
   return u;
 }
-const moreHint = (g, w) => (w ? LANG === 'es' : SL === 'es') ? `${g.n} incluidas. Toca + para agregar más, +${money(g.extra)} c/u.` : `${g.n} included. Tap + to add more, +${money(g.extra)} each.`;
+const moreHint = (g, w) => (w ? LANG === 'es' : SL === 'es') ? `Incluye ${g.n}. Toca + para agregar más, +${money(g.extra)} c/u.` : `${g.n} included. Tap + to add more, +${money(g.extra)} each.`;
 // Drinks: a soda that also comes in glass gets both boxes in one row; the other glass bottles go last.
 function optRows(g, one) {
   const at = n => g.opts.findIndex(o => o[0] === n), pair = g.opts.map(o => o[2] ? -1 : at('Glass ' + o[0] + ' instead')), used = new Set(pair.filter(i => i > -1));
@@ -1685,7 +1686,7 @@ function renderItemDlg() {
   } else
   $('#iGroups').innerHTML = tabs + D.it.groups.filter((gid, i) => !pos || i === D.tab).map(gid => {
     const g = M.groups[gid], c = dlgCount(gid), pk = D.picks[gid] || {};
-    const badge = !g.n ? `<span>${w ? t('optional') : p('Optional')}</span>` : g.extra && c >= g.n ? `<span class="done">${c} pupusas</span>` : `<span class="${c === g.n ? 'done' : ''}">${c === g.n ? (w ? t('done') : p('Done')) : c + ' ' + (w ? t('of') : p('of')) + ' ' + g.n}</span>`;
+    const badge = !g.n ? `<span>${w ? t('optional') : p('Optional')}</span>` : g.extra && c >= g.n ? `<span class="done">${g.xname ? "✓ " + c : c + " pupusas"}</span>` : `<span class="${c === g.n ? 'done' : ''}">${c === g.n ? (w ? t('done') : p('Done')) : c + ' ' + (w ? t('of') : p('of')) + ' ' + g.n}</span>`;
     return `<div class="grp"><h4>${esc(tg === 'pos' && SL === 'es' ? ES.groups[gid] : gLabel(gid, tg))} ${badge}</h4>` + (g.extra ? `<p class="xhint">${esc(moreHint(g, w))}</p>` : '') +
       optRows(g, ([name, up, gb], i, paired) => {
         const n = pk[i] || 0, upt = up ? `<small>+${money(up)}</small>` : '', gt = gb ? (paired ? 'Glass bottle instead' : 'Glass bottle') : '', gw = w && LANG !== 'es' ? gt : w ? PES[gt] : p(gt),
