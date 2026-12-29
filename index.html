@@ -376,7 +376,19 @@ th{font-size:13px;color:var(--mut)}
 body[data-view=order] .top{display:none}
 .shead{position:sticky;top:0;z-index:12;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:14px;padding-block:calc(8px + env(safe-area-inset-top,0px)) 8px}
 .shead .wm{height:52px;width:auto}
-.shead .sp{flex:1}
+/* languages left, logo dead center, cart right */
+.shead{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px}
+.shead .lt{justify-self:start;gap:4px}.shead .wm{justify-self:center}.shead .cartbtn{justify-self:end}
+.shead .lt button{display:flex;align-items:center;gap:7px;min-width:44px;padding:0 9px}
+.shead .lt b{font-weight:900}
+.fl{width:27px;height:18px;border-radius:4px;display:block;box-shadow:0 0 0 1px #0f1d3a2e;flex:none}
+.ci{width:22px;height:22px;flex:none}
+@media(max-width:560px){
+  .shead .lt{gap:0}.shead .lt button{flex-direction:column;justify-content:center;gap:3px;padding:3px 8px 2px;font-size:12px;line-height:1;min-height:48px}
+  .shead .cartbtn .ct{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .shead .cartbtn{padding:0 12px}
+}
+@media(max-width:380px){.shead .wm{height:46px}}
 .lt{display:flex;align-items:center}
 .lt button{min-height:44px;min-width:40px;padding:0 8px;font-weight:900;color:var(--mut);border-bottom:3px solid transparent}
 .lt button.on{color:var(--blue);border-bottom-color:var(--blue)}
@@ -400,8 +412,9 @@ body[data-view=order] .top{display:none}
 .htx .cta .btn{min-height:58px;font-size:19px;padding:0 28px}
 .hart{position:relative;align-self:end;margin-bottom:-1%}
 .hart .food{width:104%;max-width:1000px;margin-left:auto;margin-right:-1%;filter:drop-shadow(0 26px 24px #00265f73)}
-.hart .hc{position:absolute;right:6%;bottom:50%;width:24%;max-width:220px;z-index:0;filter:drop-shadow(0 10px 12px #00265f4d)}
+.hart .hc{position:absolute;right:9%;bottom:52%;width:18%;max-width:150px;z-index:0;filter:drop-shadow(0 10px 12px #00265f4d)}
 .hart .food{position:relative;z-index:1}
+@media(min-width:1400px){.hart .hc{bottom:46%;max-width:142px}}
 #v-sales .dsp{font-family:"Nunito Sans",system-ui,-apple-system,"Segoe UI",sans-serif;font-weight:800;letter-spacing:-.4px;text-transform:none}
 #v-sales .sh h1{color:var(--ink);font-size:clamp(26px,3.2vw,34px)}
 .hart .ms{z-index:2;position:absolute;left:-2%;bottom:6%;width:34%;max-width:230px;animation:bob 3.2s ease-in-out infinite}
@@ -1015,10 +1028,9 @@ body.pos .charge{grid-template-columns:1.4fr 1fr!important}
 <!-- CUSTOMER ONLINE STORE -->
 <section id="v-order" hidden>
   <header class="shead pad" id="shead">
+    <div class="lt" role="group" aria-label="Language / Idioma"><button data-act="lang" data-l="en" aria-label="English"><svg class="fl" viewBox="0 0 30 20" aria-hidden="true"><path fill="#fff" d="M0 0h30v20H0z"/><path stroke="#c8202f" stroke-width="1.54" d="M0 .77h30M0 3.85h30M0 6.92h30M0 10h30M0 13.08h30M0 16.15h30M0 19.23h30"/><path fill="#21468b" d="M0 0h13v10.77H0z"/><g fill="#fff"><circle cx="2.6" cy="2.4" r=".8"/><circle cx="6.5" cy="2.4" r=".8"/><circle cx="10.4" cy="2.4" r=".8"/><circle cx="4.5" cy="5.4" r=".8"/><circle cx="8.5" cy="5.4" r=".8"/><circle cx="2.6" cy="8.4" r=".8"/><circle cx="6.5" cy="8.4" r=".8"/><circle cx="10.4" cy="8.4" r=".8"/></g></svg><b>EN</b></button><button data-act="lang" data-l="es" aria-label="Español"><svg class="fl" viewBox="0 0 30 20" aria-hidden="true"><path fill="#fff" d="M0 0h30v20H0z"/><path fill="#0f47af" d="M0 0h30v6.67H0zM0 13.33h30V20H0z"/><circle cx="15" cy="10" r="2.3" fill="none" stroke="#2e8b45" stroke-width=".8"/><path fill="#e8b400" d="M15 8.3l1.5 2.7h-3z"/></svg><b>ES</b></button></div>
     <img class="wm" src="img/wordmark.png" alt="Sabor Latino">
-    <span class="sp"></span>
-    <div class="lt" role="group" aria-label="Language"><button data-act="lang" data-l="en">EN</button><span>|</span><button data-act="lang" data-l="es">ES</button></div>
-    <button class="btn pri sm cartbtn" data-act="cart"><span data-i18n="cart">Cart</span> <span class="n" id="oCartN">0</span></button>
+    <button class="btn pri sm cartbtn" data-act="cart"><svg class="ci" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h2.6l2.5 12.2h11.3L21 6.6H5.4"/><circle cx="9" cy="20" r="1.4" fill="currentColor"/><circle cx="17" cy="20" r="1.4" fill="currentColor"/></svg><span class="ct" data-i18n="cart">Cart</span> <span class="n" id="oCartN">0</span></button>
   </header>
   <div class="hero">
     <img class="emb" src="img/sv-emblem.webp" alt="" aria-hidden="true">
