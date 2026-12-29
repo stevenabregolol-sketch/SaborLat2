@@ -504,6 +504,11 @@ body.pos .brand small{color:#9ba6b4}
 body.pos .top .ut{color:#aab4c1;text-transform:uppercase;letter-spacing:.05em;font-weight:700;font-size:19px;border-bottom-color:transparent}
 body.pos .top .ut.on{color:#fff;border-bottom-color:var(--sun)}
 body.pos .sync{color:#9ba6b4}
+.fsb{width:46px;height:46px;border:0;border-radius:6px;background:#262d35;color:#fff;display:grid;place-items:center;cursor:pointer;flex:none}
+.fsb svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.fsb .out,.fsb.on .in{display:none}.fsb.on .out{display:block}.fsb.on{background:var(--sun);color:#14181d}
+/* narrower iPads: logo only, so the whole bar stays on one row */
+@media(max-width:1170px) and (min-width:881px){body.pos .brand>span{display:none}body.pos .top{gap:6px 12px}}
 body.pos .lt.pl button{color:#aab4c1;font-family:"Barlow Condensed",system-ui,sans-serif;font-size:20px;font-weight:700}
 body.pos .lt.pl button.on{color:var(--sun);border-bottom-color:var(--sun)}
 body.pos .lt.pl span{color:#4a5563}
@@ -936,7 +941,7 @@ body.pos .charge{grid-template-columns:1.4fr 1fr!important}
 </style>
 
 <header class="top pad">
-  <a class="brand" href="#register"><img src="img/sl-badge.png" alt="Sabor Latino"><span><b class="dsp">Sabor Latino</b><small><span data-p="Point of sale">Point of sale</span> <span class="demo" data-p="Demo · no cards charged">Demo · no cards charged</span></small></span></a>
+  <a class="brand" href="#register"><img src="img/sl-badge.png" alt="Sabor Latino"><span><b class="dsp">Sabor Latino</b><small><span data-p="Point of sale">Point of sale</span></small></span></a>
   <nav class="utabs" id="nav">
     <a class="ut" href="#register" data-v="register" data-p="Register">Register</a>
     <a class="ut" href="#orders" data-v="orders"><span data-p="Orders">Orders</span><span class="bdg" id="bdg" hidden>0</span></a>
@@ -948,6 +953,7 @@ body.pos .charge{grid-template-columns:1.4fr 1fr!important}
   </nav>
   <div class="sync" id="sync"><i></i><span>This device only</span></div>
   <div class="lt pl" role="group" aria-label="Staff screen language"><button data-act="plang" data-l="en">EN</button><span>|</span><button data-act="plang" data-l="es">ES</button></div>
+  <button class="fsb" id="fsBtn" data-act="kfull" hidden><svg class="in" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><svg class="out" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg></button>
 </header>
 
 <!-- REGISTER -->
@@ -2422,7 +2428,7 @@ function renderKitchen() {
   $('#kRail').innerHTML = `<b>${p('Ready for pickup')}</b>` + (ready.length ? ready.map(o => `<button class="k-${kKind(o)}" data-act="krecall" data-id="${esc(o.id)}" title="${p('Tap one to bring it back')}">#${o.num}${o.name ? `<small>${esc(o.name)}</small>` : ''}</button>`).join('') + `<span class="mut">${p('Tap one to bring it back')}</span>` : `<span class="mut">${p('Nothing ready yet')}</span>`)
     + `<span class="kclr">${undoable ? `<button class="kun" data-act="kundo">↶ ${p('Undo clear')}</button>` : ''}${ready.length ? `<button data-act="kclear">${p('Clear')}</button>` : ''}</span>`;
   $('#kGrid').innerHTML = line.map(kTicket).join('') || `<div class="kempty"><img src="img/mascot.webp" alt=""><div><b>${p('No orders on the line')}</b>${p('New orders from the register, the phone and the online store show up here with a chime.')}</div></div>`;
-  $('#kFull').textContent = p(document.fullscreenElement ? 'Exit full screen' : 'Full screen');
+  $('#kFull').textContent = p(fsEl() ? 'Exit full screen' : 'Full screen'); $('#kFull').hidden = !FS_OK;
 }
 // timers tick every second without redrawing the tickets
 setInterval(() => {
@@ -2434,7 +2440,34 @@ setInterval(() => {
   });
 }, 1000);
 document.addEventListener('keydown', e => { const li = e.target.closest && e.target.closest('#kGrid li[data-act="kx"]'); if (li && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); li.click(); } });
-document.addEventListener('fullscreenchange', () => { if (S.view === 'kitchen') renderKitchen(); });
+/* ---------- full screen (whole POS) ---------- */
+function fsEl() { return document.fullscreenElement || document.webkitFullscreenElement || null; }
+const FS_OK = !!(document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen);
+const fsWant = v => { try { if (v === undefined) return localStorage.getItem('sabor-fs') === '1'; if (v) localStorage.setItem('sabor-fs', '1'); else localStorage.removeItem('sabor-fs'); } catch {} return false; };
+function fsGo() { const d = document.documentElement; try { const r = (d.requestFullscreen || d.webkitRequestFullscreen).call(d); if (r && r.catch) r.catch(() => {}); } catch {} }
+function fsToggle() {
+  if (!FS_OK) return;
+  if (fsEl()) { fsWant(false); try { (document.exitFullscreen || document.webkitExitFullscreen).call(document); } catch {} }
+  else { fsWant(true); fsGo(); }
+}
+function fsPaint() {
+  const b = $('#fsBtn'), on = !!fsEl(), n = p(on ? 'Exit full screen' : 'Full screen');
+  b.hidden = !FS_OK; b.classList.toggle('on', on); b.title = n; b.setAttribute('aria-label', n);
+}
+// Paying in the Square app drops the iPad out of full screen. The next tap after coming back puts it back.
+let fsArm = fsWant();
+document.addEventListener('visibilitychange', () => { if (!document.hidden && fsWant() && !fsEl()) fsArm = true; });
+document.addEventListener('click', e => {
+  if (!fsArm || S.view === 'order') return;
+  fsArm = false;
+  if (!fsEl() && !e.target.closest('[data-act=kfull]')) fsGo();
+}, true);
+for (const ev of ['fullscreenchange', 'webkitfullscreenchange']) document.addEventListener(ev, () => {
+  fsPaint(); if (S.view === 'kitchen') renderKitchen();
+  // left on purpose (still looking at this page a moment later): stay out
+  if (!fsEl()) setTimeout(() => { if (!document.hidden && !fsEl() && !fsArm) fsWant(false); }, 1500);
+});
+fsPaint();
 
 /* ---------- phone orders ---------- */
 const PH_WHEN = ['ASAP', '15 min', '30 min', '45 min', '1 hour'];
@@ -2731,7 +2764,7 @@ document.addEventListener('click', e => {
   else if (a === 'kgo') { const o = orders.find(x => x.id === ds.id); if (o && o.status !== ds.s) { patchOrder(ds.id, {status: ds.s, ['at_' + ds.s]: Date.now()}); if (ds.s === 'ready') toast(p('Order #') + o.num + ' · ' + p('Ready for pickup')); } }
   else if (a === 'krecall') { const o = orders.find(x => x.id === ds.id); if (o) { patchOrder(ds.id, {status: 'cooking', at_cooking: Date.now()}); toast(p('Order #') + o.num + ' ' + p('back on the line')); } }
   else if (a === 'kx') { S.kx.has(ds.k) ? S.kx.delete(ds.k) : S.kx.add(ds.k); b.classList.toggle('kdone', S.kx.has(ds.k)); b.setAttribute('aria-pressed', S.kx.has(ds.k)); }
-  else if (a === 'kfull') { try { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen().catch(() => toast(p('Full screen'))); } catch {} }
+  else if (a === 'kfull') fsToggle();
   else if (a === 'dprint') { const w = $('#dBody .rcw'); if (w) w.classList.add('show'); if (S.lastSale) printTicket(S.lastSale); b.textContent = '✓ ' + p('Print again'); }
   else if (a === 'quote') quoteOrder();
   else if (a === 'kclear') kClear();
