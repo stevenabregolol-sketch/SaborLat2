@@ -5,6 +5,6 @@ window.SQUARE = {
   sandboxAppId: 'sandbox-sq0idb-OEM9LafQs-PCqmn6CSVyrw',
   sandboxLocationId: 'LVHBBZ4GQ5X4Z',
   env: 'production',                               // 'sandbox' = fake test cards, 'production' = real money
-  open: false,                                     // true on launch day: shows the card form to every customer
+  open: true,                                      // true on launch day: shows the card form to every customer
   workerUrl: 'https://sabor-pay.stevenabregolol.workers.dev'                                  // the helper server address; online card payments stay off until this is set
 };
