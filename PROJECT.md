@@ -1,0 +1,39 @@
+# Sabor Latino POS — project brief (for any agent working in this repo)
+
+Restaurant: Sabor Latino Café & Pupusería, Cedar City, UT. Owner contact: Stev.
+Live site (GitHub Pages, branch `main`, root): https://stevenabregolol-sketch.github.io/SaborLat2/
+Go-live: **Friday Jan 1, 2027**. Square stays the card processor.
+
+## Who owns what
+- **Product agent (POS + website look/features):** `index.html` UI, `menu.js`, `es.js`, `img/`, `fonts/`.
+- **Technical agent (payments, database, server):** `firebase-config.js`, `square-config.js`, `firestore.rules`,
+  `worker/`, and these code areas inside `index.html` — do not change them without coordinating:
+  `fbConnect`, `connect`, `subscribeDay`, `addOrder`, `patchOrder`, `saveCfg`, `claimNum`, `archiveOld`, `readArchive`,
+  `SQ` (Square app hand-off) + `sqLeftover`, `PAYW` + `placeOnline` (online card payments), `completeSale`'s `sqTxn` lines,
+  the `#login` staff sign-in screen.
+
+## Files
+- `index.html` — the whole app (vanilla JS, one file). Hash routes: #register #orders #kitchen #phone #sales #menu #order.
+  Staff screens need the Firebase email/password sign-in (once per device).
+- `order.html` — the public store. **Generated** from index.html: after editing index.html run
+  `python3 tools/make_store_page.py index.html order.html` and commit both.
+- `menu.js` — menu + prices in cents + `priceLine()`. Also bundled into the payment server:
+  after changing it, run `bash worker/build.sh` and tell Stev to re-paste `worker/worker.js` into Cloudflare.
+- `es.js` — Spanish for the store. Staff Spanish is the `PES` dictionary inside index.html (`p()` helper); store text uses `t()`.
+- `firebase-config.js`, `square-config.js` — public IDs only. **Never commit the Square access token or the Firebase service key.**
+- `firestore.rules` — database rules (Stev pastes into Firebase → Firestore → Rules).
+- `worker/` — Cloudflare Worker for online payments (re-prices cart from menu.js, charges via Square, saves order to Firestore).
+
+## Data (Firestore, project sabor-latino-pos, us-west3)
+- `orders/{id}`: `{id,num,day:'YYYY-MM-DD',at,source:'pos'|'online'|'phone',type,name,phone,pickup,lines[],sub,tax,tip,total,pay,status,at_<status>,sqTxn?,sqPayment?}`
+  status: new → cooking → ready → done (or void). Money is integer cents.
+- `config/main` {taxRate 7.75, prepMin, soldOut{}, status, online}. `nums/{day}` {last} order counter. `archive/{day}-{n}` orders older than 30 days.
+
+## Payments
+- Counter: customer screen → Square app via Point of Sale API (`square-commerce-v1://`), callback back to this site. Total includes our tip; Square's own tipping gets turned off on go-live day.
+- Online: Square Web Payments SDK card form in the store checkout → `worker` `/pay`. Off until `square-config.js` `workerUrl` is set.
+
+## Rules of the road
+- Commit small, pull before you push (`git pull --rebase`), never force-push.
+- Test on an iPad-size screen (landscape) for POS and a phone for the store. No console errors.
+- Keep the look: QSR-style POS (Barlow Condensed labels, color-family category rail), beachy white/blue/yellow store with the sun mascot. Customer pay screen: Lexend numbers, Fraunces headings, Nunito Sans body, no pixel/8-bit fonts on customer screens.
