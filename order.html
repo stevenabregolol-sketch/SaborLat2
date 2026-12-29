@@ -1228,7 +1228,7 @@ const PES = {
   'Card approved': 'Tarjeta aprobada', 'Card payments only work on the iPad with the Square app': 'Los pagos con tarjeta solo funcionan en el iPad con la app de Square', 'Card payment canceled in Square': 'Pago con tarjeta cancelado en Square', 'Square could not take the card. Try again.': 'Square no pudo cobrar la tarjeta. Intente otra vez.', 'Square says a card was charged, but this screen lost the sale. Check Square transactions.': 'Square cobró una tarjeta, pero esta pantalla perdió la venta. Revise las transacciones en Square.',
   'Download month (spreadsheet)': 'Descargar mes (hoja de cálculo)', 'Getting orders…': 'Juntando órdenes…', 'orders saved to the file': 'órdenes guardadas en el archivo',
   'Downloads are not available on this screen': 'Las descargas no están disponibles en esta pantalla', 'Could not make the file': 'No se pudo hacer el archivo',
-  'Print ticket': 'Imprimir ticket', 'Ticket printed': 'Ticket impreso', 'Ticket sent to the printer (demo)': 'Ticket enviado a la impresora (demo)',
+  'Print': 'Imprimir', 'Print ticket': 'Imprimir ticket', 'Ticket printed': 'Ticket impreso', 'Ticket sent to the printer (demo)': 'Ticket enviado a la impresora (demo)',
   'Ask if they want a receipt. It prints only when you tap Print ticket.': 'Pregunta si quieren recibo. Solo se imprime si tocas Imprimir ticket.',
   'Order sound': 'Sonido de orden', 'Play': 'Escuchar', 'Use': 'Usar', 'In use': 'En uso',
   'Plays on this screen when a new order comes in. Each screen keeps its own pick, so the kitchen can be loud and the register quiet.': 'Suena en esta pantalla cuando llega una orden nueva. Cada pantalla guarda su propia opción: la cocina puede ser fuerte y la caja suave.',
@@ -2136,7 +2136,7 @@ function quoteOrder() {
 function receipt(o, quote) {
   const W = 32, c = s => ' '.repeat(Math.max(0, Math.floor((W - s.length) / 2))) + s;
   const lr = (a, b) => { a = String(a); b = String(b); return a.slice(0, W - b.length - 1).padEnd(W - b.length) + b; };
- const L = [c('Café & Pupusería'), c('Cedar City, UT'), '', quote ? lr('QUOTE', new Date(o.at).toLocaleDateString() + ' ' + tfmt(o.at)) : lr('Order #' + o.num, tfmt(o.at))];
+ const L = [c('Café & Pupusería'), c('Cedar City, UT'), '', quote ? lr('QUOTE', new Date(o.at).toLocaleDateString() + ' ' + tfmt(o.at)) : lr('Order #' + o.num, new Date(o.at).toLocaleDateString() + ' ' + tfmt(o.at))];
   if (o.name) L.push('Name: ' + o.name);
   if (o.type || o.pickup) L.push((o.type || '') + (o.pickup ? ' · ' + o.pickup : ''));
   L.push('-'.repeat(W));
@@ -2222,7 +2222,7 @@ function renderSales() {
   const hrs = []; for (let h = 8; h < 20; h++) hrs.push([h, list.filter(o => new Date(o.at).getHours() === h).reduce((a, o) => a + o.sub, 0)]);
   const maxH = Math.max(1, ...hrs.map(x => x[1]));
   const when = isToday ? p('today') : p('on') + ' ' + new Date(S.salesDay + 'T12:00').toLocaleDateString(SL === 'es' ? 'es' : [], {month: 'short', day: 'numeric'});
-  const rows = [...all].sort((a, b) => b.at - a.at).map(o => `<tr><td>#${o.num}</td><td>${tfmt(o.at)}</td><td>${p(srcName(o))}</td><td>${esc(o.name)}</td><td>${o.lines.reduce((a, l) => a + l.qty, 0)}</td><td>${money(o.total)}</td><td>${p({online: 'Online', card: 'Card', cash: 'Cash', doordash: 'DoorDash', unpaid: 'Not paid'}[o.pay])}</td><td>${p(ST_NAME[o.status])}</td></tr>`).join('');
+  const rows = [...all].sort((a, b) => b.at - a.at).map(o => `<tr><td>#${o.num}</td><td>${tfmt(o.at)}</td><td>${p(srcName(o))}</td><td>${esc(o.name)}</td><td>${o.lines.reduce((a, l) => a + l.qty, 0)}</td><td>${money(o.total)}</td><td>${p({online: 'Online', card: 'Card', cash: 'Cash', doordash: 'DoorDash', unpaid: 'Not paid'}[o.pay])}</td><td>${p(ST_NAME[o.status])}</td><td><button class="btn ghost sm" data-act="sprint" data-id="${esc(o.id)}" aria-label="${p('Print ticket')} #${o.num}">${p('Print')}</button></td></tr>`).join('');
   $('#sales').innerHTML = `
     <div class="sh"><h1 class="dsp">${n ? money(net) + ' ' + p('in sales') + ' ' + when : p('No sales yet') + ' ' + when}</h1>
       <div style="display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap"><div><label class="l" for="sDay" style="margin-top:0">${p('Day')}</label><input class="f" type="date" id="sDay" value="${S.salesDay}" max="${today()}"></div><button class="btn ghost" id="sExport" data-act="sexport" style="min-height:48px">${p('Download month (spreadsheet)')}</button></div></div>
@@ -2237,7 +2237,7 @@ function renderSales() {
       <div class="panel"><h3>${p('Sales by hour')}</h3><div class="hrs">${hrs.map(([h, v]) => `<div><i style="height:${v / maxH * 100}%" title="${money(v)}"></i>${h % 12 || 12}</div>`).join('')}</div></div>
     </div>
     <div class="panel"><h3>${p('Top sellers')}</h3>${top.length ? top.map(([nm, x]) => `<div class="bar"><span>${esc(nm)}</span><i style="width:${x.q / maxQ * 100}%"></i><b>${x.q} · ${money(x.r)}</b></div>`).join('') : `<p class="mut">${p('Nothing sold yet.')}</p>`}</div>
-    <div class="panel"><h3>${p('Orders')}</h3><div class="scroll"><table class="stack"><thead><tr><th>#</th><th>${p('Time')}</th><th>${p('From')}</th><th>${p('Name')}</th><th>${p('Items')}</th><th>${p('Total')}</th><th>${p('Paid')}</th><th>${p('Status')}</th></tr></thead><tbody>${rows || `<tr><td colspan="8" class="mut">${p('No orders.')}</td></tr>`}</tbody></table></div></div>`;
+    <div class="panel"><h3>${p('Orders')}</h3><div class="scroll"><table class="stack"><thead><tr><th>#</th><th>${p('Time')}</th><th>${p('From')}</th><th>${p('Name')}</th><th>${p('Items')}</th><th>${p('Total')}</th><th>${p('Paid')}</th><th>${p('Status')}</th><th></th></tr></thead><tbody>${rows || `<tr><td colspan="9" class="mut">${p('No orders.')}</td></tr>`}</tbody></table></div></div>`;
 }
 async function loadSalesDay(day) {
   S.salesDay = day; S.salesOther = null;
@@ -2924,6 +2924,7 @@ document.addEventListener('click', e => {
   else if (a === 'quote') quoteOrder();
   else if (a === 'kclear') kClear();
   else if (a === 'kundo') kUndo();
+  else if (a === 'sprint') { const o = orders.concat(S.salesOther || []).find(x => x.id === ds.id); if (o) printTicket(o); }
   else if (a === 'holdprint') { const o = orders.find(x => x.id === S.holdId); $('#holdDlg').close(); if (o) printTicket(o); }
   else if (a === 'sexport') exportMonth();
   else if (a === 'sndpick') { renderSnd(); $('#sndDlg').showModal(); }
