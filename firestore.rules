@@ -1,0 +1,51 @@
+rules_version = '2';
+// Sabor Latino POS database rules.
+// Staff = anyone signed in with an email + password you created in Firebase → Authentication.
+// Customers on the store page are not signed in: they can read the settings, place an online
+// order, and look up their own order by its random id. They can never list other people's orders.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function staff() { return request.auth != null; }
+
+    match /config/{doc} {
+      allow read: if true;
+      allow write: if staff();
+    }
+
+    match /orders/{id} {
+      allow get: if true;                 // one order, by its unguessable id
+      allow list, update, delete: if staff();
+      allow create: if staff() || (
+        request.resource.data.source == 'online'
+        && request.resource.data.status == 'new'
+        && request.resource.data.id == id
+        && request.resource.data.total is int
+        && request.resource.data.total > 0
+        && request.resource.data.total < 50000   // under $500 per online order
+        && request.resource.data.lines is list
+        && request.resource.data.lines.size() < 60
+      );
+    }
+
+    // daily order-number counter: anyone may move it up by small steps, never back
+    match /nums/{day} {
+      allow read: if true;
+      allow write: if staff() || (
+        request.resource.data.last is int
+        && request.resource.data.last >= 100
+        && (!exists(/databases/$(database)/documents/nums/$(day))
+            || (request.resource.data.last > resource.data.last
+                && request.resource.data.last <= resource.data.last + 5))
+      );
+    }
+
+    match /archive/{doc} { allow read, write: if staff(); }
+
+    match /debug/{doc} {
+      allow create: if request.resource.data.msg is string && request.resource.data.msg.size() <= 300;
+      allow read, delete: if staff();
+    }
+
+    match /{path=**} { allow read, write: if false; }
+  }
+}

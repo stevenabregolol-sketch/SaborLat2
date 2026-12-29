@@ -1,0 +1,212 @@
+/* Sabor Latino menu — one file shared by the POS, the online store and the server.
+   Prices are in cents. Pulled from saborlatinout.square.site on Dec 15, 2026.
+   Edit here to change the menu; the server re-prices every order from this file. */
+(function (root) {
+  const SPECIAL = 100; // specialty pupusa flavors cost $1 more than revuelta
+  const flav = (up) => [
+    ['Revuelta / Mix', 0], ['Beans + Cheese', up], ['Cheese', up], ['Loroco', up], ['Ayote', up],
+    ['Jalapeños', up], ['Chicken Revuelta', up], ['Chicken', up], ['Pork + Cheese', up]
+  ];
+
+  // Modifier groups. n = how many picks the guest must make (counts can repeat).
+  const groups = {
+    f1:   { label: 'Pupusa flavor', n: 1, opts: flav(SPECIAL) },
+    f2:   { label: 'Choose 2 pupusa flavors', n: 2, opts: flav(SPECIAL) },
+    f3:   { label: 'Choose 3 pupusa flavors', n: 3, opts: flav(SPECIAL) },
+    f2z:  { label: 'Choose 2 pupusas (any flavor)', n: 2, opts: flav(0) },
+    f6:   { label: 'Choose 6 pupusas', n: 6, opts: flav(70) },
+    meat: { label: 'Meat', n: 1, opts: [['Chicken', 0], ['Carne asada', 0]] },
+    side2:{ label: 'Choose 2 sides', n: 2, opts: [['Rice', 0], ['Fries', 0], ['Salad', 0]] },
+    salm: { label: 'Comes with', n: 1, opts: [['Rice & fries', 0], ['Salad', 0]] },
+    cook: { label: 'Cookie flavor', n: 1, opts: [['Red Velvet', 0], ['Triple Chocolate', 0], ['Peanut', 0], ['Choco Chip', 0], ['Oatmeal', 0], ['Marshmallow', 0]] },
+    // Drinks: same choices and upcharges as the Square menu.
+    sd:   { label: 'Soft drink', n: 1, opts: [['Coke', 0], ['Diet Coke', 0], ['Sprite', 0], ['Dr Pepper', 0], ['Lemonade', 0], ['Powerade', 0], ['Horchata instead', 350], ['Cebada instead', 350]] },
+    sd16: { label: 'Drink (16 oz)', n: 1, opts: [['Coke', 0], ['Diet Coke', 0], ['Sprite', 0], ['Blue Powerade', 0], ['Lemonade', 0], ['Dr Pepper', 0], ['Glass Coke instead', 250], ['Glass Dr Pepper instead', 250], ['Glass Fanta instead', 250], ['Horchata instead', 350], ['Cebada instead', 350]] },
+    glc:  { label: 'Glass drink', n: 1, opts: [['Glass Coke', 0], ['Glass Dr Pepper', 0], ['Jarritos Mandarin', 0], ['Jarritos Mango', 0], ['Jarritos Pineapple', 0], ['Jarritos Tamarind', 0], ['Jarritos Mexican Cola', 0], ['Mundet Apple', 0], ['Glass Fanta', 0], ['Sangria', 0]] },
+    gls:  { label: 'Soda flavor', n: 1, opts: [['Coke', 0], ['Dr Pepper', 0], ['Jarritos Mango', 0], ['Jarritos Tamarind', 0], ['Sangria', 0], ['Jarritos Pineapple', 0], ['Jarritos Mandarin', 0], ['Jarritos Mexican Cola', 0], ['Mundet Apple', 0]] },
+    coco: { label: 'Coconut milk flavor', n: 0, max: 1, opts: [['Coconut', 0], ['Mango', 0], ['Strawberry', 0]] },
+    eggs: { label: 'Eggs', n: 1, opts: [['Fried', 0], ['Scrambled', 0], ['Over easy', 0], ['Over medium', 0], ['Over hard', 0]] },
+    caf:  { label: 'Changes', n: 0, max: 14, opts: [['No beans', 0], ['No shredded cheese', 0], ['No ranch', 0], ['No pico', 0], ['No sour cream', 0], ['No ribeye steak', 0], ['No avocado', 0],
+      ['Extra ribeye steak', 750], ['Extra beans', 75], ['Extra shredded cheese', 50], ['Extra ranch', 25], ['Extra pico', 50], ['Extra avocado', 75], ['Extra sour cream', 75]] }
+  };
+  // Groups with n: 0 are optional: each choice can be picked once, up to max.
+
+  // [id, name, price, description, [group ids]]
+  const cats = [
+    ['Breakfast', [
+      ['mush-om', 'Mushroom Omelette', 899, 'Mushrooms, onions, bacon, 3 eggs, mozzarella, house potatoes.'],
+      ['steak-om', 'Steak Omelette', 1299, 'Carne asada, onions, tomato, 3 eggs, shredded cheese, house potatoes.'],
+      ['sup-om', 'Supreme Omelette', 999, 'Sausage, bacon, ham, onions, tomato, 3 eggs, shredded cheese, house potatoes.'],
+      ['bk-burger', 'Breakfast Burger', 650, 'Beef patty, hash brown, scrambled egg, bacon, American cheese, mayo, ketchup.'],
+      ['full-bk', 'Full Breakfast Sandwich', 750, 'Sourdough, scrambled egg, sausage, ham, bacon, American cheese.'],
+      ['croissant', 'Breakfast Croissant', 599, 'Croissant, bacon, American cheese, egg.'],
+      ['bagel', 'BagelMania', 650, 'Bagel, bacon, scrambled egg, American cheese, lettuce, tomato, mayo.'],
+      ['muffin', 'English Muffin', 399, 'English muffin, ham, scrambled egg, American cheese.'],
+      ['mega', 'Mega Burrito', 699, 'Burrito tortilla, bacon, 2 scrambled eggs, house potatoes, shredded cheese.']
+    ]],
+    ['Breakfast Combos', [
+      ['mega-c', 'Mega Burrito Combo', 1099, 'Mega Burrito with a hash brown and a drink.', ['sd']],
+      ['croissant-c', 'Breakfast Croissant Combo', 999, 'Breakfast Croissant with a hash brown and a drink.', ['sd16']],
+      ['steak-om-c', 'Steak Omelette Combo', 1699, 'Steak Omelette with a hash brown and a drink.', ['sd']],
+      ['mush-om-c', 'Mushroom Omelette Combo', 1299, 'Mushroom Omelette with a hash brown and a drink.', ['sd16']],
+      ['sup-om-c', 'Supreme Omelette Combo', 1399, 'Supreme Omelette with a hash brown and a drink.', ['sd']],
+      ['full-bk-c', 'Full Breakfast Combo', 1150, 'Full Breakfast Sandwich with a hash brown and a drink.', ['sd']],
+      ['muffin-c', 'English Muffin Combo', 599, 'English Muffin sandwich with a hash brown and a drink.', ['sd']],
+      ['bk-burger-c', 'Breakfast Burger Combo', 1050, 'Breakfast Burger with a hash brown and a drink.', ['sd']],
+      ['bagel-c', 'BagelMania Combo', 1050, 'BagelMania with a hash brown and a drink.', ['sd']]
+    ]],
+    ['Breakfast Platters', [
+      ['tipico', 'Típico', 1450, 'Refried beans, plantains, 2 eggs, bacon, sour cream, handmade tortilla.', ['eggs']],
+      ['pancake', 'Pancake Plate', 899, '3 pancakes with whipped cream, mango & caramel.'],
+      ['canadian', 'Canadian Platter', 1450, '2 pancakes with whipped cream & caramel, bacon, 2 eggs any style, house potatoes topped with cheese.', ['eggs']],
+      ['steak-bk', 'Steak Breakfast', 1550, 'Ribeye steak, 2 eggs any style, house potatoes topped with cheese, white toast.', ['eggs']],
+      ['plantain-pl', 'Plantain Platter', 1099, '6 plantains, pinto beans, sour cream.']
+    ]],
+    ['Pupusas', [
+      ['pupusa', 'Pupusa', 450, 'One handmade pupusa. Revuelta $4.50, specialty flavors $5.50.', ['f1']],
+      ['pup-meal', 'Pupusa Meal', 1199, '2 revuelta pupusas and a soft drink. Other flavors +$1 each.', ['f2', 'sd']],
+      ['two-horch', '2 Pupusas + Horchata', 1350, 'Two handmade pupusas (any flavor) plus a horchata.', ['f2z']],
+      ['three-c', '3 Pupusa Combo', 1500, 'Three handmade pupusas and a soft drink.', ['f3', 'sd']],
+      ['country', 'Country Combo', 1550, '2 pupusas (any flavor), 3 plantains, salsa, curtido and a glass-bottle drink.', ['f2z', 'glc']]
+    ]],
+    ['Pupusa Bundles', [
+      ['half-doz', 'Half Dozen Pupusas', 2100, 'Six handmade pupusas. Mix and match your fillings.', ['f6']],
+      ['half-plant', 'Half Dozen + Plantains', 2700, 'Six pupusas plus a side of fried sweet plantains.', ['f6']],
+      ['dozen', 'Dozen (all revueltas)', 4200, 'A dozen revuelta pupusas stuffed with chicharrón, beans and cheese.']
+    ]],
+    ['Burgers & Entrees', [
+      ['chick-sw', 'Chicken Sandwich', 900, 'Sourdough bread, chicken, lettuce, tomato, mayo.'],
+      ['bbq', 'BBQ Crunch', 850, '1 patty, American cheese, 2 slices of bacon, onion rings, BBQ sauce.'],
+      ['house-bur', 'House Burrito', 1199, 'Rice, beans, chicken or carne asada, pico de gallo, avocado, shredded cheese.', ['meat']],
+      ['saborburger', 'Saborburger', 600, '1 patty, American cheese, lettuce, tomato, onion, pickles, ketchup, mayo, mustard.'],
+      ['double', 'Double Sabor', 850, '2 patties, American cheese, lettuce, tomato, onion, pickles, ketchup, mayo, mustard.'],
+      ['baleada', 'Baleada Burrito', 850, 'Tortilla, refried beans, queso fresco, sour cream, avocado, 2 scrambled eggs.'],
+      ['jalapeno', 'Jalapeño Smashed (1/2 lb)', 1375, 'Half-pound smashed patty with grilled jalapeños, bacon and melted cheese.']
+    ]],
+    ['Lunch Combos', [
+      ['chick-sw-c', 'Chicken Sandwich Combo', 1299, 'With fries and a drink.', ['sd']],
+      ['bbq-c', 'BBQ Crunch Combo', 1199, 'With fries and a drink.', ['sd']],
+      ['house-bur-c', 'House Burrito Combo', 1599, 'Your choice of meat, with fries and a drink.', ['meat', 'sd']],
+      ['sabor-c', 'Saborburger Combo', 999, 'With fries and a drink.', ['sd']],
+      ['double-c', 'Double Sabor Combo', 1199, 'With fries and a drink.', ['sd']],
+      ['baleada-c', 'Baleada Burrito Combo', 1299, 'With plantains and a drink.', ['sd']],
+      ['jalapeno-c', 'Jalapeño Smashed Combo', 1975, 'The new half-pound Jalapeño Smashed with fries and a drink.', ['sd']]
+    ]],
+    ['Plates', [
+      ['asada-fries', 'Carne Asada Fries', 1799, 'Fries, ribeye steak, pinto beans, shredded cheese, sour cream, ranch, avocado.', ['caf']],
+      ['salmon', 'Salmon Platter', 1799, 'Salmon with rice & fries or salad.', ['salm']],
+      ['steak', 'Grilled Steak', 1799, 'Ribeye steak with 2 sides.', ['side2']],
+      ['las', 'Land, Air, Sea', 2799, 'Chicken, steak, 3 shrimp, tortilla, 2 sides.', ['side2']],
+      ['gr-chick', 'Grilled Chicken', 1599, 'Grilled chicken with 2 sides.', ['side2']],
+      ['ch-salad', 'Chicken Salad', 1550, 'Grilled chicken over lettuce, avocado, tomato, carrots, shredded cheese, dressing on the side.'],
+      ['chicharron', 'Chicharrón Platter', 1799, 'Chicharrón, rice, red beans, avocado, 2 eggs, 2 handmade tortillas.', ['eggs']],
+      ['machomen', 'Machomen Plate', 2799, 'Ribeye, chicken fillet, plantains, red beans, rice, avocado, sour cream, 2 handmade tortillas.']
+    ]],
+    ['Soup', [
+      ['caldo', 'Caldo de Res', 1950, 'Beef ribs, potatoes, squash, cabbage, corn, rice, 2 tortillas, half a lemon.']
+    ]],
+    ['Sides', [
+      ['rings', 'Onion Rings', 399, 'Crispy golden onion rings.'],
+      ['fries', 'French Fries', 350, 'Crispy golden fries.'],
+      ['plantains', 'Plantains', 400, 'Golden fried sweet plantains.'],
+      ['hashbrown', 'Hash Brown', 250, 'Crispy golden hash brown.'],
+      ['beans', 'Beans', 350, 'Side of beans.'],
+      ['side-salad', 'Side Salad', 480, 'Fresh side salad with dressing.'],
+      ['curtido', 'Curtido (4 oz)', 100, 'Extra cup of curtido, the tangy cabbage slaw for pupusas.'],
+      ['salsa', 'Pupusa Salsa (4 oz)', 250, 'Extra cup of our red pupusa salsa.']
+    ]],
+    ['Sweets', [
+      ['chocoflan', 'Chocoflan', 450, 'Chocolate cake topped with creamy caramel flan.'],
+      ['tres-leches', 'Tres Leches', 450, 'Sponge cake soaked in three milks and topped with whipped cream.'],
+      ['mango', 'Mango Mousse', 299, 'Light, creamy mango mousse.'],
+      ['mocha', 'Mocha Mousse', 299, 'Light, creamy mocha mousse.'],
+      ['apple-pie', 'Caramel Apple Pie', 600, 'Apple pie with a sweet caramel drizzle.'],
+      ['cheesecake', 'White Choc Raspberry Cheesecake', 600, 'White chocolate cheesecake with a raspberry swirl.'],
+      ['cinnamon', 'Cinnamon Roll', 500, 'Soft cinnamon roll with sweet icing.'],
+      ['meringues', 'Meringues', 500, 'Salvadoran meringues (espumillas).'],
+      ['cookie', 'NY Style Cookie', 399, 'Six flavors: triple chocolate, red velvet, oatmeal, peanut, marshmallow and choco chip.', ['cook']]
+    ]],
+    ['Drinks', [
+      ['horchata', 'Horchata', 500, 'Sweet, creamy horchata with a touch of cinnamon.'],
+      ['cebada', 'Cebada', 500, 'Traditional Salvadoran barley drink.'],
+      ['monster', 'White Monster', 350, 'Monster Energy Zero Ultra.'],
+      ['coffee', 'Coffee', 300, 'Hot brewed coffee.'],
+      ['hot-choc', 'Hot Chocolate', 400, 'Rich, creamy hot chocolate.'],
+      ['water', 'Water Bottle', 150, 'Bottled water.'],
+      ['banana-shake', 'Banana Milkshake', 700, 'Topped with whipped cream.'],
+      ['straw-shake', 'Strawberry Milkshake', 700, 'Topped with whipped cream.'],
+      ['kola', 'Kolashampan', 400, 'The classic Salvadoran soda.'],
+      ['kola2l', 'Kolashampan 2 Liter', 650, '2-liter bottle of Kolashampan.'],
+      ['glass', 'Glass Bottle Soda', 350, 'Glass-bottle soda. Pick your flavor.', ['gls']],
+      ['coconut', 'Coconut Milk', 550, 'Refreshing coconut milk drink.', ['coco']],
+      ['soda32', 'Soft Drink 32 oz', 350, '32 oz soft drink. Pick your flavor.', ['sd']],
+      ['soda16', 'Soft Drink 16 oz', 250, '16 oz soft drink. Pick your flavor.', ['sd']],
+      ['oj', 'Orange Juice', 400, 'Cold orange juice.']
+    ]],
+    ['Snacks', [
+      ['sweet-bread', 'Toasted Salvadoran Sweet Bread', 1250, 'Great with coffee.'],
+      ['rana', 'Rana Party Chips', 600, 'Bag of Rana Party Chips.']
+    ]]
+  ];
+
+  const items = {};
+  const categories = cats.map(([name, list]) => ({
+    name,
+    items: list.map(([id, n, price, desc, g]) => (items[id] = { id, name: n, price, desc, cat: name, groups: g || [] }).id)
+  }));
+
+  // Price one cart line from ids only, so nobody can change a price from the browser.
+  // line = {id, qty, picks: {groupId: {optionIndex: count}}, note}
+  function priceLine(line) {
+    const it = items[line.id];
+    if (!it) throw new Error('Unknown item ' + line.id);
+    const qty = Math.max(1, Math.min(99, line.qty | 0));
+    let unit = it.price;
+    const mods = [];
+    for (const gid of it.groups) {
+      const g = groups[gid];
+      const pk = (line.picks && line.picks[gid]) || {};
+      let count = 0;
+      g.opts.forEach(([name, up], i) => {
+        const c = pk[i] | 0;
+        if (c > 0) { count += c; unit += up * c; mods.push({ name: (c > 1 ? c + '× ' : '') + name, price: up * c }); }
+      });
+      if (g.n ? count !== g.n : count > g.max || Object.values(pk).some(c => c > 1)) throw new Error(it.name + ': ' + g.label + ' needs ' + (g.n || 'up to ' + g.max));
+    }
+    const note = String(line.note || '').slice(0, 140);
+    return { id: it.id, name: it.name, qty, unit, total: unit * qty, mods, note, picks: line.picks || {} };
+  }
+
+  // How the register and the online store group the menu: few big sections, each with sub-headings.
+  const sections = [
+    ['Pupusas', ['Pupusas', 'Pupusa Bundles']],
+    ['Breakfast', ['Breakfast', 'Breakfast Platters']],
+    ['Breakfast Combos', ['Breakfast Combos']],
+    ['Burgers & More', ['Burgers & Entrees']],
+    ['Lunch Combos', ['Lunch Combos']],
+    ['Plates & Soup', ['Plates', 'Soup']],
+    ['Sides & Sweets', ['Sides', 'Sweets', 'Snacks']],
+    ['Drinks', ['Drinks']]
+  ].map(([name, subs]) => ({ name, subs: subs.map(s => categories.find(c => c.name === s)) }));
+
+  // Items with a photo in img/<id>.jpg (from the restaurant's own photo library).
+  const photos = 'chocoflan rana tres-leches rings hashbrown beans side-salad curtido salsa apple-pie asada-fries bagel-c bagel baleada-c baleada banana-shake bbq-c bbq bk-burger-c bk-burger caldo canadian cebada ch-salad cheesecake chicharron chick-sw-c chick-sw cinnamon coconut coffee cookie country croissant-c croissant double-c double dozen fries full-bk-c full-bk glass gr-chick half-doz half-plant horchata hot-choc house-bur-c house-bur jalapeno-c jalapeno kola kola2l las machomen mango mega-c mega meringues mocha muffin-c muffin mush-om-c mush-om oj pancake plantain-pl plantains pup-meal pupusa sabor-c saborburger salmon soda16 soda32 steak-bk steak-om-c steak-om steak straw-shake sup-om-c sup-om sweet-bread three-c tipico two-horch'.split(' ');
+  photos.forEach(id => { if (items[id]) items[id].img = 'img/' + id + '.jpg'; });
+  ['jalapeno', 'jalapeno-c'].forEach(id => { items[id].isNew = true; });
+
+  // Top of the online store. Images are the restaurant's own flyers.
+  const featured = [
+    { id: 'jalapeno-c', img: 'img/feat-combo.jpg', bg: '#ffedd0' },
+    { id: 'jalapeno', img: 'img/feat-burger.jpg', bg: '#fdefe7' },
+    { id: 'cookie', img: 'img/feat-cookie-en.jpg', imgEs: 'img/feat-cookie-es.jpg', bg: '#2a0730', cover: true }
+  ];
+
+  const M = {
+    restaurant: 'Sabor Latino Café & Pupusería',
+    sections, featured,
+    hours: { 0: [8, 17], 1: [8, 20], 2: [8, 20], 3: [8, 20], 4: [8, 20], 5: [8, 20], 6: [8, 20] },
+    defaults: { taxRate: 7.75, prepMin: 20, online: true, soldOut: { 'apple-pie': true, 'sweet-bread': true } },
+    groups, categories, items, priceLine
+  };
+  if (typeof module !== 'undefined' && module.exports) module.exports = M; else root.MENU = M;
+})(this);
