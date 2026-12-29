@@ -1098,7 +1098,7 @@ const secItems = s => s.subs.flatMap(c => c.items);
 let SL = 'en';
 try { SL = localStorage.getItem('sabor-pos-lang') || 'en'; } catch {}
 const PES = {
-  'Card approved': 'Tarjeta aprobada', 'Card payment canceled in Square': 'Pago con tarjeta cancelado en Square', 'Square could not take the card. Try again.': 'Square no pudo cobrar la tarjeta. Intente otra vez.', 'Square says a card was charged, but this screen lost the sale. Check Square transactions.': 'Square cobró una tarjeta, pero esta pantalla perdió la venta. Revise las transacciones en Square.',
+  'Card approved': 'Tarjeta aprobada', 'Card payments only work on the iPad with the Square app': 'Los pagos con tarjeta solo funcionan en el iPad con la app de Square', 'Card payment canceled in Square': 'Pago con tarjeta cancelado en Square', 'Square could not take the card. Try again.': 'Square no pudo cobrar la tarjeta. Intente otra vez.', 'Square says a card was charged, but this screen lost the sale. Check Square transactions.': 'Square cobró una tarjeta, pero esta pantalla perdió la venta. Revise las transacciones en Square.',
   'Download month (spreadsheet)': 'Descargar mes (hoja de cálculo)', 'Getting orders…': 'Juntando órdenes…', 'orders saved to the file': 'órdenes guardadas en el archivo',
   'Downloads are not available on this screen': 'Las descargas no están disponibles en esta pantalla', 'Could not make the file': 'No se pudo hacer el archivo',
   'Print ticket': 'Imprimir ticket', 'Ticket printed': 'Ticket impreso', 'Ticket sent to the printer (demo)': 'Ticket enviado a la impresora (demo)',
@@ -1706,8 +1706,11 @@ let P = null;
 /* ---------- Square app hand-off (Point of Sale API, iPad web) ---------- */
 const SQ = {
   KEY: 'sabor-sq-pending',
-  live: () => !!(window.SQUARE && SQUARE.appId) && /iPad|iPhone|Macintosh/.test(navigator.userAgent) && 'ontouchend' in document,
+  // with Square set up, never fake an approval: every card sale goes through the Square app
+  live: () => !!(window.SQUARE && SQUARE.appId),
+  ios: () => /iPad|iPhone|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1),
   send(total) {
+    if (!SQ.ios()) { CUST.cancel(); toast(p('Card payments only work on the iPad with the Square app')); return; }
     const state = uid();
     const pend = {state, at: Date.now(), P: {...P, timer: 0}, cart: S.cart, type: S.type, name: $('#tName').value, view: S.view};
     try { localStorage.setItem(SQ.KEY, JSON.stringify(pend)); } catch { toast(p('Could not save. Try again.')); return; }
