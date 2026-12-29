@@ -7,6 +7,9 @@ for f in ('menu.js', 'es.js'):
     h = hashlib.sha1(open(os.path.join(root, f), 'rb').read()).hexdigest()[:8]
     s, n = re.subn(r'src="' + re.escape(f) + r'\?v=\w+"', f'src="{f}?v={h}"', s)
     assert n == 1, f
+# the register compares this to the live page and reloads itself when it is out of date
+blank, n = re.subn(r"const VER = '\w+'", "const VER = '0'", s); assert n == 1
+s = blank.replace("const VER = '0'", "const VER = '" + hashlib.sha1(blank.encode()).hexdigest()[:8] + "'")
 open(sys.argv[1], 'w').write(s)
 def R(a, b):
     global s

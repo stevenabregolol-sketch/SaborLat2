@@ -949,7 +949,7 @@ body.pos .charge{grid-template-columns:1.4fr 1fr!important}
 </style>
 
 <header class="top pad">
-  <a class="brand" href="#register"><img src="img/sl-badge.png" alt="Sabor Latino"><span><b class="dsp">Sabor Latino</b><small><span data-p="Point of sale">Point of sale</span></small></span></a>
+  <a class="brand" href="#register"><img src="img/sl-badge.png" alt="Sabor Latino"><span><b class="dsp">Sabor Latino</b><small><span data-p="Point of sale">Point of sale</span> · <span id="ver"></span></small></span></a>
   <nav class="utabs" id="nav">
     <a class="ut" href="#register" data-v="register" data-p="Register">Register</a>
     <a class="ut" href="#orders" data-v="orders"><span data-p="Orders">Orders</span><span class="bdg" id="bdg" hidden>0</span></a>
@@ -1874,12 +1874,13 @@ let P = null;
    3. Square always answers in Safari, even when the register runs from the home screen icon, and those two share nothing.
       So this app does not wait for that answer: it asks our server, which looks the payment up at Square. The server also
       checks by itself every minute, so a charged card always ends up in the kitchen. */
+const VER = '093407a1';   // stamped by tools/make_store_page.py
 const SQ = {
   KEY: 'sabor-sq-pending', busy: false, timer: 0,
   // with Square set up, never fake an approval: every card sale goes through the Square app
   live: () => !!(window.SQUARE && SQUARE.appId),
   ios: () => /iPad|iPhone|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1),
-  pend: () => { try { return JSON.parse(localStorage.getItem(SQ.KEY)); } catch { return null; } },
+  pend: () => { try { const d = JSON.parse(localStorage.getItem(SQ.KEY)); if (d && !(d.id && d.state && d.P)) { localStorage.removeItem(SQ.KEY); return null; } return d; } catch { return null; } },   // one left by an older version has no order to finish
   drop() { clearTimeout(SQ.timer); try { localStorage.removeItem(SQ.KEY); } catch {} },
   async send() {
     if (SQ.busy || !P) return;
@@ -1999,6 +2000,20 @@ function sqLeftover() {
   P = null; S.cart = []; S.type = null; $('#tName').value = ''; renderRegister();
 }
 addEventListener('storage', e => { if (e.key === 'sabor-sq-done') sqLeftover(); });
+// a home screen app can stay open for days: when it comes back to an empty register, load the newest version
+let verAt = 0;
+async function newVersion() {
+  const idle = () => S.view === 'register' && !P && !S.cart.length && !SQ.pend() && !SQ.busy && !$('#tName').value && !document.querySelector('dialog[open]');
+  if (document.hidden || !idle() || Date.now() - verAt < 60e3) return;
+  verAt = Date.now();
+  try {
+    const v = ((await (await fetch('index.html?c=' + verAt, {cache: 'no-store'})).text()).match(/const VER = '(\w+)'/) || [])[1];
+    if (!v || v === VER || !idle() || sessionStorage.getItem('sabor-ver') === v) return;
+    sessionStorage.setItem('sabor-ver', v);   // try each version once, never in a loop
+    location.replace(location.pathname + '?v=' + v + location.hash);
+  } catch {}
+}
+for (const ev of ['visibilitychange', 'pageshow']) (ev === 'visibilitychange' ? document : window).addEventListener(ev, newVersion);
 for (const ev of ['visibilitychange', 'pageshow', 'focus']) (ev === 'visibilitychange' ? document : window).addEventListener(ev, () => { if (!document.hidden && S.view !== 'order') { if (SQ.pend()) SQ.look(); else sqLeftover(); } });
 function openPay(method, ord) {
   const tt = ord || totals(S.cart);
@@ -3002,6 +3017,7 @@ $('#langDlg').addEventListener('cancel', e => { e.preventDefault(); setLang('en'
 /* ---------- start ---------- */
 onOrders();
 route();
+$('#ver').textContent = VER.slice(0, 4);
 const sqBack = SQ.answer(), sqMine = SQ.pend();
 if (sqBack && !(sqMine && sqMine.state === sqBack.state)) SQ.landing(sqBack);
 else connect().then(() => SQ.resume(sqBack)).catch(e => report('error', 'square resume ' + (e && e.message)));

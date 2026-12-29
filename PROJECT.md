@@ -55,3 +55,6 @@ Go-live: **Friday Jan 1, 2027**. Square stays the card processor.
 - Commit small, pull before you push (`git pull --rebase`), never force-push.
 - Test on an iPad-size screen (landscape) for POS and a phone for the store. No console errors.
 - Keep the look: QSR-style POS (Barlow Condensed labels, color-family category rail), beachy white/blue/yellow store with the sun mascot. Customer pay screen: Lexend numbers, Fraunces headings, Nunito Sans body, no pixel/8-bit fonts on customer screens.
+
+## App version
+`tools/make_store_page.py` stamps `VER` in index.html; the first 4 characters show under the logo on the register. When the register comes back to the front with nothing on it, it reloads itself if the live page has a different stamp (`newVersion`). Always run the tool before pushing.
