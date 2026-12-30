@@ -100,7 +100,8 @@ label.l{display:block;font-weight:800;font-size:14px;margin:14px 0 6px}
 .rb.c6{--c:#d6457f;--t:#fde9f1}
 .rb.c7{--c:#7a4bd1;--t:#f0eafc}
 .rb.c8{--c:#00838f;--t:#e0f5f7}
-.subh.c0{color:#d9302a}.subh.c1{color:#ef7d14}.subh.c2{color:#b88a00}.subh.c3{color:#1e6fe0}.subh.c4{color:#0c3a96}.subh.c5{color:#138a5a}.subh.c6{color:#d6457f}.subh.c7{color:#7a4bd1}.subh.c8{color:#00838f}
+.rb.c9{--c:#7a4a21;--t:#f6ebe1}
+.subh.c0{color:#d9302a}.subh.c1{color:#ef7d14}.subh.c2{color:#b88a00}.subh.c3{color:#1e6fe0}.subh.c4{color:#0c3a96}.subh.c5{color:#138a5a}.subh.c6{color:#d6457f}.subh.c7{color:#7a4bd1}.subh.c8{color:#00838f}.subh.c9{color:#7a4a21}
 .items{overflow:auto;padding-right:2px}
 .sbar{position:sticky;top:0;z-index:4;background:var(--bg);padding-bottom:12px;display:flex;gap:8px}
 .sbar .f{flex:1}
@@ -115,6 +116,14 @@ label.l{display:block;font-weight:800;font-size:14px;margin:14px 0 6px}
 .st-web{background:#fff1bf;color:#6b5400}
 .st-low{background:#ffd23f;color:#3d2f00}
 .qrow{display:flex;gap:8px}.qrow .btn{flex:1;min-width:0}.qrow #tSplit{flex:0 0 auto;padding:0 16px;color:var(--mut)}body.phone #tSplit{display:none}
+.arow{display:grid;grid-template-columns:1fr 1.3fr;gap:8px}.arow .btn{min-height:40px;min-width:0;padding:0 8px;font-size:17px;white-space:nowrap}
+body.phone .arow{grid-template-columns:1fr}body.phone #tGift{display:none}
+.adj{display:flex;width:100%;align-items:center;gap:10px;min-height:46px;padding:6px 0;border-bottom:1px solid #eef2f8;font-weight:800;text-align:left;color:#1b7f3b}
+.adj span{flex:1;min-width:0}.adj b{white-space:nowrap}.adj i{font-style:normal;color:var(--mut);font-size:20px;line-height:1}
+body.pos .adj{font-family:"Barlow Condensed",system-ui,sans-serif;font-size:18px;font-weight:700;text-transform:uppercase;letter-spacing:.02em}
+.adjg{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.adjg button{min-height:72px;padding:10px 14px;border:2px solid #c9d2e0;border-radius:12px;background:#fff;color:var(--ink);font:800 18px/1.15 inherit;font-family:inherit;text-align:left;display:flex;flex-direction:column;justify-content:center;gap:4px}
+.adjg button small{font-size:15px;font-weight:700;color:#1b7f3b}.adjg button.on{border-color:#1b7f3b;background:#e5f6ec}.adjg.mid button{align-items:center;text-align:center;font-size:24px}
 .splink{display:block;margin:16px auto 0;min-height:44px;padding:0 14px;color:var(--mut);font-weight:800;text-decoration:underline;text-underline-offset:3px}
 .spback{background:#fde8e6;color:#a3221c;border-radius:12px;padding:12px 14px;font-weight:700;margin:4px 0 12px}
 .tot .big small{font-size:14px;font-weight:700}
@@ -517,7 +526,7 @@ body[data-view=order] .top{display:none}
    all-caps labels, color families that never move, and the pay keys guarded at the bottom of the ticket. */
 body.pos{--pk:#14181d;--pk2:#262d35;--pg:#e3e7eb;background:var(--pg)}
 body.pos .c0{--c:#d32f2f;--k:#fff}body.pos .c1{--c:#ef6c00;--k:#fff}body.pos .c2{--c:#f2b705;--k:#14181d}body.pos .c3{--c:#1565c0;--k:#fff}
-body.pos .c4{--c:#283593;--k:#fff}body.pos .c5{--c:#2e7d32;--k:#fff}body.pos .c6{--c:#c2185b;--k:#fff}body.pos .c7{--c:#6a1b9a;--k:#fff}body.pos .c8{--c:#00838f;--k:#fff}
+body.pos .c4{--c:#283593;--k:#fff}body.pos .c5{--c:#2e7d32;--k:#fff}body.pos .c6{--c:#c2185b;--k:#fff}body.pos .c7{--c:#6a1b9a;--k:#fff}body.pos .c8{--c:#00838f;--k:#fff}body.pos .c9{--c:#7a4a21;--k:#fff}
 body.pos .bc,body.pos .dsp,body.pos .ut,body.pos .rb,body.pos .it b,body.pos .it .pr,body.pos .ln .nm,body.pos .ln .pr,body.pos .tot,body.pos .charge .btn,
 body.pos .mgb,body.pos #custBtn,body.pos .gtabs button,body.pos .opt .n,body.pos .quick button,body.pos .ofil button,body.pos .seg button,body.pos .clr{font-family:"Barlow Condensed","Arial Narrow",system-ui,sans-serif}
 body.pos .btn{border-radius:6px}
@@ -1025,6 +1034,7 @@ body.pos .charge{grid-template-columns:1.4fr 1fr!important}
       </div>
       <div class="lines" id="tLines"></div>
       <div class="tfoot">
+        <div class="arow"><button class="btn quote" data-act="disc" id="tDisc" data-p="Discounts">Discounts</button><button class="btn quote" data-act="gift" id="tGift" data-p="Gift certificate">Gift certificate</button></div>
         <div class="tot" id="tTot"></div>
         <div class="charge">
           <button class="btn cash" data-act="pay" data-m="cash" id="tCash" data-p="Cash">Cash</button>
@@ -1152,6 +1162,12 @@ body.pos .charge{grid-template-columns:1.4fr 1fr!important}
   <div class="df" id="pFoot"></div>
 </dialog>
 
+<!-- discounts and gift certificates -->
+<dialog id="adjDlg" aria-labelledby="adjT">
+  <div class="dh"><h2 class="dsp" id="adjT">Discounts</h2><button class="x" data-close="adjDlg" aria-label="Close">×</button></div>
+  <div class="db" id="adjBody"></div>
+</dialog>
+
 <!-- custom amount dialog -->
 <dialog id="custDlg">
   <div class="dh"><h2 class="dsp" data-p="Custom amount">Custom amount</h2><button class="x" data-close="custDlg" aria-label="Close">×</button></div>
@@ -1228,8 +1244,8 @@ body.pos .charge{grid-template-columns:1.4fr 1fr!important}
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
 <script src="firebase-config.js"></script>
 <script src="square-config.js?v=c6c21b9c"></script>
-<script src="menu.js?v=c41c9b1b"></script>
-<script src="es.js?v=81090248"></script>
+<script src="menu.js?v=5fcd8aa5"></script>
+<script src="es.js?v=c572c656"></script>
 <script>
 /* report script errors to the shared database so problems on the iPad can be checked remotely */
 window.__errs = [];
@@ -1287,6 +1303,11 @@ const PES = {
   'Kitchen orders': 'Pedidos de cocina', 'Menu & settings': 'Menú y ajustes', 'Online ordering': 'Pedidos en línea', 'Pickup time (minutes)': 'Tiempo para recoger (minutos)', 'Sales tax %': 'Impuesto %', 'Items': 'Artículos', 'Search items': 'Buscar artículos', 'New order': 'Nueva orden',
   'MGRHELP': 'Toca el estado de un artículo para marcarlo agotado, ocultarlo en la tienda en línea o apagarlo. Los cambios se ven al instante en todas las cajas y en la tienda en línea. También puedes hacerlo desde la Caja con “Administrar artículos”, o manteniendo presionado cualquier artículo.',
   'You can look around, but saving needs edit access to this demo.': 'Puedes ver todo, pero para guardar necesitas acceso de edición a este demo.', 'Could not save. Try again.': 'No se pudo guardar. Intenta de nuevo.',
+  'Discounts': 'Descuentos', 'Gift certificate': 'Certificado de regalo', '2 Dollars Off Certificate': 'Certificado de $2', 'Certificate $5.00': 'Certificado de $5.00', 'Discount': 'Descuento', '2 Pupusas Free': '2 pupusas gratis', 'Free Cookie': 'Galleta gratis', 'Free Drink': 'Bebida gratis', 'Buy One Get One Free': 'Compra uno y llévate otro gratis', 'Employee Meal': 'Comida de empleado', 'Promo': 'Promoción',
+  'Add food first: discounts do not apply to gift certificates': 'Agrega comida primero: los descuentos no aplican a los certificados', 'To take one off, tap its line on the order.': 'Para quitar uno, toca su línea en la orden.', 'Already on this order': 'Ya está en esta orden', 'This order is already $0.00': 'Esta orden ya está en $0.00',
+  'Sell a gift certificate': 'Vender un certificado', 'Redeem a gift certificate': 'Usar un certificado', 'Remove gift certificate': 'Quitar el certificado', 'Sell': 'Vender', 'Redeem': 'Usar', 'No tax. Hand them the paper certificate.': 'Sin impuesto. Entrega el certificado de papel.', 'Keep the paper certificate.': 'Quédate con el certificado de papel.',
+  'Left on the certificate': 'Queda en el certificado', 'Amount due': 'Por pagar', 'Nothing to pay': 'Nada que pagar', 'Paid with the gift certificate.': 'Pagado con el certificado de regalo.', 'The discounts cover the whole order.': 'Los descuentos cubren toda la orden.', 'Complete order': 'Completar orden', 'Gift certificate sold': 'Certificado vendido', 'No charge': 'Sin cobro', 'Gift certificate balance remaining:': 'Saldo que queda en el certificado:', 'Cards need at least $1. Take cash for this one.': 'La tarjeta necesita al menos $1. Cobra en efectivo.',
+  'All discounts': 'Todos los descuentos', 'Gift certificates sold (not in sales)': 'Certificados vendidos (no van en ventas)', 'Gift certificates redeemed': 'Certificados usados', 'Discounts and gift certificates': 'Descuentos y certificados de regalo',
   'Split cash + card': 'Efectivo + tarjeta', 'Split': 'Dividir', 'Cash and card': 'Efectivo y tarjeta', 'How much are they giving in cash?': '¿Cuánto van a dar en efectivo?', 'Half': 'La mitad', 'Cash part': 'En efectivo', 'Card part': 'Con tarjeta', '+ tip': '+ propina', 'Leave at least $1 for the card': 'Deja al menos $1 para la tarjeta', 'The card did not go through. You still have their cash:': 'La tarjeta no pasó. Todavía tienes su efectivo:', 'Try the card again or give it back.': 'Intenta la tarjeta otra vez o devuélvelo.', 'Take the cash, then turn the iPad around for the card.': 'Recibe el efectivo y luego voltea el iPad para la tarjeta.', 'Cash + card': 'Efectivo + tarjeta',
   'Low stock': 'Quedan pocos', 'Set how many are left. It counts down with every sale and sells out by itself at 0.': 'Pon cuántos quedan. Baja con cada venta y se agota solo al llegar a 0.', 'Save': 'Guardar', 'Fewer': 'Menos', 'More': 'Más', 'Nothing was charged.': 'No se cobró nada.',
   ' is sold out': ' está agotado', 'Note for the kitchen': 'Nota para la cocina', 'No onions, extra curtido, soda flavor…': 'Sin cebolla, extra curtido, sabor de soda…', 'of': 'de', 'Optional': 'Opcional', 'Update': 'Actualizar', 'Add to order': 'Agregar a la orden', 'Choose': 'Elegir', 'more': 'más',
@@ -1386,7 +1407,7 @@ const oName = (n, tgt) => es(tgt) ? (ES.opts[n] || n) : n;
 const modName = (n, tgt) => { if (!es(tgt)) return n; const m = n.match(/^(\d+× )(.*)$/); return m ? m[1] + oName(m[2], tgt) : oName(n, tgt); };
 
 /* ---------- state ---------- */
-const S = {view: 'register', sec: 0, q: '', cart: [], type: null, ocart: [], otip: 0, salesDay: today(), salesOther: null, fresh: new Set(), ofil: 'active'};
+const S = {view: 'register', sec: 0, q: '', cart: [], disc: [], red: [], type: null, ocart: [], otip: 0, salesDay: today(), salesOther: null, fresh: new Set(), ofil: 'active'};
 let cfg = structuredClone(M.defaults);
 let orders = [];
 let db = null, subDay = null, unsubOrders = null, primed = false;
@@ -1597,10 +1618,11 @@ async function exportMonth() {
     const list = (await monthOrders(ym)).filter(o => o.status !== 'paying');
     const q = v => { const t = String(v == null ? '' : v); return /[",\n]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t; };
     const c = v => (v / 100).toFixed(2);
-    const head = ['Date', 'Time', 'Order', 'From', 'Type', 'Name', 'Phone', 'Items', 'Subtotal', 'Tax', 'Tip', 'Total', 'Paid', 'Status', 'Cash amount', 'Card amount'];
+    const head = ['Date', 'Time', 'Order', 'From', 'Type', 'Name', 'Phone', 'Items', 'Subtotal', 'Tax', 'Tip', 'Total', 'Paid', 'Status', 'Cash amount', 'Card amount', 'Discounts', 'Discount amount', 'Gift certificates sold', 'Gift certificate redeemed', 'Gift certificate balance left'];
     const rows = list.map(o => [o.day, tfmt(o.at), o.num, o.source === 'online' ? 'Online' : isDD(o) ? 'DoorDash' : o.callin ? 'Phone' : 'In store', o.type || '', o.name || '', o.phone || '',
       o.lines.map(l => l.qty + ' ' + l.name + (l.mods && l.mods.length ? ' (' + l.mods.map(m => m.name).join(', ') + ')' : '') + (ingText(l).length ? ' [' + ingText(l).join(', ') + ']' : '')).join('; '),
-      c(o.sub), c(o.tax), c(o.tip || 0), c(o.total), o.cashPart ? 'cash + card' : o.pay, o.status, o.pay === 'cash' ? c(o.total) : o.cashPart ? c(o.cashPart) : '', o.pay === 'card' ? c(o.total - (o.cashPart || 0)) : '']);
+      c(o.sub), c(o.tax), c(o.tip || 0), c(o.total + (o.gift || 0)), (o.cashPart ? 'cash + card' : o.pay === 'gift' ? 'gift certificate' : o.pay === 'free' ? 'no charge' : o.pay) + (o.gift && o.pay !== 'gift' ? ' + gift certificate' : ''), o.status, o.pay === 'cash' ? c(o.total) : o.cashPart ? c(o.cashPart) : '', o.pay === 'card' ? c(o.total - (o.cashPart || 0)) : '',
+      (o.disc || []).map(d => d.name).join('; '), o.disc ? c(-o.disc.reduce((a, d) => a + d.amt, 0)) : '', o.giftSold ? c(o.giftSold) : '', o.gift ? c(o.gift) : '', o.giftLeft ? c(o.giftLeft) : '']);
     const csv = '\ufeff' + [head, ...rows].map(r => r.map(q).join(',')).join('\r\n');
     const dl = window.claude && window.claude.use ? await window.claude.use('downloads') : {save: async r => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([r.data], {type: 'text/csv'})); a.download = r.filename; document.body.appendChild(a); a.click(); a.remove(); }};
     await dl.save({filename: `Sabor Latino orders ${ym}.csv`, data: csv});
@@ -1725,10 +1747,78 @@ function addLine(target, raw, replaceKey) {
   else cart.push(line);
   renderCarts();
 }
+/* ---------- discounts and gift certificates (register) ----------
+   Discounts come off the food before tax. Selling a certificate is a line with gift: true: no tax, no discount, nothing to cook.
+   Redeeming one works like a payment, after tax. On an order: sub = food after discounts, giftSold = certificates sold,
+   gift = certificate money used here, giftLeft = what stays on the paper, total = what is still paid in cash or card. */
+const DISCS = [
+  {id: 'two', name: '2 Dollars Off Certificate', amt: 200}, {id: 'five', name: 'Certificate $5.00', amt: 500}, {id: 'six', name: 'Discount', amt: 600},
+  {id: 'pup', name: '2 Pupusas Free', item: 'pupusa', n: 2}, {id: 'cookie', name: 'Free Cookie', item: 'cookie', n: 1}, {id: 'drink', name: 'Free Drink', item: 'soda16', n: 1},
+  {id: 'bogo', name: 'Buy One Get One Free', pct: 50}, {id: 'emp', name: 'Employee Meal', pct: 100}, {id: 'promo', name: 'Promo', pct: 100}];
+const GIFTS = [1000, 1500, 2500, 3000, 5000];
+const discAmt = d => d.item ? M.items[d.item].price * d.n : d.amt;   // the free items follow the menu price
+const neg = c => '-' + money(c);
+// percents first, then dollar amounts; never below $0
+function discOf(food) {
+  let left = food;
+  return S.disc.map(x => ({...x, d: DISCS.find(d => d.id === x.id)})).sort((a, b) => !!b.d.pct - !!a.d.pct)
+    .map(({key, d}) => { const amt = Math.min(left, d.pct ? Math.round(left * d.pct / 100) : discAmt(d)); left -= amt; return {key, id: d.id, name: d.name, amt}; });
+}
+function giftUse(full, face) { const gift = Math.min(full, face); return {gift, giftFace: face, giftLeft: face - gift}; }
 function totals(cart, tip = 0) {
-  const sub = cart.reduce((a, l) => a + l.total, 0);
+  const reg = cart === S.cart, sum = f => cart.reduce((a, l) => a + (f(l) ? l.total : 0), 0);
+  const food = sum(l => !l.gift), giftSold = sum(l => l.gift), disc = reg ? discOf(food) : [];
+  const sub = food - disc.reduce((a, d) => a + d.amt, 0);
   const tax = Math.round(sub * (Number(cfg.taxRate) || 0) / 100);
-  return {sub, tax, tip, total: sub + tax + tip};
+  const g = giftUse(sub + tax + giftSold, reg ? S.red.reduce((a, x) => a + x.amt, 0) : 0);
+  return {sub, tax, tip, total: sub + tax + giftSold - g.gift + tip, disc, giftSold, ...g};
+}
+// only what applies is saved on the order
+function adjOf(t) {
+  const o = {}, disc = (t.disc || []).filter(d => d.amt).map(({id, name, amt}) => ({id, name, amt}));
+  if (disc.length) o.disc = disc;
+  if (t.giftSold) o.giftSold = t.giftSold;
+  if (t.gift) Object.assign(o, {gift: t.gift, giftFace: t.giftFace, giftLeft: t.giftLeft});
+  return o;
+}
+const giftOnly = lines => lines.length > 0 && lines.every(l => l.gift);
+const toCook = o => !giftOnly(o.lines || []);
+const goNow = lines => giftOnly(lines) ? {status: 'done', at_done: Date.now()} : {status: 'cooking', at_cooking: Date.now()};
+function openDisc() {
+  const food = S.cart.reduce((a, l) => a + (l.gift ? 0 : l.total), 0);
+  if (!food) { toast(p('Add food first: discounts do not apply to gift certificates')); return; }
+  $('#adjT').textContent = p('Discounts');
+  $('#adjBody').innerHTML = `<div class="adjg">${DISCS.map(d => `<button data-act="discadd" data-i="${d.id}" class="${S.disc.some(x => x.id === d.id) ? 'on' : ''}">${esc(p(d.name))}<small>${d.pct ? '-' + d.pct + '%' : neg(discAmt(d))}</small></button>`).join('')}</div><p class="note">${p('To take one off, tap its line on the order.')}</p>`;
+  $('#adjDlg').showModal();
+}
+function addDisc(id) {
+  const d = DISCS.find(x => x.id === id), tt = totals(S.cart);
+  if (d.pct && S.disc.some(x => x.id === id)) { toast(p('Already on this order')); return; }
+  if (!tt.sub) { toast(p('This order is already $0.00')); return; }
+  S.disc.push({key: uid(), id}); $('#adjDlg').close(); renderCarts();
+}
+// S.gFor: null = the order on the register; an order = one that was sent earlier and is being paid now
+function openGift(mode, ord) {
+  S.gFor = ord || null; S.gMode = mode || null;
+  $('#adjT').textContent = p(mode === 'sell' ? 'Sell a gift certificate' : mode === 'redeem' ? 'Redeem a gift certificate' : 'Gift certificate');
+  $('#adjBody').innerHTML = !mode ? `<div class="adjg mid"><button data-act="giftmode" data-m="sell">${p('Sell')}</button><button data-act="giftmode" data-m="redeem" ${totals(S.cart).total > 0 ? '' : 'disabled style="opacity:.4"'}>${p('Redeem')}</button></div>`
+    : `<div class="adjg mid">${GIFTS.map(v => `<button data-act="giftamt" data-v="${v}">${money(v).replace('.00', '')}</button>`).join('')}</div><p class="note">${p(mode === 'sell' ? 'No tax. Hand them the paper certificate.' : 'Keep the paper certificate.')}</p>`;
+  if (!$('#adjDlg').open) $('#adjDlg').showModal();
+}
+async function pickGift(v) {
+  $('#adjDlg').close();
+  if (S.gFor) {   // an order sent earlier: save the certificate on it right away
+    const o = S.gFor, g = giftUse(o.sub + o.tax + (o.giftSold || 0), v ? (o.giftFace || 0) + v : 0), ch = {...g, total: o.sub + o.tax + (o.giftSold || 0) - g.gift};
+    try { await patchOrder(o.id, ch); } catch { toast(p('Could not save. Try again.')); return; }
+    if (P && P.ord && P.ord.id === o.id) { if ($('#payDlg').open) $('#payDlg').close(); openPay('pick', {...o, ...ch}); }
+    return;
+  }
+  if (S.gMode === 'sell') {
+    const name = 'Gift Certificate ' + money(v).replace('.00', ''), same = S.cart.find(l => l.gift && l.unit === v);
+    if (same) { same.qty++; same.total = same.unit * same.qty; }
+    else S.cart.push({id: 'gift', key: uid(), name, qty: 1, unit: v, total: v, mods: [], note: '', picks: {}, custom: true, gift: true});
+  } else S.red.push({key: uid(), amt: v});
+  renderCarts();
 }
 const nextNum = () => orders.reduce((m, o) => Math.max(m, Number(o.num) || 0), 100) + 1;
 // Two screens can ring up an order in the same second. A short lease on one counter
@@ -1930,6 +2020,8 @@ function renderRegister() {
   [...$('#tType').children].forEach(b => b.classList.toggle('on', b.dataset.type === S.type));
   renderCarts();
 }
+const adjHTML = tt => tt.disc.map(d => `<button class="adj" data-act="adjrm" data-k="${d.key}" aria-label="${esc(p('Remove') + ' ' + p(d.name))}"><span>${esc(p(d.name))}</span><b>${neg(d.amt)}</b><i>×</i></button>`)
+  .concat(S.red.map(x => `<button class="adj" data-act="adjrm" data-k="${x.key}" aria-label="${esc(p('Remove') + ' ' + p('Gift certificate'))}"><span>${p('Gift certificate')}</span><b>${money(x.amt).replace('.00', '')}</b><i>×</i></button>`)).join('');
 function lineHTML(l, tg) {
   const w = web(tg), it = M.items[l.id] || {id: l.id, name: l.name, groups: []};
   // each choice on its own indented line on the register ticket; colour-coded NO / ONLY / EXTRA
@@ -1940,23 +2032,25 @@ function lineHTML(l, tg) {
   return `<div class="ln ${miss.length ? 'inc' : ''}">
     <div>${tg === 'pos' ? `<button class="nm tap" data-act="ledit" data-t="pos" data-k="${l.key}">${esc(iName(it, tg))}</button>` : `<div class="nm">${esc(iName(it, tg))}</div>`}${mods ? `<div class="mods">${mods}</div>` : ''}${miss.length ? `<button class="need" data-act="ledit" data-t="pos" data-k="${l.key}">${p('Needs')}: ${miss.map(g => esc(tabName(g))).join(', ')}</button>` : ''}${l.note ? `<div class="mods"><em>${w ? t('noteW') : p('Note:')}</em> ${esc(l.note)}</div>` : ''}</div>
     <div class="pr">${money(l.total)}</div>
-    <div class="ctl"><button class="qb" data-act="lq" data-t="${tg}" data-k="${l.key}" data-d="-1" aria-label="${l.qty > 1 ? 'Fewer' : 'Remove'}">${l.qty > 1 ? '−' : '×'}</button><span class="cnt">${l.qty}</span><button class="qb" data-act="lq" data-t="${tg}" data-k="${l.key}" data-d="1" aria-label="More">+</button><button class="edit" data-act="ledit" data-t="${tg}" data-k="${l.key}">${l.mods.length || l.note || (w && webIngs(it).length) ? (w ? t('edit') : p('Edit')) : (w ? t('addNote') : p('Add note'))}</button></div>
+    <div class="ctl"><button class="qb" data-act="lq" data-t="${tg}" data-k="${l.key}" data-d="-1" aria-label="${l.qty > 1 ? 'Fewer' : 'Remove'}">${l.qty > 1 ? '−' : '×'}</button><span class="cnt">${l.qty}</span><button class="qb" data-act="lq" data-t="${tg}" data-k="${l.key}" data-d="1" aria-label="More">+</button>${l.gift ? '' : `<button class="edit" data-act="ledit" data-t="${tg}" data-k="${l.key}">${!w && !l.custom && M.items[l.id] && ingList(it).length ? p('Ingredients') : l.mods.length || l.note || (w && webIngs(it).length) ? (w ? t('edit') : p('Edit')) : (w ? t('addNote') : p('Add note'))}</button>`}</div>
   </div>`;
 }
 function totHTML(tt, showTip, w) {
   const L = k => w ? t(k) : p(({subtotal: 'Subtotal', tax: 'Tax', tip: 'Tip', total: 'Total'})[k]);
-  return `<span class="mut">${L('subtotal')}</span><span>${money(tt.sub)}</span><span class="mut">${L('tax')} (${Number(cfg.taxRate)}%)</span><span>${money(tt.tax)}</span>` +
+  return `<span class="mut">${L('subtotal')}</span><span>${money(tt.sub + (tt.giftSold || 0))}</span><span class="mut">${L('tax')} (${Number(cfg.taxRate)}%)</span><span>${money(tt.tax)}</span>` +
     (showTip ? `<span class="mut">${L('tip')}</span><span>${money(tt.tip)}</span>` : '') +
-    `<span class="big">${L('total')}</span><span class="big">${money(tt.total)}</span>`;
+    (tt.gift ? `<span class="mut">${L('total')}</span><span>${money(tt.total + tt.gift)}</span><span class="mut">${p('Gift certificate')}</span><span>${neg(tt.gift)}</span>${tt.giftLeft ? `<span class="mut">${p('Left on the certificate')}</span><span>${money(tt.giftLeft)}</span>` : ''}<span class="big">${p('Amount due')}</span><span class="big">${money(tt.total)}</span>`
+      : `<span class="big">${L('total')}</span><span class="big">${money(tt.total)}</span>`);
 }
 function renderCarts() {
   // register ticket
   $('#tNum').textContent = p(S.view === 'phone' ? 'Phone order #' : 'Order #') + nextNum();
-  $('#tLines').innerHTML = S.cart.length ? S.cart.map(l => lineHTML(l, 'pos')).join('') : `<div class="empty"><span class="spr" aria-hidden="true"></span><b>${p('No items yet')}</b>${p('Tap a photo to add it to the order')}</div>`;
+  if (!S.cart.length) { S.disc = []; S.red = []; }   // an empty order has nothing to discount
+  $('#tLines').innerHTML = S.cart.length ? S.cart.map(l => lineHTML(l, 'pos')).join('') + adjHTML(totals(S.cart)) : `<div class="empty"><span class="spr" aria-hidden="true"></span><b>${p('No items yet')}</b>${p('Tap a photo to add it to the order')}</div>`;
   const tt = totals(S.cart);
   $('#tTot').innerHTML = totHTML(tt);
   const none = !S.cart.length;
-  $('#tCash').disabled = $('#tCard').disabled = $('#tLater').disabled = $('#tClear').disabled = $('#tQuote').disabled = $('#tSplit').disabled = none;
+  $('#tCash').disabled = $('#tCard').disabled = $('#tLater').disabled = $('#tClear').disabled = $('#tQuote').disabled = $('#tSplit').disabled = $('#tDisc').disabled = none;
   const pn = S.cart.reduce((a, l) => a + l.qty, 0);
   $('#tBar').hidden = !pn || (S.view !== 'register' && S.view !== 'phone');
   renderPhone(tt);
@@ -1979,7 +2073,7 @@ function ticketReady(needType) {
     openItem(l.id, 'pos', l.key);
     return false;
   }
-  if (needType && !S.type) {
+  if (needType && !S.type && !giftOnly(S.cart)) {
     const el = $('#tType'); el.classList.remove('miss'); void el.offsetWidth; el.classList.add('miss');
     el.scrollIntoView({block: 'nearest'});
     toast(p('Pick the order type first'));
@@ -1994,7 +2088,7 @@ let P = null;
    3. Square always answers in Safari, even when the register runs from the home screen icon, and those two share nothing.
       So this app does not wait for that answer: it asks our server, which looks the payment up at Square. The server also
       checks by itself every minute, so a charged card always ends up in the kitchen. */
-const VER = '4b62fa99';   // stamped by tools/make_store_page.py
+const VER = '724361e7';   // stamped by tools/make_store_page.py
 const SQ = {
   mine: new Set(),   // card sales made on this screen: Square already beeped for the card, so the order does not ring here again
   KEY: 'sabor-sq-pending', busy: false, timer: 0,
@@ -2018,7 +2112,7 @@ const SQ = {
     } catch (e) { SQ.busy = false; CUST.cancel(); if (e && e.stock) fail(e); else toast(p('Could not save. Nothing was charged. Try again.')); return; }
     if (!P) { SQ.busy = false; return; }
     P.num = num; SQ.mine.add(id);
-    try { localStorage.setItem(SQ.KEY, JSON.stringify({state: sq.state, id, num, at: sq.at, P: {...P, timer: 0}, cart: S.cart, type: S.type, name: $('#tName').value, view: S.view})); } catch {}
+    try { localStorage.setItem(SQ.KEY, JSON.stringify({state: sq.state, id, num, at: sq.at, P: {...P, timer: 0}, cart: S.cart, disc: S.disc, red: S.red, type: S.type, name: $('#tName').value, view: S.view})); } catch {}
     const data = {amount_money: {amount: String(amt), currency_code: 'USD'}, callback_url: location.origin + location.pathname,
       client_id: SQUARE.appId, version: '1.3', state: sq.state, notes: 'Sabor Latino #' + num + ' SLP:' + sq.state,
       options: {supported_tender_types: ['CREDIT_CARD', 'SQUARE_GIFT_CARD', 'CARD_ON_FILE'], clear_default_fees: true, auto_return: true, skip_receipt: true}};
@@ -2035,7 +2129,7 @@ const SQ = {
   },
   // put the sale back on screen, for when the iPad reloaded the app in the meantime
   restore(d) {
-    if (!P) { S.cart = d.cart || []; S.type = d.type; $('#tName').value = d.name || ''; P = {...d.P, num: d.num}; renderRegister(); }
+    if (!P) { S.cart = d.cart || []; S.disc = d.disc || []; S.red = d.red || []; S.type = d.type; $('#tName').value = d.name || ''; P = {...d.P, num: d.num}; renderRegister(); }
     if (!$('#payScr').open) { const tp = P.tipPct, ta = P.tipAmt; CUST.open(); P.tipPct = tp; P.tipAmt = ta; }
   },
   // back from Square: ask until we know
@@ -2056,15 +2150,15 @@ const SQ = {
     SQ.restore(d);
     const was = P.ord, sale = was ? {...was} : saleOrder('card');
     const o = {...sale, id: d.id, num: d.num, pay: 'card', tip: r.tip, total: r.total, sqTxn: r.txn, ...(cashPart() ? {cashPart: cashPart()} : {})};
-    if (!db) await patchOrder(d.id, was ? {pay: 'card', tip: r.tip, total: r.total, sqTxn: r.txn, paidAt: Date.now(), ...(cashPart() ? {cashPart: cashPart()} : {})} : {status: 'cooking', at_cooking: Date.now(), tip: r.tip, total: r.total, sqTxn: r.txn});
+    if (!db) await patchOrder(d.id, was ? {pay: 'card', tip: r.tip, total: r.total, sqTxn: r.txn, paidAt: Date.now(), ...(cashPart() ? {cashPart: cashPart()} : {})} : {...goNow(S.cart), tip: r.tip, total: r.total, sqTxn: r.txn});
     if (!was) { S.cart = []; $('#tName').value = ''; S.type = null; renderRegister(); }
     saleDone(o, 'card', !!was);
   },
   // this same browser got Square's answer, or staff looked at the Square app: mark it paid from here
   async mark(d, txn) {
     const {tip, total} = {tip: (d.P.tipAmt != null ? d.P.tipAmt : Math.round(d.P.sub * d.P.tipPct / 100)), total: 0};
-    const all = d.P.sub + d.P.tax + tip, now = Date.now();
-    try { await SQ.write(d.id, {pay: 'card', tip, total: all, sqTxn: txn, paidAt: now, ...(d.P.split && d.P.cash ? {cashPart: d.P.cash} : {}), ...(d.P.ord ? {} : {status: 'cooking', at_cooking: now, at: now})}); }
+    const all = payDue(d.P) + tip, now = Date.now();
+    try { await SQ.write(d.id, {pay: 'card', tip, total: all, sqTxn: txn, paidAt: now, ...(d.P.split && d.P.cash ? {cashPart: d.P.cash} : {}), ...(d.P.ord ? {} : {...goNow(d.cart || []), at: now})}); }
     catch { toast(p('Could not save. Try again.')); return; }
     await SQ.finish(d, {tip, total: all, txn});
   },
@@ -2150,22 +2244,33 @@ for (const ev of ['visibilitychange', 'pageshow']) (ev === 'visibilitychange' ? 
 for (const ev of ['visibilitychange', 'pageshow', 'focus']) (ev === 'visibilitychange' ? document : window).addEventListener(ev, () => { if (!document.hidden && S.view !== 'order') { if (SQ.pend()) SQ.look(); else sqLeftover(); } });
 function openPay(method, ord) {
   const tt = ord || totals(S.cart);
-  P = {method, stage: 'choose', tendered: 0, tipPct: 0, sub: tt.sub, tax: tt.tax, ord: ord || null};
+  P = {method, stage: 'choose', tendered: 0, tipPct: 0, sub: tt.sub, tax: tt.tax, adj: adjOf(tt), ord: ord || null};
+  if (method !== 'pick' && method !== 'later' && !payDue()) P.method = 'zero';
   renderPay();
   $('#payDlg').showModal();
 }
 // split payment: P.cash is taken in cash, the card is charged the rest plus the tip
+const payDue = (x = P) => x.sub + x.tax + ((x.adj || {}).giftSold || 0) - ((x.adj || {}).gift || 0);   // before the tip
 const cashPart = () => P && P.split ? P.cash || 0 : 0;
-const cashMax = () => P.sub + P.tax - 100;   // Square needs at least $1 on the card
-function payTotal() { const tip = P.method === 'card' ? (P.tipAmt != null ? P.tipAmt : Math.round(P.sub * P.tipPct / 100)) : 0; return {tip, total: P.sub + P.tax + tip}; }
+const cashMax = () => payDue() - 100;   // Square needs at least $1 on the card
+function payTotal() { const tip = P.method === 'card' ? (P.tipAmt != null ? P.tipAmt : Math.round(P.sub * P.tipPct / 100)) : 0; return {tip, total: payDue() + tip}; }
 function renderPay() {
   const {tip, total} = payTotal();
   $('#pTitle').textContent = P.method === 'later' ? p('Call-in order') : P.method === 'pick' ? p('Order #') + P.ord.num + ' · ' + p('Take payment') : p(P.method === 'cash' ? 'Cash payment' : P.split ? 'Cash and card' : 'Card payment');
   $('#pX').hidden = P.stage === 'wait';
+  if (P.method === 'zero') {
+    $('#pTitle').textContent = p('Nothing to pay');
+    $('#pBody').innerHTML = `<div class="big-total">${money(0)}</div><p class="note" style="margin-top:0;text-align:center">${P.adj.gift ? p('Paid with the gift certificate.') + (P.adj.giftLeft ? ' ' + p('Left on the certificate') + ': ' + money(P.adj.giftLeft) : '') : p('The discounts cover the whole order.')}</p>`;
+    $('#pFoot').innerHTML = `<button class="btn ok" style="flex:1" data-act="zerodone" id="zeroDone">${p('Complete order')}</button>`;
+    return;
+  }
   if (P.method === 'pick') {
     $('#pBody').innerHTML = `<div class="big-total">${money(total)}</div><p class="mut" style="text-align:center">${P.ord.name ? esc(P.ord.name) + ' · ' : ''}${p('How are they paying?')}</p>`;
     $('#pFoot').innerHTML = `<button class="btn cash" style="flex:1" data-act="pmeth" data-m="cash">${p('Cash')}</button><button class="btn pri" style="flex:1.35" data-act="pmeth" data-m="card">${p('Charge card')}</button>`;
     if (total >= 200) $('#pBody').innerHTML += `<button class="splink" data-act="split">${p('Split cash + card')}</button>`;
+    if (P.adj.gift) $('#pBody').innerHTML += `<p class="mut" style="text-align:center">${p('Gift certificate')} ${neg(P.adj.gift)}${P.adj.giftLeft ? ' · ' + p('Left on the certificate') + ': ' + money(P.adj.giftLeft) : ''}</p>`;
+    $('#pBody').innerHTML += `<button class="splink" data-act="${P.adj.gift ? 'giftoff' : 'giftpick'}">${p(P.adj.gift ? 'Remove gift certificate' : 'Redeem a gift certificate')}</button>`;
+    if (!total) $('#pFoot').innerHTML = `<button class="btn ok" style="flex:1" data-act="zerodone" id="zeroDone">${p('Complete order')}</button>`;
   } else if (P.method === 'later') {
     $('#pBody').innerHTML = `<div class="big-total">${money(total)}</div>
       <p class="note" style="margin-top:0">${p('The order goes to the kitchen now and stays marked unpaid. Take payment from the Orders tab when they pick up.')}</p>
@@ -2193,9 +2298,9 @@ function renderPay() {
     $('#pFoot').innerHTML = `<button class="btn pri" style="flex:1" data-act="cuuopen" id="custOpen">${p('Show customer screen')}</button>`;
     splitSum();
   } else if (P.stage === 'choose') {
-    $('#pBody').innerHTML = `<div class="big-total">${money(P.sub + P.tax)}</div>
+    $('#pBody').innerHTML = `<div class="big-total">${money(payDue())}</div>
       <p style="text-align:center;font-size:18px;font-weight:700;margin:6px 0 0">${p('Turn the iPad around. The customer picks a tip and pays on their side.')}</p>
-      <div class="tot" style="margin-top:16px"><span class="mut">${p('Subtotal')}</span><span>${money(P.sub)}</span><span class="mut">${p('Tax')}</span><span>${money(P.tax)}</span></div>`;
+      <div class="tot" style="margin-top:16px"><span class="mut">${p('Subtotal')}</span><span>${money(P.sub + (P.adj.giftSold || 0))}</span><span class="mut">${p('Tax')}</span><span>${money(P.tax)}</span>${P.adj.gift ? `<span class="mut">${p('Gift certificate')}</span><span>${neg(P.adj.gift)}</span>` : ''}</div>`;
     $('#pFoot').innerHTML = `<button class="btn pri" style="flex:1" data-act="cuuopen" id="custOpen">${p('Show customer screen')}</button>`;
   } else if (P.stage === 'wait') {
     $('#pBody').innerHTML = `<div class="wait"><div class="spin"></div><b style="font-size:21px">${p('Waiting for the customer to tap…')}</b><p class="mut" style="margin-top:6px">${money(total)} ${p('sent to the card reader (demo)')}</p></div>`;
@@ -2203,7 +2308,7 @@ function renderPay() {
   }
 }
 function splitSum() {
-  const all = P.sub + P.tax, ok = P.cash > 0 && P.cash <= cashMax();
+  const all = payDue(), ok = P.cash > 0 && P.cash <= cashMax();
   $('#splitSum').innerHTML = `<span class="mut">${p('Cash part')}</span><span>${money(P.cash || 0)}</span><span class="big">${p('Card part')}</span><span class="big">${money(Math.max(0, all - (P.cash || 0)))} <small>${p('+ tip')}</small></span>`;
   $('#splitNote').textContent = p(P.cash > cashMax() ? 'Leave at least $1 for the card' : 'Take the cash, then turn the iPad around for the card.');
   $('#custOpen').disabled = !ok;
@@ -2212,7 +2317,7 @@ function splitSum() {
 function saleOrder(pay) {
   const {tip, total} = payTotal();
   return {id: uid(), num: 0, day: today(), at: Date.now(), source: 'pos', type: S.type, name: $('#tName').value.trim().slice(0, 40), phone: '', pickup: '',
-      lines: S.cart.map(({key, missing, ...l}) => l.custom ? {id: 'custom', name: l.name, qty: l.qty, unit: l.unit, total: l.unit * l.qty, mods: [], note: '', custom: true} : Object.keys(l.ing || {}).length ? {...M.priceLine(l), ing: l.ing} : M.priceLine(l)), sub: P.sub, tax: P.tax, tip, total, pay, status: 'cooking', at_cooking: Date.now(), ...(pay === 'card' && cashPart() ? {cashPart: cashPart()} : {})};
+      lines: toLines(S.cart), sub: P.sub, tax: P.tax, tip, total, ...(P.adj || {}), pay, ...goNow(S.cart), ...(pay === 'card' && cashPart() ? {cashPart: cashPart()} : {})};
 }
 async function completeSale(pay) {
   const {tip, total} = payTotal();
@@ -2241,11 +2346,12 @@ async function completeSale(pay) {
 }
 function saleDone(o, pay, was) {
   if ($('#payDlg').open) $('#payDlg').close();
-  const head = was ? p('Order #') + o.num + ' ' + p('is paid') : p('Order #') + o.num + ' ' + p('sent to the kitchen');
+  const head = giftOnly(o.lines) ? p('Gift certificate sold') : was ? p('Order #') + o.num + ' ' + p('is paid') : p('Order #') + o.num + ' ' + p('sent to the kitchen');
   const sub = pay === 'cash' ? `<p style="font-size:24px;font-weight:900;margin-top:10px">${p('Change due:')} ${money(o.change)}</p>`
     : pay === 'later' || pay === 'send' ? `<p style="font-size:18px;font-weight:800;margin-top:8px;color:#a3221c">${p('Not paid yet. Take payment when they pick up.')}</p>`
+    : pay === 'gift' || pay === 'free' ? `<p class="mut" style="margin-top:6px">${p(pay === 'gift' ? 'Paid with the gift certificate.' : 'No charge')}</p>`
     : `<p class="mut" style="margin-top:6px">${p(o.sqTxn ? 'Card approved' : 'Card approved (demo)')}${o.cashPart ? ` · ${p('Cash')} ${money(o.cashPart)} + ${p('Card')} ${money(o.total - o.cashPart)}` : ''}</p>`;
-  $('#dBody').innerHTML = `<div style="text-align:center"><span class="spr big" aria-hidden="true"></span><h2 class="dsp" style="font-size:30px;color:var(--blue)">${head}</h2>${sub}</div>
+  $('#dBody').innerHTML = `<div style="text-align:center"><span class="spr big" aria-hidden="true"></span><h2 class="dsp" style="font-size:30px;color:var(--blue)">${head}</h2>${sub}${o.giftLeft ? `<p style="font-size:20px;font-weight:900;margin-top:10px">${p('Gift certificate balance remaining:')} ${money(o.giftLeft)}</p>` : ''}</div>
     <div class="rcw"><img class="rlogo" src="img/receipt-logo.png?v=2" alt="Sabor Latino"><pre class="rc" id="rcpt"></pre></div><p class="note">${p('Ask if they want a receipt. It prints only when you tap Print ticket.')}</p>`;
   $('#rcpt').textContent = receipt(o);
   S.lastSale = o;
@@ -2276,7 +2382,7 @@ async function ticketPng(text, review) {
   g.fillStyle = '#000'; g.textBaseline = 'top';
   g.font = '800 ' + fs + 'px "Courier New", ui-monospace, monospace';
   const tw = Math.min(TICKET_W, g.measureText('0'.repeat(32)).width), left = Math.round((TICKET_W - tw) / 2);   // 32 letters, centered on the paper
-  lines.forEach(l => { if (/^-+$/.test(l)) { g.fillRect(left, y + Math.round(lh / 2) - 2, Math.round(tw), 3); y += lh; return; } const big = /^(TOTAL|Order #|QUOTE)/.test(l); g.font = (big ? '800 ' : '600 ') + fs + 'px "Courier New", ui-monospace, monospace'; g.fillText(l, left, y); y += lh; });
+  lines.forEach(l => { if (/^-+$/.test(l)) { g.fillRect(left, y + Math.round(lh / 2) - 2, Math.round(tw), 3); y += lh; return; } const big = /^(TOTAL|AMOUNT DUE|Gift certificate balance|remaining:|Order #|QUOTE)/.test(l); g.font = (big ? '800 ' : '600 ') + fs + 'px "Courier New", ui-monospace, monospace'; g.fillText(l, left, y); y += lh; });
   if (qr) {
     y += 26; g.textAlign = 'center'; g.font = '800 ' + fs + 'px "Courier New", ui-monospace, monospace';
     REVIEW_LINES.forEach(l => { g.fillText(l, TICKET_W / 2, y); y += lh; });
@@ -2337,7 +2443,7 @@ async function printTicket(o, quote) {
 function quoteOrder() {
   if (!S.cart.length) return;
   const tt = totals(S.cart);
-  printTicket({num: 0, at: Date.now(), name: $('#tName').value.trim(), type: S.type || '', pickup: '', lines: toLines(S.cart), sub: tt.sub, tax: tt.tax, tip: 0, total: tt.total}, true);
+  printTicket({num: 0, at: Date.now(), name: $('#tName').value.trim(), type: S.type || '', pickup: '', lines: toLines(S.cart), sub: tt.sub, tax: tt.tax, tip: 0, total: tt.total, ...adjOf(tt)}, true);
 }
 function receipt(o, quote) {
   const W = 32, c = s => ' '.repeat(Math.max(0, Math.floor((W - s.length) / 2))) + s;
@@ -2347,14 +2453,18 @@ function receipt(o, quote) {
   if (o.type || o.pickup) L.push((o.type || '') + (o.pickup ? ' · ' + o.pickup : ''));
   L.push('-'.repeat(W));
   o.lines.forEach(l => { L.push(lr(l.qty + ' ' + l.name, money(l.total))); l.mods.forEach(m => L.push('   ' + m.name)); ingText(l).forEach(x => L.push('   ' + x)); if (l.note) L.push('   * ' + l.note); });
-  L.push('-'.repeat(W), lr('Subtotal', money(o.sub)), lr('Tax', money(o.tax)));
+  (o.disc || []).forEach(d => L.push(lr(d.name, neg(d.amt))));
+  L.push('-'.repeat(W), lr('Subtotal', money(o.sub + (o.giftSold || 0))), lr('Tax', money(o.tax)));
   if (o.tip) L.push(lr('Tip', money(o.tip)));
-  L.push(lr('TOTAL', money(o.total)));
+  L.push(lr('TOTAL', money(o.total + (o.gift || 0))));
+  if (o.gift) L.push(lr('Gift certificate', neg(o.gift)));
   // quotes and unpaid tickets print no payment line: "not paid" on paper confused customers
-  if (quote || o.pay === 'unpaid' || !o.pay) {}
+  if (quote || o.pay === 'unpaid' || !o.pay) { if (o.gift) L.push(lr('AMOUNT DUE', money(o.total))); }
+  else if (o.pay === 'gift' || o.pay === 'free') {}
   else if (o.pay === 'cash') L.push(lr('Cash', money(o.tendered)), lr('Change', money(o.change)));
   else if (o.cashPart) L.push(lr('Cash', money(o.cashPart)), lr('Card', money(o.total - o.cashPart)));
   else L.push(lr(o.pay === 'card' ? 'Card' : o.pay === 'doordash' ? 'DoorDash' : 'Paid online', money(o.total)));
+  if (o.giftLeft) L.push('', 'Gift certificate balance', 'remaining: ' + money(o.giftLeft));
   L.push('', c('¡Gracias! / Thanks!'), '', '');
   return L.join('\n');
 }
@@ -2417,19 +2527,28 @@ function renderSales() {
   const all = (isToday ? orders : (S.salesOther || [])).filter(o => o.status !== 'void' && o.status !== 'paying');
   const list = all.filter(o => o.pay !== 'unpaid' && o.pay !== 'doordash'), dds = all.filter(o => o.pay === 'doordash'), open = all.filter(o => o.pay === 'unpaid');
   const sum = f => list.reduce((a, o) => a + f(o), 0);
-  const net = sum(o => o.sub), n = list.length, tips = sum(o => o.tip || 0), tax = sum(o => o.tax);
+  const net = sum(o => o.sub), n = list.filter(toCook).length, tips = sum(o => o.tip || 0), tax = sum(o => o.tax);
   const byPay = [['Card (in store)', 'card'], ['Cash', 'cash'], ['Online', 'online']].map(([l, k]) => [p(l), list.reduce((a, o) => a + (o.pay === k ? o.total - (o.cashPart || 0) : 0) + (k === 'cash' ? o.cashPart || 0 : 0), 0), list.filter(o => o.pay === k || (k === 'cash' && o.cashPart)).length]);
+  const gUsed = list.filter(o => o.gift), free = list.filter(o => o.pay === 'free'), gSold = list.reduce((a, o) => a + (o.giftSold || 0), 0);
+  if (gUsed.length) byPay.push([p('Gift certificate'), sum(o => o.gift || 0), gUsed.length]);
+  if (free.length) byPay.push([p('No charge'), 0, free.length]);
+  const adj = {};
+  list.forEach(o => (o.disc || []).forEach(d => { const x = adj[d.name] || (adj[d.name] = {q: 0, r: 0}); x.q++; x.r += d.amt; }));
+  const adjRows = Object.entries(adj).sort((a, b) => b[1].r - a[1].r).map(([nm, x]) => [p(nm), x.q, neg(x.r)]);
+  if (adjRows.length > 1) adjRows.push([p('All discounts'), adjRows.reduce((a, x) => a + x[1], 0), neg(Object.values(adj).reduce((a, x) => a + x.r, 0))]);
+  if (gSold) adjRows.push([p('Gift certificates sold (not in sales)'), list.reduce((a, o) => a + o.lines.reduce((b, l) => b + (l.gift ? l.qty : 0), 0), 0), money(gSold)]);
+  if (gUsed.length) adjRows.push([p('Gift certificates redeemed'), gUsed.length, money(sum(o => o.gift || 0))]);
   if (dds.length) byPay.push([p('DoorDash (not in totals)'), dds.reduce((a, o) => a + o.total, 0), dds.length]);
   if (open.length) byPay.push([p('Not paid yet'), open.reduce((a, o) => a + o.total, 0), open.length]);
   const maxPay = Math.max(1, ...byPay.map(x => x[1]));
   const im = {};
-  list.forEach(o => o.lines.forEach(l => { const x = im[l.name] || (im[l.name] = {q: 0, r: 0}); x.q += l.qty; x.r += l.total; }));
+  list.forEach(o => o.lines.filter(l => !l.gift).forEach(l => { const x = im[l.name] || (im[l.name] = {q: 0, r: 0}); x.q += l.qty; x.r += l.total; }));
   const top = Object.entries(im).sort((a, b) => b[1].q - a[1].q).slice(0, 8);
   const maxQ = Math.max(1, ...top.map(x => x[1].q));
   const hrs = []; for (let h = 8; h < 20; h++) hrs.push([h, list.filter(o => new Date(o.at).getHours() === h).reduce((a, o) => a + o.sub, 0)]);
   const maxH = Math.max(1, ...hrs.map(x => x[1]));
   const when = isToday ? p('today') : p('on') + ' ' + new Date(S.salesDay + 'T12:00').toLocaleDateString(SL === 'es' ? 'es' : [], {month: 'short', day: 'numeric'});
-  const rows = [...all].sort((a, b) => b.at - a.at).map(o => `<tr data-act="sview" data-id="${esc(o.id)}"><td>#${o.num}</td><td>${tfmt(o.at)}</td><td>${p(srcName(o))}</td><td>${esc(o.name)}</td><td>${o.lines.reduce((a, l) => a + l.qty, 0)}</td><td>${money(o.total)}</td><td>${o.cashPart ? p('Cash + card') : p({online: 'Online', card: 'Card', cash: 'Cash', doordash: 'DoorDash', unpaid: 'Not paid'}[o.pay])}</td><td>${p(ST_NAME[o.status])}</td><td><div class="rowb"><button class="btn pri sm" data-act="sview" data-id="${esc(o.id)}" aria-label="${p('View receipt')} #${o.num}">${p('View')}</button><button class="btn ghost sm" data-act="sprint" data-id="${esc(o.id)}" aria-label="${p('Print ticket')} #${o.num}">${p('Print')}</button></div></td></tr>`).join('');
+  const rows = [...all].sort((a, b) => b.at - a.at).map(o => `<tr data-act="sview" data-id="${esc(o.id)}"><td>#${o.num}</td><td>${tfmt(o.at)}</td><td>${p(srcName(o))}</td><td>${esc(o.name)}</td><td>${o.lines.reduce((a, l) => a + l.qty, 0)}</td><td>${money(o.total + (o.gift || 0))}</td><td>${o.cashPart ? p('Cash + card') : p({online: 'Online', card: 'Card', cash: 'Cash', doordash: 'DoorDash', unpaid: 'Not paid', gift: 'Gift certificate', free: 'No charge'}[o.pay])}${o.gift && o.pay !== 'gift' ? ' + ' + p('Gift certificate') : ''}</td><td>${p(ST_NAME[o.status])}</td><td><div class="rowb"><button class="btn pri sm" data-act="sview" data-id="${esc(o.id)}" aria-label="${p('View receipt')} #${o.num}">${p('View')}</button><button class="btn ghost sm" data-act="sprint" data-id="${esc(o.id)}" aria-label="${p('Print ticket')} #${o.num}">${p('Print')}</button></div></td></tr>`).join('');
   $('#sales').innerHTML = `
     <div class="sh"><h1 class="dsp">${n ? money(net) + ' ' + p('in sales') + ' ' + when : p('No sales yet') + ' ' + when}</h1>
       <div style="display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap"><div><label class="l" for="sDay" style="margin-top:0">${p('Day')}</label><input class="f" type="date" id="sDay" value="${S.salesDay}" max="${today()}"></div><button class="btn ghost" id="sExport" data-act="sexport" style="min-height:48px">${p('Download month (spreadsheet)')}</button></div></div>
@@ -2444,15 +2563,17 @@ function renderSales() {
       <div class="panel"><h3>${p('Sales by hour')}</h3><div class="hrs">${hrs.map(([h, v]) => `<div><i style="height:${v / maxH * 100}%" title="${money(v)}"></i>${h % 12 || 12}</div>`).join('')}</div></div>
     </div>
     <div class="panel"><h3>${p('Top sellers')}</h3>${top.length ? top.map(([nm, x]) => `<div class="bar"><span>${esc(nm)}</span><i style="width:${x.q / maxQ * 100}%"></i><b>${x.q} · ${money(x.r)}</b></div>`).join('') : `<p class="mut">${p('Nothing sold yet.')}</p>`}</div>
+    ${adjRows.length ? `<div class="panel" id="adjPanel"><h3>${p('Discounts and gift certificates')}</h3><dl class="rcinfo" style="grid-template-columns:1fr auto">${adjRows.map(([a, q, v]) => `<dt>${esc(a)} (${q})</dt><dd style="text-align:right">${v}</dd>`).join('')}</dl></div>` : ''}
     <div class="panel"><h3>${p('Orders')}</h3><div class="scroll"><table class="stack"><thead><tr><th>#</th><th>${p('Time')}</th><th>${p('From')}</th><th>${p('Name')}</th><th>${p('Items')}</th><th>${p('Total')}</th><th>${p('Paid')}</th><th>${p('Status')}</th><th></th></tr></thead><tbody>${rows || `<tr><td colspan="9" class="mut">${p('No orders.')}</td></tr>`}</tbody></table></div></div>`;
 }
-const payName = o => o.cashPart ? p('Cash') + ' ' + money(o.cashPart) + ' + ' + p('Card') + ' ' + money(o.total - o.cashPart) : p({online: 'Online', card: 'Card', cash: 'Cash', doordash: 'DoorDash', unpaid: 'Not paid'}[o.pay] || 'Not paid');
+const payName = o => (o.gift ? p('Gift certificate') + ' ' + money(o.gift) + (o.pay === 'gift' ? '' : ' + ') : '') + (o.pay === 'gift' ? '' : payName1(o));
+const payName1 = o => o.cashPart ? p('Cash') + ' ' + money(o.cashPart) + ' + ' + p('Card') + ' ' + money(o.total - o.cashPart) : p({online: 'Online', card: 'Card', cash: 'Cash', doordash: 'DoorDash', unpaid: 'Not paid', free: 'No charge'}[o.pay] || 'Not paid');
 // the order's details plus the same receipt the printer makes; opened from the Sales list
 function showReceipt(o) {
   const day = new Date(o.at).toLocaleDateString(SL === 'es' ? 'es' : [], {weekday: 'short', month: 'short', day: 'numeric', year: 'numeric'});
   const info = [['Date', day], ['Order time', tfmt(o.at)], ['Paid at', o.paidAt && tfmt(o.paidAt)], ['Ready at', o.at_ready && tfmt(o.at_ready)], ['Completed at', o.status === 'done' && o.at_done && tfmt(o.at_done)],
     ['From', [...new Set([p(srcName(o)), o.type && p(o.type)])].filter(Boolean).join(' · ')], ['Name', o.name], ['Phone', o.phone], ['Pickup', o.pickup && p(o.pickup)], ['Status', p(ST_NAME[o.status] || o.status)],
-    ['Paid with', payName(o)], ['Tip', o.tip ? money(o.tip) + (o.sub ? ' (' + Math.round(o.tip / o.sub * 100) + '%)' : '') : p('No tip')], ['Total', money(o.total)]];
+    ['Paid with', payName(o)], ['Tip', o.tip ? money(o.tip) + (o.sub ? ' (' + Math.round(o.tip / o.sub * 100) + '%)' : '') : p('No tip')], ['Discounts', (o.disc || []).map(d => p(d.name) + ' ' + neg(d.amt)).join(', ')], ['Total', money(o.total + (o.gift || 0))], ['Left on the certificate', o.giftLeft && money(o.giftLeft)]];
   $('#rcT').textContent = p('Order #') + o.num;
   $('#rcBody').innerHTML = `<div class="rcw"><img class="rlogo" src="img/receipt-logo.png?v=2" alt="Sabor Latino"><pre class="rc"></pre></div>
     <dl class="rcinfo">${info.filter(x => x[1]).map(([k, v]) => `<dt>${p(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>`;
@@ -2731,7 +2852,7 @@ function onOrders() {
   primed = true;
   // ring on every staff screen for every new order (online, register or call-in); customer pages stay quiet
   if (newWeb && S.view !== 'order') { if (ring) chime(); toast(p(newWeb.source === 'online' ? 'New online order #' : 'New order #') + newWeb.num + (newWeb.name ? ' · ' + newWeb.name : '')); }
-  const open = orders.filter(o => o.status === 'new' || o.status === 'cooking').length;
+  const open = orders.filter(o => (o.status === 'new' || o.status === 'cooking') && toCook(o)).length;
   $('#bdg').hidden = !open; $('#bdg').textContent = open;
   if (S.view === 'orders') renderBoard();
   if (S.view === 'sales' && S.salesDay === today()) renderSales();
@@ -2774,6 +2895,7 @@ function kTicket(o) {
   const ms = kAge(o), src = isDD(o) ? '' : o.source === 'online' ? 'ONLINE' : o.callin ? 'PHONE' : 'IN STORE';
   const when = o.pickup && o.pickup !== 'ASAP' && !kDue(o) ? o.pickup : '';
   const items = o.lines.map((l, i) => {
+    if (l.gift) return '';
     const k = o.id + ':' + i, x = S.kx.has(k);
     const picks = l.mods.filter(m => !m.fee).map(m => {
       const [, c, n] = m.name.match(/^(?:(\d+)× )?(.*)$/), t = modName(n, 'pos'), k2 = kMod(n) || kMod(t);
@@ -2801,9 +2923,9 @@ function kUndo() { const hist = [...(cfg.kClearHist || [])]; if (!hist.length) r
 const kNow = () => { const t = tfmt(Date.now()), el = $('#kNow'); if (el.textContent !== t) el.textContent = t; };
 function renderKitchen() {
   kNow();
-  const line = orders.filter(o => o.status === 'new' || o.status === 'cooking').sort((a, b) => a.at - b.at);
+  const line = orders.filter(o => (o.status === 'new' || o.status === 'cooking') && toCook(o)).sort((a, b) => a.at - b.at);
   const cut = kClearCut();
-  const allReady = orders.filter(o => o.status === 'ready');
+  const allReady = orders.filter(o => o.status === 'ready' && toCook(o));
   const ready = allReady.filter(o => (o.at_ready || o.at) > cut).sort((a, b) => (a.at_ready || a.at) - (b.at_ready || b.at));
   const undoable = (cfg.kClearHist || []).length && (cfg.kClearAt || 0) > kSeven();
   const nNew = line.filter(o => o.status === 'new').length;
@@ -2867,13 +2989,13 @@ $('#phPhone').addEventListener('input', e => {
   e.target.classList.remove('miss');
 });
 $('#phName').addEventListener('input', e => e.target.classList.remove('miss'));
-const toLines = cart => cart.map(({key, missing, ...l}) => l.custom ? {id: 'custom', name: l.name, qty: l.qty, unit: l.unit, total: l.unit * l.qty, mods: [], note: '', custom: true} : Object.keys(l.ing || {}).length ? {...M.priceLine(l), ing: l.ing} : M.priceLine(l));
+const toLines = cart => cart.map(({key, missing, ...l}) => l.custom ? {id: 'custom', name: l.name, qty: l.qty, unit: l.unit, total: l.unit * l.qty, mods: [], note: '', custom: true, ...(l.gift ? {gift: true, id: 'gift'} : {})} : Object.keys(l.ing || {}).length ? {...M.priceLine(l), ing: l.ing} : M.priceLine(l));
 async function sendPhone() {
   if (!S.cart.length || S.phBusy || !ticketReady(false)) return;
   const nm = $('#phName'), ph = $('#phPhone');
   const tt = totals(S.cart);
   const o = {id: uid(), num: 0, day: today(), at: Date.now(), source: 'phone', type: 'Call-in', callin: true, name: nm.value.trim().slice(0, 40), phone: ph.value.trim().slice(0, 20), pickup: S.phWhen,
-    lines: toLines(S.cart), sub: tt.sub, tax: tt.tax, tip: 0, total: tt.total, pay: 'unpaid', status: 'cooking', at_cooking: Date.now()};
+    lines: toLines(S.cart), sub: tt.sub, tax: tt.tax, tip: 0, total: tt.total, ...adjOf(tt), pay: 'unpaid', status: 'cooking', at_cooking: Date.now()};
   S.phBusy = true; renderPhone(tt);
   o.num = await claimNum(o.id);
   try { await addOrder(o); } catch (e) { fail(e); S.phBusy = false; renderPhone(tt); return; }
@@ -2904,10 +3026,10 @@ const CUST = (() => {
   const dlg = $('#payScr'), sky = $('#custSky'), sunC = $('#custSun'), main = $('#custMain'), rc = $('#custRc'), thx = $('#custThx');
   const W = {
     en: {total: 'Your total', tipQ: 'Leave a tip?', none: 'No tip', other: 'Other', otherL: 'Tip amount', add: 'Add tip', back: 'Back', tap: 'Tap or insert your card', tapS: 'Use the card reader. Phones and watches work too.', chk: 'Checking your payment…', chkS: 'This takes a few seconds.',
-      withTip: t => `Includes a ${t} tip`, noTipL: 'No tip', change: 'Change tip', order: 'Your order', sub: 'Subtotal', tax: 'Tax', tip: 'Tip', total2: 'Total', cash: 'Cash', card: 'Card', onCard: 'On your card', ok: 'Approved',
+      withTip: t => `Includes a ${t} tip`, noTipL: 'No tip', change: 'Change tip', order: 'Your order', sub: 'Subtotal', tax: 'Tax', tip: 'Tip', gc: 'Gift certificate', total2: 'Total', cash: 'Cash', card: 'Card', onCard: 'On your card', ok: 'Approved',
       thx: n => n ? `Gracias, ${n}!` : 'Gracias!', num: n => `Order #${n} · we'll call your number when it's ready`},
     es: {total: 'Su total', tipQ: '¿Desea dejar propina?', none: 'Sin propina', other: 'Otra', otherL: 'Cantidad de propina', add: 'Agregar propina', back: 'Regresar', tap: 'Acerque o inserte su tarjeta', tapS: 'Use el lector de tarjetas. También sirve el celular o el reloj.', chk: 'Revisando su pago…', chkS: 'Tarda unos segundos.',
-      withTip: t => `Incluye ${t} de propina`, noTipL: 'Sin propina', change: 'Cambiar propina', order: 'Su orden', sub: 'Subtotal', tax: 'Impuesto', tip: 'Propina', total2: 'Total', cash: 'Efectivo', card: 'Tarjeta', onCard: 'En su tarjeta', ok: 'Aprobado',
+      withTip: t => `Incluye ${t} de propina`, noTipL: 'Sin propina', change: 'Cambiar propina', order: 'Su orden', sub: 'Subtotal', tax: 'Impuesto', tip: 'Propina', gc: 'Certificado de regalo', total2: 'Total', cash: 'Efectivo', card: 'Tarjeta', onCard: 'En su tarjeta', ok: 'Aprobado',
       thx: n => n ? `¡Gracias, ${n}!` : '¡Gracias!', num: n => `Orden #${n} · le llamamos por su número cuando esté lista`}};
   let L = 'en', stage = 'tip', typed = '', thxT = 0, sunReady = false, raf = 0;
   const w = () => W[L];
@@ -2943,12 +3065,12 @@ const CUST = (() => {
   }
   function renderRc() {
     const {tip, total} = payTotal();
-    rc.innerHTML = `<h3>${w().order}</h3><div class="ls">${items()}</div><div class="t"><span>${w().sub}</span><span>${money(P.sub)}</span><span>${w().tax}</span><span>${money(P.tax)}</span>${stage === 'pay' || stage === 'open' || stage === 'check' ? `<span>${w().tip}</span><span>${money(tip)}</span>` : ''}<span class="g">${w().total2}</span><span class="g">${money(total)}</span>${cashPart() ? `<span>${w().cash}</span><span>${money(cashPart())}</span><span>${w().card}</span><span>${money(total - cashPart())}</span>` : ''}</div>`;
+    rc.innerHTML = `<h3>${w().order}</h3><div class="ls">${items()}${((P.adj || {}).disc || []).map(d => `<div class="r"><span class="q"></span><span>${esc(d.name)}</span><span>${neg(d.amt)}</span></div>`).join('')}</div><div class="t"><span>${w().sub}</span><span>${money(P.sub + ((P.adj || {}).giftSold || 0))}</span><span>${w().tax}</span><span>${money(P.tax)}</span>${stage === 'pay' || stage === 'open' || stage === 'check' ? `<span>${w().tip}</span><span>${money(tip)}</span>` : ''}${(P.adj || {}).gift ? `<span>${w().gc}</span><span>${neg(P.adj.gift)}</span>` : ''}<span class="g">${w().total2}</span><span class="g">${money(total)}</span>${cashPart() ? `<span>${w().cash}</span><span>${money(cashPart())}</span><span>${w().card}</span><span>${money(total - cashPart())}</span>` : ''}</div>`;
   }
   function render() {
     dlg.querySelectorAll('.cu-lang button').forEach(b => { b.classList.toggle('on', b.dataset.l === L); b.setAttribute('aria-pressed', b.dataset.l === L); });
     renderRc();
-    const {tip, total} = payTotal(), base = P.sub + P.tax;
+    const {tip, total} = payTotal(), base = payDue();
     if (stage === 'tip') {
       const keys = [0, 15, 18, 20].map(pc => pc ? `<button class="cu-key" data-act="cutip" data-p="${pc}"><b>${money(Math.round(P.sub * pc / 100))}</b><span>${pc}%</span></button>` : `<button class="cu-key word" data-act="cutip" data-p="0"><b>${w().none}</b></button>`).join('');
       main.innerHTML = `<p class="cu-lab">${w().total}</p><div class="cu-amt">${money(base)}</div><p class="cu-lab" style="margin-bottom:14px">${w().tipQ}</p><div class="cu-tips">${keys}<button class="cu-key word" data-act="cuother"><b>${w().other}</b></button></div>`;
@@ -2961,7 +3083,7 @@ const CUST = (() => {
     } else if (stage === 'pay' || stage === 'ok' || stage === 'open') {
       main.innerHTML = `<p class="cu-lab">${cashPart() ? w().onCard : w().total}</p><div class="cu-amt">${money(total - cashPart())}</div><p class="cu-sub">${tip ? w().withTip(money(tip)) : w().noTipL}</p>
         <div class="cu-tap"><div class="cu-card" aria-hidden="true"><s></s><i></i></div><div><h2>${stage === 'ok' ? w().ok + ' ✓' : w().tap}</h2><p>${stage === 'ok' ? '' : w().tapS}</p></div></div>
-        ${stage === 'pay' ? `<div class="cu-wait" aria-hidden="true"><i></i><i></i><i></i></div><button class="cu-link" data-act="cuchange">${w().change}</button>` : ''}`;
+        ${stage === 'pay' ? `<div class="cu-wait" aria-hidden="true"><i></i><i></i><i></i></div>${P.sub ? `<button class="cu-link" data-act="cuchange">${w().change}</button>` : ''}` : ''}`;
     }
   }
   function startReader() {
@@ -2972,11 +3094,11 @@ const CUST = (() => {
   }
   function open() {
     if (!P) return;
-    stage = 'tip'; typed = ''; P.tipPct = 0; P.tipAmt = null; L = 'en';
+    stage = P.sub ? 'tip' : 'pay'; typed = ''; P.tipPct = 0; P.tipAmt = null; L = 'en';   // no tip on a gift certificate alone
     dlg.classList.remove('thx'); thx.innerHTML = '';
     if ($('#payDlg').open) $('#payDlg').close();
     dlg.showModal();
-    drawSky('day'); render(); loadSun(); sunAt('stand', 0);
+    drawSky('day'); render(); loadSun(); sunAt('stand', 0); if (stage === 'pay' && !SQ.pend()) startReader();
     setTimeout(() => main.querySelector('.cu-key')?.focus({preventScroll: true}), 50);
   }
   function close() { clearTimeout(thxT); cancelAnimationFrame(raf); if (dlg.open) dlg.close(); dlg.classList.remove('thx'); }
@@ -2996,7 +3118,7 @@ const CUST = (() => {
   function thanks(o, after) {
     dlg.classList.add('thx'); drawSky('dusk');
     const name = (o.name || '').split(' ')[0];
-    thx.innerHTML = `<h1>${esc(w().thx(name))}</h1><p>${esc(w().num(o.num))}</p>`;
+    thx.innerHTML = `<h1>${esc(w().thx(name))}</h1><p>${giftOnly(o.lines) ? '' : esc(w().num(o.num))}</p>`;
     sunC.style.animation = 'none'; void sunC.offsetWidth; sunC.style.animation = '';
     const done = () => { close(); after(); };
     thxT = setTimeout(done, 3200);
@@ -3043,8 +3165,8 @@ function route() {
   const prev = S.view, next = VIEWS.includes(h) ? h : 'register';
   // the phone screen keeps its own ticket, so a half-rung register order is still there when you come back
   if (prev !== next && (prev === 'phone' || next === 'phone')) {
-    if (prev === 'phone') { S.phCart = S.cart; S.cart = S.regCart || []; }
-    else { S.regCart = S.cart; S.cart = S.phCart || []; }
+    if (prev === 'phone') { S.phCart = S.cart; S.phDisc = S.disc; S.cart = S.regCart || []; S.disc = S.regDisc || []; S.red = S.regRed || []; }
+    else { S.regCart = S.cart; S.regDisc = S.disc; S.regRed = S.red; S.cart = S.phCart || []; S.disc = S.phDisc || []; S.red = []; }
   }
   S.view = next;
   render();
@@ -3084,12 +3206,22 @@ document.addEventListener('click', e => {
     if (k === 'C') S.cAmt = 0; else if (k === '⌫') S.cAmt = Math.floor(S.cAmt / 10); else if (S.cAmt < 9999999) S.cAmt = S.cAmt * 10 + Number(k);
     renderCust();
   }
+  else if (a === 'disc') openDisc();
+  else if (a === 'discadd') addDisc(ds.i);
+  else if (a === 'gift') openGift();
+  else if (a === 'giftmode') openGift(ds.m);
+  else if (a === 'giftamt') pickGift(Number(ds.v));
+  else if (a === 'giftpick') openGift('redeem', P.ord);
+  else if (a === 'giftoff') { S.gFor = P.ord; pickGift(0); }
+  else if (a === 'adjrm') { S.disc = S.disc.filter(x => x.key !== ds.k); S.red = S.red.filter(x => x.key !== ds.k); renderCarts(); }
+  else if (a === 'zerodone') { b.disabled = true; completeSale(P.adj.gift ? 'gift' : 'free'); }
   else if (a === 'custadd') {
     const name = $('#cDesc').value.trim() || p('Custom amount');
     if (S.cEdit) { const l = S.cart.find(x => x.key === S.cEdit); if (l) Object.assign(l, {name, unit: S.cAmt, total: S.cAmt * l.qty}); }
     else S.cart.push({id: 'custom', key: uid(), name, qty: 1, unit: S.cAmt, total: S.cAmt, mods: [], note: '', picks: {}, custom: true});
     $('#custDlg').close(); renderCarts();
   }
+  else if (a === 'ledit' && ds.t === 'pos' && (S.cart.find(x => x.key === ds.k) || {}).gift) {}
   else if (a === 'ledit' && ds.t === 'pos' && (S.cart.find(x => x.key === ds.k) || {}).custom) {
     const l = S.cart.find(x => x.key === ds.k); S.cAmt = l.unit; S.cEdit = l.key; $('#cDesc').value = l.name === p('Custom amount') ? '' : l.name; renderCust(); $('#custDlg').showModal();
   }
@@ -3131,7 +3263,7 @@ document.addEventListener('click', e => {
   }
   else if (a === 'clear') { S.cart = []; renderCarts(); }
   else if (a === 'toticket') $('#ticket').scrollIntoView({behavior: 'smooth'});
-  else if (a === 'pay') { if (ticketReady(ds.m !== 'later')) openPay(ds.m); }
+  else if (a === 'pay') { if (ticketReady(ds.m !== 'later')) { const due = totals(S.cart).total; if (ds.m === 'card' && due > 0 && due < 100) toast(p('Cards need at least $1. Take cash for this one.')); else openPay(ds.m); } }
   else if (a === 'cashq') {
     P.tendered = Number(ds.v);
     const {total} = payTotal();
@@ -3197,6 +3329,7 @@ document.addEventListener('click', e => {
     P.method = 'card'; P.split = true; P.cash = 0; P.stage = 'choose'; renderPay();
   }
   else if (a === 'splitq') { P.cash = Number(ds.v); $('#splitIn').value = (P.cash / 100).toFixed(2); splitSum(); }
+  else if (a === 'pmeth' && ds.m === 'card' && payDue() < 100) toast(p('Cards need at least $1. Take cash for this one.'));
   else if (a === 'pmeth') { P.method = ds.m; P.stage = 'choose'; renderPay(); }
   else if (a === 'laterdone') {
     completeSale('later');

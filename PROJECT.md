@@ -106,6 +106,14 @@ DoorDash status and due time: the server copies Square's due time to `order.due`
 - Combo drinks (`sd`, `sd16`, `glc`): banana or strawberry milkshake for +$3.50. New choices go at the END of a list, since saved tickets keep choices by position.
 - Combos have an optional onion ring swap for their side, +$2 (`rgf` fries, `rgh` hash brown, `rgp` plantains).
 - Ingredients tab: Extra on Bacon is +$2.75, on a patty +$2, on the Jalapeño Smashed patty +$5 (`extraOf` in menu.js). Other extras are free. They become priced `mods` named "EXTRA ...".
-- `posOnly` items (bacon, rice, rice + beans, 2 eggs, avocado, queso fresco, sour cream, tortilla, lime) show on the register only, and the server refuses them. Prices: the Square price plus $0.25, rounded up so the price with tax ends in 0 or 5. Bacon is $2.75 flat, as asked.
+- **Extras** is its own section on the register and tab on the website (bacon, rice, rice + beans, 2 eggs, avocado, queso fresco, sour cream, tortilla, lime). Stev's rule: only extras with a photo go in it (so no patties until there are patty photos). Prices: the Square price plus $0.25, rounded up so the price with tax ends in 0 or 5; bacon is $2.75 flat, as asked. `posOnly: true` on an item still hides it online (nothing uses it now).
 - Add-on prices are the exact amounts Stev gave, so they do not follow the 0-or-5-with-tax rule.
 - Live payment server for this menu: BUILD = '7d91e9f2'.
+
+## Dec 30, 2026: discounts and gift certificates (register only)
+- `DISCS` and `GIFTS` in index.html hold the lists. The free items follow the current menu price. Percent discounts apply first, then dollar amounts, never below $0; each percent only once. Discounts come off food before tax and never off a gift certificate being sold.
+- Order fields: `sub` = food after discounts, `disc` = [{id, name, amt}], `giftSold` = certificates sold (no tax, not in sales), `gift` = certificate money used on this order, `giftFace` = value handed in, `giftLeft` = balance printed on the receipt, `total` = what is still paid in cash or card. So sub + tax + tip + giftSold - gift = total.
+- `pay: 'free'` = discounts covered it all. `pay: 'gift'` = a certificate covered it all. A certificate line has `gift: true`; an order with only those goes straight to `done`, so the kitchen never sees it (also in the worker's `settle`).
+- An order sent earlier (phone) can redeem a certificate from Take payment. Paper only: no codes, nothing tracked.
+- Extra pupusa on the Country Combo is $4.50 (Stev, Dec 30). DoorDash prices = these prices +25%, set in Square's DoorDash settings, not here.
+- TEMPORARY (Dec 30): order.html is pinned to the menu the live payment server has (`img/menu-store.js`, `img/es-store.js`) until worker build fd7262e8 is deployed. Do not run make_store_page.py on it before then. After the deploy: run it, and delete those two files.
