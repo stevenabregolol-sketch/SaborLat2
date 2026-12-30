@@ -38,7 +38,7 @@ Go-live: **Friday Jan 1, 2027**. Square stays the card processor.
   `orders/dd-<square id>` with `source:'doordash'`, `type:'DoorDash'`, `pay:'doordash'`, `status:'new'`, so they show red in the kitchen. Canceled in Square = voided here.
   Opening `<worker>/doordash` runs one check by hand. Open staff screens also call it every 20 seconds (`askDoorDash`), and it reports when the timer last ran (`timerLastRan`). They get their own line in Sales, outside the totals. No DoorDash button on the register, on purpose.
 - `GET <worker>/` shows `build`: compare with `BUILD` in `worker/worker.js` to see if the live server is up to date.
-- Kitchen ticket colors (`kKind`): DoorDash red, to go / pickup / phone green, for here blue. The clock shows the wait: yellow over 5 min, white with red over 10.
+- Kitchen ticket colors (`kKind`): DoorDash red, to go / pickup / phone green, for here blue. The clock shows the wait: yellow over 10 min, white with red over 15.
 
 ## Payments
 - Counter: the sale is saved first as `orders/{id}` with `status:'paying'` and `sq:{state,amt,tip,at,ord}`, then the Square app opens (`square-commerce-v1://`) with `SLP:<state>` in the note.
@@ -117,3 +117,4 @@ DoorDash status and due time: the server copies Square's due time to `order.due`
 - An order sent earlier (phone) can redeem a certificate from Take payment. Paper only: no codes, nothing tracked.
 - Extra pupusa on the Country Combo is $4.50 (Stev, Dec 30). DoorDash prices = these prices +25%, set in Square's DoorDash settings, not here.
 - Kitchen screen: drinks (items and combo drink picks, shakes included) are hidden, and a combo lists its side: fries, hash brown, plantains or onion rings (`isDrink`, `drinkMod`, `kSide`). An order with only drinks does not reach the kitchen screen; it stays in Orders. DoorDash lines are matched by name.
+- Sales → "Going to the bank": worker `GET /deposits?day=` (staff only: the caller's Firebase token must be able to read `nums/`). Adds up Square payments for 7 days minus processing fees and refunds, leaves out cash and DoorDash, and lists Square's payouts. Fees Square has not posted yet are estimated (2.6% + 15¢, online 2.9% + 30¢) and marked ≈. Test: deptest checks it against the real Dec 29, 2026 deposit.

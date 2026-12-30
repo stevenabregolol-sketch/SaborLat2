@@ -133,6 +133,8 @@ body.pos .adj{font-family:"Barlow Condensed",system-ui,sans-serif;font-size:18px
 .adjg button{min-height:72px;padding:10px 14px;border:2px solid #c9d2e0;border-radius:12px;background:#fff;color:var(--ink);font:800 18px/1.15 inherit;font-family:inherit;text-align:left;display:flex;flex-direction:column;justify-content:center;gap:4px}
 .adjg button small{font-size:15px;font-weight:700;color:#1b7f3b}.adjg button.on{border-color:#1b7f3b;background:#e5f6ec}.adjg.mid button{align-items:center;text-align:center;font-size:24px}
 body.pos .ktk .ch.kside{font-size:21px !important;font-weight:800;color:#14181d;line-height:1.25}
+.dep{margin-bottom:14px}.depg{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:8px 28px}.depn{font-size:46px;font-weight:900;line-height:1.1;color:#1b7f3b}.dep h4{margin:4px 0 6px;font-size:16px}
+.dep .rcinfo{grid-template-columns:1fr auto}.dep dd{text-align:right;font-weight:800}.dept{width:100%;border-collapse:collapse;font-size:15px;margin-bottom:12px}.dept th,.dept td{padding:7px 4px;text-align:right;border-bottom:1px solid #eef2f8;white-space:nowrap}.dept th:first-child,.dept td:first-child{text-align:left}.dept .on td{background:#e5f6ec}
 .splink{display:block;margin:16px auto 0;min-height:44px;padding:0 14px;color:var(--mut);font-weight:800;text-decoration:underline;text-underline-offset:3px}
 .spback{background:#fde8e6;color:#a3221c;border-radius:12px;padding:12px 14px;font-weight:700;margin:4px 0 12px}
 .tot .big small{font-size:14px;font-weight:700}
@@ -1070,7 +1072,7 @@ body.pos .charge{grid-template-columns:1.4fr 1fr!important}
 <section id="v-kitchen" class="pad" hidden>
   <div class="kd">
     <div class="khead"><h1 data-p="Kitchen">Kitchen</h1><span class="know" id="kNow"></span><div class="kcount" id="kCount"></div><span class="sp"></span>
-      <div class="klegend"><span><i class="k-dd"></i>DoorDash</span><span><i class="k-go"></i><span data-p="To go">To go</span></span><span><i class="k-here"></i><span data-p="For here">For here</span></span><span class="kl2"><i class="ty"></i><span data-p="Over 5 min">Over 5 min</span></span><span><i class="tr"></i><span data-p="Over 10 min">Over 10 min</span></span></div>
+      <div class="klegend"><span><i class="k-dd"></i>DoorDash</span><span><i class="k-go"></i><span data-p="To go">To go</span></span><span><i class="k-here"></i><span data-p="For here">For here</span></span><span class="kl2"><i class="ty"></i><span data-p="Over 10 min">Over 10 min</span></span><span><i class="tr"></i><span data-p="Over 15 min">Over 15 min</span></span></div>
       <button class="kbtn" data-act="sndpick" id="sndBtn2">Order sound</button><button class="kbtn" data-act="kfull" id="kFull" data-p="Full screen">Full screen</button></div>
     <div class="krail" id="kRail"></div>
     <div class="kgrid" id="kGrid"></div>
@@ -1297,7 +1299,7 @@ const PES = {
   'Plays on this screen when a new order comes in. Each screen keeps its own pick, so the kitchen can be loud and the register quiet.': 'Suena en esta pantalla cuando llega una orden nueva. Cada pantalla guarda su propia opción: la cocina puede ser fuerte y la caja suave.',
   'Turn the iPad around. The customer picks a tip and pays on their side.': 'Voltea el iPad. El cliente escoge la propina y paga de su lado.', 'Show customer screen': 'Mostrar pantalla del cliente',
   'Reset': 'Reiniciar', 'No changes. Made the usual way.': 'Sin cambios. Como siempre.', 'In': 'Con', 'Lite': 'Poco', 'Side': 'Aparte', 'Only': 'Solo', 'No': 'Sin',
-  'Kitchen': 'Cocina', 'Phone order': 'Orden por teléfono', 'Over 5 min': 'Más de 5 min', 'DoorDash (not in totals)': 'DoorDash (fuera del total)', 'Over 10 min': 'Más de 10 min', 'Test sound': 'Probar sonido', 'Full screen': 'Pantalla completa', 'Exit full screen': 'Salir de pantalla completa',
+  'Kitchen': 'Cocina', 'Phone order': 'Orden por teléfono', 'Over 10 min': 'Más de 10 min', 'DoorDash (not in totals)': 'DoorDash (fuera del total)', 'Over 15 min': 'Más de 15 min', 'Test sound': 'Probar sonido', 'Full screen': 'Pantalla completa', 'Exit full screen': 'Salir de pantalla completa',
   'Due': 'Para las', 'left': 'quedan', 'late': 'tarde', 'NOW': 'YA', 'Square did not take the change for': 'Square no aceptó el cambio de', 'Change it in Square too.': 'Cámbialo también en Square.',
   'Ready for pickup': 'Listas para recoger', 'Tap one to bring it back': 'Toca una para regresarla', 'Nothing ready yet': 'Nada listo todavía', 'on the line': 'en la línea', 'new': 'nuevas', 'START': 'EMPEZAR', 'BUMP · READY': 'LISTO',
   'No orders on the line': 'No hay órdenes en la línea', 'New orders from the register, the phone and the online store show up here with a chime.': 'Las órdenes nuevas de la caja, el teléfono y la tienda en línea aparecen aquí con un timbre.',
@@ -1311,7 +1313,7 @@ const PES = {
   'Kitchen orders': 'Pedidos de cocina', 'Menu & settings': 'Menú y ajustes', 'Online ordering': 'Pedidos en línea', 'Pickup time (minutes)': 'Tiempo para recoger (minutos)', 'Sales tax %': 'Impuesto %', 'Items': 'Artículos', 'Search items': 'Buscar artículos', 'New order': 'Nueva orden',
   'MGRHELP': 'Toca el estado de un artículo para marcarlo agotado, ocultarlo en la tienda en línea o apagarlo. Los cambios se ven al instante en todas las cajas y en la tienda en línea. También puedes hacerlo desde la Caja con “Administrar artículos”, o manteniendo presionado cualquier artículo.',
   'You can look around, but saving needs edit access to this demo.': 'Puedes ver todo, pero para guardar necesitas acceso de edición a este demo.', 'Could not save. Try again.': 'No se pudo guardar. Intenta de nuevo.',
-  'Discounts': 'Descuentos', 'Gift certificate': 'Certificado de regalo', '2 Dollars Off Certificate': 'Certificado de $2', 'Certificate $5.00': 'Certificado de $5.00', 'Discount': 'Descuento', '2 Pupusas Free': '2 pupusas gratis', 'Free Cookie': 'Galleta gratis', 'Free Drink': 'Bebida gratis', 'Buy One Get One Free': 'Compra uno y llévate otro gratis', 'Employee Meal': 'Comida de empleado', 'Promo': 'Promoción',
+  'Going to the bank': 'Lo que llega al banco', 'Last 7 days': 'Últimos 7 días', 'Discounts': 'Descuentos', 'Gift certificate': 'Certificado de regalo', '2 Dollars Off Certificate': 'Certificado de $2', 'Certificate $5.00': 'Certificado de $5.00', 'Discount': 'Descuento', '2 Pupusas Free': '2 pupusas gratis', 'Free Cookie': 'Galleta gratis', 'Free Drink': 'Bebida gratis', 'Buy One Get One Free': 'Compra uno y llévate otro gratis', 'Employee Meal': 'Comida de empleado', 'Promo': 'Promoción',
   'Add food first: discounts do not apply to gift certificates': 'Agrega comida primero: los descuentos no aplican a los certificados', 'To take one off, tap its line on the order.': 'Para quitar uno, toca su línea en la orden.', 'Already on this order': 'Ya está en esta orden', 'This order is already $0.00': 'Esta orden ya está en $0.00',
   'Sell a gift certificate': 'Vender un certificado', 'Redeem a gift certificate': 'Usar un certificado', 'Remove gift certificate': 'Quitar el certificado', 'Sell': 'Vender', 'Redeem': 'Usar', 'No tax. Hand them the paper certificate.': 'Sin impuesto. Entrega el certificado de papel.', 'Keep the paper certificate.': 'Quédate con el certificado de papel.',
   'Left on the certificate': 'Queda en el certificado', 'Amount due': 'Por pagar', 'Nothing to pay': 'Nada que pagar', 'Paid with the gift certificate.': 'Pagado con el certificado de regalo.', 'The discounts cover the whole order.': 'Los descuentos cubren toda la orden.', 'Complete order': 'Completar orden', 'Gift certificate sold': 'Certificado vendido', 'No charge': 'Sin cobro', 'Gift certificate balance remaining:': 'Saldo que queda en el certificado:', 'Cards need at least $1. Take cash for this one.': 'La tarjeta necesita al menos $1. Cobra en efectivo.',
@@ -2096,7 +2098,7 @@ let P = null;
    3. Square always answers in Safari, even when the register runs from the home screen icon, and those two share nothing.
       So this app does not wait for that answer: it asks our server, which looks the payment up at Square. The server also
       checks by itself every minute, so a charged card always ends up in the kitchen. */
-const VER = 'a9fd271c';   // stamped by tools/make_store_page.py
+const VER = 'b87032d4';   // stamped by tools/make_store_page.py
 const SQ = {
   mine: new Set(),   // card sales made on this screen: Square already beeped for the card, so the order does not ring here again
   KEY: 'sabor-sq-pending', busy: false, timer: 0,
@@ -2566,6 +2568,7 @@ function renderSales() {
       <div class="kpi"><b>${money(tips)}</b><span>${p('Tips')}</span></div>
       <div class="kpi"><b>${money(tax)}</b><span>${p('Sales tax collected')}</span></div>
     </div>
+    <div id="depBox">${depHTML(sum(o => o.pay === 'cash' ? o.total : o.cashPart || 0))}</div>
     <div class="two">
       <div class="panel"><h3>${p('How people paid')}</h3>${byPay.map(([l, v, c]) => `<div class="bar"><span>${l} <span class="mut">(${c})</span></span><i class="${l === p('Online') ? 's' : ''}" style="width:${v / maxPay * 100}%"></i><b>${money(v)}</b></div>`).join('')}</div>
       <div class="panel"><h3>${p('Sales by hour')}</h3><div class="hrs">${hrs.map(([h, v]) => `<div><i style="height:${v / maxH * 100}%" title="${money(v)}"></i>${h % 12 || 12}</div>`).join('')}</div></div>
@@ -2573,6 +2576,35 @@ function renderSales() {
     <div class="panel"><h3>${p('Top sellers')}</h3>${top.length ? top.map(([nm, x]) => `<div class="bar"><span>${esc(nm)}</span><i style="width:${x.q / maxQ * 100}%"></i><b>${x.q} · ${money(x.r)}</b></div>`).join('') : `<p class="mut">${p('Nothing sold yet.')}</p>`}</div>
     ${adjRows.length ? `<div class="panel" id="adjPanel"><h3>${p('Discounts and gift certificates')}</h3><dl class="rcinfo" style="grid-template-columns:1fr auto">${adjRows.map(([a, q, v]) => `<dt>${esc(a)} (${q})</dt><dd style="text-align:right">${v}</dd>`).join('')}</dl></div>` : ''}
     <div class="panel"><h3>${p('Orders')}</h3><div class="scroll"><table class="stack"><thead><tr><th>#</th><th>${p('Time')}</th><th>${p('From')}</th><th>${p('Name')}</th><th>${p('Items')}</th><th>${p('Total')}</th><th>${p('Paid')}</th><th>${p('Status')}</th><th></th></tr></thead><tbody>${rows || `<tr><td colspan="9" class="mut">${p('No orders.')}</td></tr>`}</tbody></table></div></div>`;
+}
+/* What reaches the bank: card money minus Square's fee, from Square's own records by way of the payment server */
+async function loadDep(day) {
+  if (!db || !SQ.live() || !SQUARE.workerUrl) return;
+  const c = S.dep || (S.dep = {}), x = c[day];
+  if (x && (x.busy || Date.now() - x.at < 60e3)) return;
+  c[day] = {...x, busy: true, at: Date.now()};
+  let r = null;
+  try {
+    const u = firebase.auth().currentUser, res = await fetch(SQUARE.workerUrl.replace(/\/$/, '') + '/deposits?day=' + day, {cache: 'no-store', headers: {authorization: 'Bearer ' + await u.getIdToken()}});
+    r = await res.json(); if (!r.ok) { report('error', 'deposits ' + (r.message || r.error)); r = null; }
+  } catch (e) { report('error', 'deposits ' + (e && e.message)); }
+  c[day] = {at: Date.now(), r: r || (x && x.r) || null, bad: !r};
+  if (S.view === 'sales' && S.salesDay === day) renderSales();
+}
+function depHTML(cash) {
+  if (!db || !SQ.live() || !SQUARE.workerUrl) return '';
+  const day = S.salesDay, c = (S.dep || {})[day], wd = d => new Date(d + 'T12:00').toLocaleDateString(SL === 'es' ? 'es' : 'en-US', {weekday: 'short', month: 'short', day: 'numeric'});
+  setTimeout(() => loadDep(day), 0);
+  const top = `<h3>${p('Going to the bank')}</h3>`;
+  if (!c || !c.r) return `<div class="panel dep">${top}<p class="mut">${p(c && c.bad ? 'Could not reach Square. It will try again.' : 'Asking Square…')}</p></div>`;
+  const d = c.r.days[day], row = (a, b, k = '') => `<dt class="${k}">${a}</dt><dd class="${k}">${b}</dd>`, about = d.est ? '≈ ' : '';
+  const wk = Object.entries(c.r.days).reverse().map(([k, x]) => `<tr class="${k === day ? 'on' : ''}"><td>${wd(k)}</td><td>${money(x.cards)}</td><td>${neg(x.fee)}</td><td>${x.refunds ? neg(x.refunds) : ''}</td><td><b>${x.est ? '≈ ' : ''}${money(x.net)}</b></td></tr>`).join('');
+  return `<div class="panel dep">${top}<div class="depg">
+    <div><div class="depn">${about}${d.net < 0 ? neg(-d.net) : money(d.net)}</div><p class="mut" style="margin:0 0 8px">${p('from cards on')} ${wd(day)}, ${p("after Square's fee")}</p>
+      <dl class="rcinfo">${row(p('Card payments') + ` (${d.n})`, money(d.cards))}${row(p("Square's fee"), about + neg(d.fee))}${d.refunds ? row(p('Refunds'), neg(d.refunds)) : ''}${row(p('Cash taken (stays in the drawer)'), money(cash))}</dl>
+      <p class="note">${p('The deposit includes tips and sales tax. DoorDash pays you on its own, so it is not in here.')}${d.est ? ' ' + p('≈ means Square has not posted some fees yet.') : ''}</p></div>
+    <div><h4>${p('Last 7 days')}</h4><div class="scroll"><table class="dept"><thead><tr><th></th><th>${p('Cards')}</th><th>${p('Fee')}</th><th>${p('Refunds')}</th><th>${p('Net')}</th></tr></thead><tbody>${wk}</tbody></table></div>
+      ${c.r.sent && c.r.sent.length ? `<h4>${p('Deposits Square sent')}</h4><dl class="rcinfo">${c.r.sent.slice(0, 7).map(x => row(wd(x.day) + (x.arrives ? ` <span class="mut">· ${p('arrives')} ${wd(x.arrives)}</span>` : ''), money(x.amt))).join('')}</dl><p class="note">${p('Square closes each deposit before the day ends, so evening sales go in the next one.')}</p>` : ''}</div></div></div>`;
 }
 const payName = o => (o.gift ? p('Gift certificate') + ' ' + money(o.gift) + (o.pay === 'gift' ? '' : ' + ') : '') + (o.pay === 'gift' ? '' : payName1(o));
 const payName1 = o => o.cashPart ? p('Cash') + ' ' + money(o.cashPart) + ' + ' + p('Card') + ' ' + money(o.total - o.cashPart) : p({online: 'Online', card: 'Card', cash: 'Cash', doordash: 'DoorDash', unpaid: 'Not paid', free: 'No charge'}[o.pay] || 'Not paid');
@@ -2888,7 +2920,7 @@ const kMod = n => /^(NO|SIN)\b/i.test(n) ? 'no' : /^(ONLY|SOLO)\b/i.test(n) ? 'o
 // picks you can count (pupusas, drinks, sides) get a number on the kitchen ticket; how to cook it and special requests do not
 const kCounts = n => !/^(fried|scrambled|over (easy|medium|hard)|sunny.*|salsa on the side)$/i.test(n.trim());
 const kAge = o => Date.now() - (o.at || Date.now());
-const kCls = ms => ms < 5 * 60e3 ? 'kg' : ms < 10 * 60e3 ? 'ky' : 'kr';
+const kCls = ms => ms < 10 * 60e3 ? 'kg' : ms < 15 * 60e3 ? 'ky' : 'kr';
 const kClock = ms => { const t = Math.max(0, Math.floor(ms / 1000)); return Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'); };
 // DoorDash orders: when Square says the food is due, and how long is left
 const kDue = o => { if (!o.due || !isDD(o)) return ''; const [c, t] = kLeft(o.due); return `<span class="kdue ${c}" data-due="${o.due}"><span>${p('Due')} ${tfmt(o.due)}</span><b>${t}</b></span>`; };
