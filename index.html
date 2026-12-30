@@ -662,6 +662,33 @@ body.pos .quick button{font-family:"Barlow Condensed",system-ui,sans-serif}
 body.pos #v-menu h1,body.pos #v-menu h2{font-family:"Barlow Condensed",system-ui,sans-serif;text-transform:uppercase;letter-spacing:.03em;color:var(--pk)}
 /* ---------- kitchen screen ---------- */
 body[data-view=kitchen]{background:#0e1216}
+/* the Orders screen: dark like the kitchen, with type big enough to read across the room */
+body.pos[data-view=orders]{background:#0e1216}
+#v-orders{--mut:#aeb8c4;color:#fff}
+body.pos #v-orders .bhead h1{color:#fff}
+#v-orders #doneN{color:#ffb4ac;font-weight:800;font-size:18px}
+#v-orders #sndBtn1{background:#262d35;color:#fff}
+body.pos #v-orders .ofil button{background:#1b2128;color:#dfe5ec;box-shadow:none;font-size:19px}
+body.pos #v-orders .ofil button.on{background:var(--sun);color:#14181d}
+body.pos #v-orders .ofil button span{background:#ffffff24;color:inherit}
+body.pos #v-orders .ofil button.on span{background:#14181d;color:#fff}
+body.pos #v-orders .orow{background:#1b2128;box-shadow:none;border-left-color:#4c8dff}
+body.pos #v-orders .orow.st-new{border-left-color:var(--sun)}body.pos #v-orders .orow.st-ready{border-left-color:#35c274}
+body.pos #v-orders .orow.st-done{border-left-color:#5b6673;opacity:1;background:#151a20}
+body.pos #v-orders .orow .oh b{font-size:32px;line-height:1.1;color:#fff}
+#v-orders .who{font-size:18px;font-weight:700;color:#cdd5de}
+body.pos #v-orders .orow li{font-size:25px;line-height:1.2;font-weight:700;color:#fff}
+body.pos #v-orders .orow li>b{color:var(--sun)}
+body.pos #v-orders .orow .mods{font-size:20px;color:#cdd5de}#v-orders .orow .mods em{color:var(--sun)}
+body.pos #v-orders .orow.st-done li,body.pos #v-orders .orow.st-done .oh b{color:#c3ccd6}
+#v-orders .tag{font-size:15px;background:#2b3a55;color:#d6e4ff}#v-orders .tag.web{background:var(--sun);color:#3a2e00}#v-orders .tag.dd{background:#c62828;color:#fff}
+#v-orders .tag.call{background:#1d4a34;color:#c5f3d8}#v-orders .tag.unpaid{background:#e53935;color:#fff}#v-orders .tag.unpaid{background:#c62828}
+#v-orders .oside .amt{font-size:28px;color:#fff}
+#v-orders .del{background:#3a2022;color:#ff9d94}#v-orders .del.sure{background:#c62828;color:#fff}
+#v-orders .sseg{background:#0e1216}#v-orders .sseg button{color:#cdd5de;font-size:16px;min-height:46px;padding:0 13px}
+#v-orders .sseg button.on{background:#5b6673;color:#fff;box-shadow:none}#v-orders .sseg button.on.s-new{background:var(--sun);color:#3a2e00}#v-orders .sseg button.on.s-cooking{background:#1e62d8;color:#fff}#v-orders .sseg button.on.s-ready{background:#17803f;color:#fff}
+#v-orders .oside .btn{min-height:48px;font-size:18px}
+#v-orders .hint{background:#1b2128;border-color:#3a444f;color:#dfe5ec;font-size:19px}
 body[data-view=kitchen] .pad#v-kitchen{padding-top:14px}
 .kd{display:grid;gap:14px}
 .khead{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;color:#fff}
@@ -1006,7 +1033,7 @@ body.pos .charge{grid-template-columns:1.4fr 1fr!important}
     <a class="ut" href="#register" data-v="register" data-p="Register">Register</a>
     <a class="ut" href="#orders" data-v="orders"><span data-p="Orders">Orders</span><span class="bdg" id="bdg" hidden>0</span></a>
     <a class="ut" href="#kitchen" data-v="kitchen" data-p="Kitchen">Kitchen</a>
-    <a class="ut" href="#phone" data-v="phone" data-p="Phone order">Phone order</a>
+    <a class="ut" href="#phone" data-v="phone" data-p="Mobile">Mobile</a>
     <a class="ut" href="#sales" data-v="sales" data-p="Sales">Sales</a>
     <a class="ut" href="#menu" data-v="menu" data-p="Menu">Menu</a>
   </nav>
@@ -1292,7 +1319,7 @@ const PES = {
   'Plays on this screen when a new order comes in. Each screen keeps its own pick, so the kitchen can be loud and the register quiet.': 'Suena en esta pantalla cuando llega una orden nueva. Cada pantalla guarda su propia opción: la cocina puede ser fuerte y la caja suave.',
   'Turn the iPad around. The customer picks a tip and pays on their side.': 'Voltea el iPad. El cliente escoge la propina y paga de su lado.', 'Show customer screen': 'Mostrar pantalla del cliente',
   'Reset': 'Reiniciar', 'No changes. Made the usual way.': 'Sin cambios. Como siempre.', 'In': 'Con', 'Lite': 'Poco', 'Side': 'Aparte', 'Only': 'Solo', 'No': 'Sin',
-  'Kitchen': 'Cocina', 'Phone order': 'Orden por teléfono', 'Over 10 min': 'Más de 10 min', 'DoorDash (not in totals)': 'DoorDash (fuera del total)', 'Over 15 min': 'Más de 15 min', 'Test sound': 'Probar sonido', 'Full screen': 'Pantalla completa', 'Exit full screen': 'Salir de pantalla completa',
+  'Kitchen': 'Cocina', 'Phone order': 'Orden por teléfono', 'Mobile': 'Móvil', 'Over 10 min': 'Más de 10 min', 'DoorDash (not in totals)': 'DoorDash (fuera del total)', 'Over 15 min': 'Más de 15 min', 'Test sound': 'Probar sonido', 'Full screen': 'Pantalla completa', 'Exit full screen': 'Salir de pantalla completa',
   'Due': 'Para las', 'left': 'quedan', 'late': 'tarde', 'NOW': 'YA', 'Square did not take the change for': 'Square no aceptó el cambio de', 'Change it in Square too.': 'Cámbialo también en Square.',
   'Ready for pickup': 'Listas para recoger', 'Tap one to bring it back': 'Toca una para regresarla', 'Nothing ready yet': 'Nada listo todavía', 'on the line': 'en la línea', 'new': 'nuevas', 'START': 'EMPEZAR', 'BUMP · READY': 'LISTO',
   'No orders on the line': 'No hay órdenes en la línea', 'New orders from the register, the phone and the online store show up here with a chime.': 'Las órdenes nuevas de la caja, el teléfono y la tienda en línea aparecen aquí con un timbre.',
@@ -2091,7 +2118,7 @@ let P = null;
    3. Square always answers in Safari, even when the register runs from the home screen icon, and those two share nothing.
       So this app does not wait for that answer: it asks our server, which looks the payment up at Square. The server also
       checks by itself every minute, so a charged card always ends up in the kitchen. */
-const VER = '59de46f8';   // stamped by tools/make_store_page.py
+const VER = '2f471631';   // stamped by tools/make_store_page.py
 const SQ = {
   mine: new Set(),   // card sales made on this screen: Square already beeped for the card, so the order does not ring here again
   KEY: 'sabor-sq-pending', busy: false, timer: 0,
