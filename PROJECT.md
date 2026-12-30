@@ -116,4 +116,4 @@ DoorDash status and due time: the server copies Square's due time to `order.due`
 - `pay: 'free'` = discounts covered it all. `pay: 'gift'` = a certificate covered it all. A certificate line has `gift: true`; an order with only those goes straight to `done`, so the kitchen never sees it (also in the worker's `settle`).
 - An order sent earlier (phone) can redeem a certificate from Take payment. Paper only: no codes, nothing tracked.
 - Extra pupusa on the Country Combo is $4.50 (Stev, Dec 30). DoorDash prices = these prices +25%, set in Square's DoorDash settings, not here.
-- TEMPORARY (Dec 30): order.html is pinned to the menu the live payment server has (`img/menu-store.js`, `img/es-store.js`) until worker build fd7262e8 is deployed. Do not run make_store_page.py on it before then. After the deploy: run it, and delete those two files.
+- Kitchen screen: drinks (items and combo drink picks, shakes included) are hidden, and a combo lists its side: fries, hash brown, plantains or onion rings (`isDrink`, `drinkMod`, `kSide`). An order with only drinks does not reach the kitchen screen; it stays in Orders. DoorDash lines are matched by name.

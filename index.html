@@ -124,6 +124,7 @@ body.pos .adj{font-family:"Barlow Condensed",system-ui,sans-serif;font-size:18px
 .adjg{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .adjg button{min-height:72px;padding:10px 14px;border:2px solid #c9d2e0;border-radius:12px;background:#fff;color:var(--ink);font:800 18px/1.15 inherit;font-family:inherit;text-align:left;display:flex;flex-direction:column;justify-content:center;gap:4px}
 .adjg button small{font-size:15px;font-weight:700;color:#1b7f3b}.adjg button.on{border-color:#1b7f3b;background:#e5f6ec}.adjg.mid button{align-items:center;text-align:center;font-size:24px}
+body.pos .ktk .ch.kside{font-size:21px !important;font-weight:800;color:#14181d;line-height:1.25}
 .splink{display:block;margin:16px auto 0;min-height:44px;padding:0 14px;color:var(--mut);font-weight:800;text-decoration:underline;text-underline-offset:3px}
 .spback{background:#fde8e6;color:#a3221c;border-radius:12px;padding:12px 14px;font-weight:700;margin:4px 0 12px}
 .tot .big small{font-size:14px;font-weight:700}
@@ -2088,7 +2089,7 @@ let P = null;
    3. Square always answers in Safari, even when the register runs from the home screen icon, and those two share nothing.
       So this app does not wait for that answer: it asks our server, which looks the payment up at Square. The server also
       checks by itself every minute, so a charged card always ends up in the kitchen. */
-const VER = '724361e7';   // stamped by tools/make_store_page.py
+const VER = 'c3e8febb';   // stamped by tools/make_store_page.py
 const SQ = {
   mine: new Set(),   // card sales made on this screen: Square already beeped for the card, so the order does not ring here again
   KEY: 'sabor-sq-pending', busy: false, timer: 0,
@@ -2891,19 +2892,35 @@ function kLeft(due) {
 setInterval(() => document.querySelectorAll('.kdue').forEach(el => { const [c, t] = kLeft(Number(el.dataset.due)), b = el.lastElementChild; if (b.textContent !== t) b.textContent = t; if (el.className !== ('kdue ' + c)) el.className = 'kdue ' + c; }), 5000);
 const kName = l => M.items[l.id] && !l.custom ? iName(M.items[l.id], 'pos') : l.name;
 const kType = o => isDD(o) ? 'DOORDASH' : o.source === 'online' ? 'PICKUP' : o.callin ? 'PICKUP' : o.type === 'For here' ? 'FOR HERE' : o.type === 'To go' ? 'TO GO' : '';
+// The kitchen makes the food: drinks stay off its screen, and every combo names the side that goes with it.
+const DRINK_OPT = new Set(['sd', 'sd16', 'sdp', 'kidd', 'glc'].flatMap(g => M.groups[g].opts.map(x => x[0].toLowerCase())));
+const DRINK_RX = /horchata|cebada|\bcoke\b|coca|sprite|dr\.? ?pepper|lemonade|powerade|jarritos|mundet|fanta|sangria|soft ?drink|glass drink|kolashampan|water bottle|coffee|hot chocolate|milkshake|monster|orange juice|coconut milk|juice box/i;
+const kNorm = n => String(n || '').toLowerCase().normalize('NFD').replace(/\(.*?\)|[^a-z(]/g, '').replace('omellete', 'omelette');
+let kByName = null;
+// DoorDash lines only carry a name, so they are matched to the menu by it
+const kItem = l => M.items[l.id] || (kByName = kByName || Object.fromEntries(Object.values(M.items).map(i => [kNorm(i.name), i])))[kNorm(l.name)];
+const isDrink = l => { const it = kItem(l); return it ? it.cat === 'Drinks' : l.id !== 'custom' && DRINK_RX.test(l.name) && !/pupusa|combo|meal/i.test(l.name); };
+const drinkMod = n => { n = n.replace(/^\d+× /, '').trim(); return DRINK_OPT.has(n.toLowerCase()) || DRINK_RX.test(n); };
+const kFood = o => !(o.lines || []).length || o.lines.some(l => !l.gift && !isDrink(l));
+function kSide(l) {
+  const it = kItem(l); if (!it) return '';
+  if (l.mods.some(m => /^onion rings instead/i.test(m.name))) return 'Onion rings';
+  return it.groups.includes('rgf') || it.cat === 'Kids Menu' ? 'Fries' : it.groups.includes('rgh') ? 'Hash brown' : it.groups.includes('rgp') || it.id === 'country' ? 'Plantains' : '';
+}
 function kTicket(o) {
   const ms = kAge(o), src = isDD(o) ? '' : o.source === 'online' ? 'ONLINE' : o.callin ? 'PHONE' : 'IN STORE';
   const when = o.pickup && o.pickup !== 'ASAP' && !kDue(o) ? o.pickup : '';
   const items = o.lines.map((l, i) => {
-    if (l.gift) return '';
+    if (l.gift || isDrink(l)) return '';
     const k = o.id + ':' + i, x = S.kx.has(k);
-    const picks = l.mods.filter(m => !m.fee).map(m => {
+    const side = kSide(l), picks = l.mods.filter(m => !m.fee && !drinkMod(m.name) && !/^onion rings instead/i.test(m.name)).map(m => {
       const [, c, n] = m.name.match(/^(?:(\d+)× )?(.*)$/), t = modName(n, 'pos'), k2 = kMod(n) || kMod(t);
       return kCounts(n) && !k2 ? {n: Number(c || 1) * l.qty, t} : {t: (c ? c + '× ' : '') + t, k: k2};
     });
     const mods = (l.qty > 1 && picks.some(x => x.n) ? `<span class="ktot">${p('Total to make')}</span>` : '')
       + picks.map(x => x.n ? `<span class="ch kpk"><b>${x.n}×</b>${esc(x.t)}</span>` : `<span class="ch ${x.k}">${esc(x.t)}</span>`).join('')
-      + ingText(l).map(n => `<span class="ch ${kMod(n)}">${esc(n)}</span>`).join('');
+      + ingText(l).map(n => `<span class="ch ${kMod(n)}">${esc(n)}</span>`).join('')
+      + (side ? `<span class="ch kside">${l.qty > 1 ? l.qty + '× ' : ''}${esc(side === 'Onion rings' && SL === 'es' ? 'Aros de cebolla' : modName(side, 'pos'))}</span>` : '');
     return `<li class="${x ? 'kdone' : ''}" data-act="kx" data-k="${esc(k)}" role="button" tabindex="0" aria-pressed="${x}"><b class="q">${l.qty}</b><div><span class="kn">${esc(kName(l))}</span>${mods}${l.note ? `<span class="kno">${esc(l.note)}</span>` : ''}</div></li>`;
   }).join('');
   const go = o.status === 'new' ? `<button class="kgo" data-act="kgo" data-id="${esc(o.id)}" data-s="cooking">${p('START')}</button>`
@@ -2923,9 +2940,9 @@ function kUndo() { const hist = [...(cfg.kClearHist || [])]; if (!hist.length) r
 const kNow = () => { const t = tfmt(Date.now()), el = $('#kNow'); if (el.textContent !== t) el.textContent = t; };
 function renderKitchen() {
   kNow();
-  const line = orders.filter(o => (o.status === 'new' || o.status === 'cooking') && toCook(o)).sort((a, b) => a.at - b.at);
+  const line = orders.filter(o => (o.status === 'new' || o.status === 'cooking') && kFood(o)).sort((a, b) => a.at - b.at);
   const cut = kClearCut();
-  const allReady = orders.filter(o => o.status === 'ready' && toCook(o));
+  const allReady = orders.filter(o => o.status === 'ready' && kFood(o));
   const ready = allReady.filter(o => (o.at_ready || o.at) > cut).sort((a, b) => (a.at_ready || a.at) - (b.at_ready || b.at));
   const undoable = (cfg.kClearHist || []).length && (cfg.kClearAt || 0) > kSeven();
   const nNew = line.filter(o => o.status === 'new').length;
