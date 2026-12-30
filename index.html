@@ -1037,7 +1037,7 @@ body.pos .charge{grid-template-columns:1.4fr 1fr!important}
       </div>
       <div class="lines" id="tLines"></div>
       <div class="tfoot">
-        <div class="arow"><button class="btn quote" data-act="disc" id="tDisc" data-p="Discounts">Discounts</button><button class="btn quote" data-act="gift" id="tGift" data-p="Gift certificate">Gift certificate</button></div>
+        <div class="arow"><button class="btn quote" data-act="disc" id="tDisc" data-p="Discounts">Discounts</button><button class="btn quote" data-act="gift" id="tGift" data-p="Gift certificate ">Gift certificate</button></div>
         <div class="tot" id="tTot"></div>
         <div class="charge">
           <button class="btn cash" data-act="pay" data-m="cash" id="tCash" data-p="Cash">Cash</button>
@@ -1306,7 +1306,7 @@ const PES = {
   'Kitchen orders': 'Pedidos de cocina', 'Menu & settings': 'Menú y ajustes', 'Online ordering': 'Pedidos en línea', 'Pickup time (minutes)': 'Tiempo para recoger (minutos)', 'Sales tax %': 'Impuesto %', 'Items': 'Artículos', 'Search items': 'Buscar artículos', 'New order': 'Nueva orden',
   'MGRHELP': 'Toca el estado de un artículo para marcarlo agotado, ocultarlo en la tienda en línea o apagarlo. Los cambios se ven al instante en todas las cajas y en la tienda en línea. También puedes hacerlo desde la Caja con “Administrar artículos”, o manteniendo presionado cualquier artículo.',
   'You can look around, but saving needs edit access to this demo.': 'Puedes ver todo, pero para guardar necesitas acceso de edición a este demo.', 'Could not save. Try again.': 'No se pudo guardar. Intenta de nuevo.',
-  'Going to the bank': 'Lo que llega al banco', 'Last 7 days': 'Últimos 7 días', 'Discounts': 'Descuentos', 'Gift certificate': 'Certificado de regalo', '2 Dollars Off Certificate': 'Certificado de $2', 'Certificate $5.00': 'Certificado de $5.00', 'Discount': 'Descuento', '2 Pupusas Free': '2 pupusas gratis', 'Free Cookie': 'Galleta gratis', 'Free Drink': 'Bebida gratis', 'Buy One Get One Free': 'Compra uno y llévate otro gratis', 'Employee Meal': 'Comida de empleado', 'Promo': 'Promoción',
+  'Going to the bank': 'Lo que llega al banco', 'Last 7 days': 'Últimos 7 días', 'Discounts': 'Descuentos', 'Gift certificate ': 'Certificado', 'Gift certificate': 'Certificado de regalo', '2 Dollars Off Certificate': 'Certificado de $2', 'Certificate $5.00': 'Certificado de $5.00', 'Discount': 'Descuento', '2 Pupusas Free': '2 pupusas gratis', 'Free Cookie': 'Galleta gratis', 'Free Drink': 'Bebida gratis', 'Buy One Get One Free': 'Compra uno y llévate otro gratis', 'Employee Meal': 'Comida de empleado', 'Promo': 'Promoción',
   'Add food first: discounts do not apply to gift certificates': 'Agrega comida primero: los descuentos no aplican a los certificados', 'To take one off, tap its line on the order.': 'Para quitar uno, toca su línea en la orden.', 'Already on this order': 'Ya está en esta orden', 'This order is already $0.00': 'Esta orden ya está en $0.00',
   'Sell a gift certificate': 'Vender un certificado', 'Redeem a gift certificate': 'Usar un certificado', 'Remove gift certificate': 'Quitar el certificado', 'Sell': 'Vender', 'Redeem': 'Usar', 'No tax. Hand them the paper certificate.': 'Sin impuesto. Entrega el certificado de papel.', 'Keep the paper certificate.': 'Quédate con el certificado de papel.',
   'Left on the certificate': 'Queda en el certificado', 'Amount due': 'Por pagar', 'Nothing to pay': 'Nada que pagar', 'Paid with the gift certificate.': 'Pagado con el certificado de regalo.', 'The discounts cover the whole order.': 'Los descuentos cubren toda la orden.', 'Complete order': 'Completar orden', 'Gift certificate sold': 'Certificado vendido', 'No charge': 'Sin cobro', 'Gift certificate balance remaining:': 'Saldo que queda en el certificado:', 'Cards need at least $1. Take cash for this one.': 'La tarjeta necesita al menos $1. Cobra en efectivo.',
@@ -2091,7 +2091,7 @@ let P = null;
    3. Square always answers in Safari, even when the register runs from the home screen icon, and those two share nothing.
       So this app does not wait for that answer: it asks our server, which looks the payment up at Square. The server also
       checks by itself every minute, so a charged card always ends up in the kitchen. */
-const VER = 'b87032d4';   // stamped by tools/make_store_page.py
+const VER = '59de46f8';   // stamped by tools/make_store_page.py
 const SQ = {
   mine: new Set(),   // card sales made on this screen: Square already beeped for the card, so the order does not ring here again
   KEY: 'sabor-sq-pending', busy: false, timer: 0,
