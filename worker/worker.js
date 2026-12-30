@@ -174,7 +174,7 @@
     ['Drinks', [
       ['horchata', 'Horchata', 529, 'Sweet, creamy horchata with a touch of cinnamon.'],
       ['cebada', 'Cebada', 529, 'Traditional Salvadoran barley drink.'],
-      ['monster', 'White Monster', 376, 'Monster Energy Zero Ultra.'],
+      ['monster', 'White Monster', 450, 'Monster Energy Zero Ultra.'],
       ['coffee', 'Coffee', 325, 'Hot brewed coffee.'],
       ['hot-choc', 'Hot Chocolate', 427, 'Rich, creamy hot chocolate.'],
       ['water', 'Water Bottle', 176, 'Bottled water.'],
@@ -292,7 +292,7 @@
 })(globalThis);
 
 const MENU = globalThis.MENU;
-const BUILD = 'fd7262e8';   // changes with every build, so GET / shows which version is live
+const BUILD = 'b0c74d3b';   // changes with every build, so GET / shows which version is live
 
 const TZ = 'America/Denver';
 const json = (o, status, cors) => new Response(JSON.stringify(o), {status: status || 200, headers: {'content-type': 'application/json', ...cors}});
