@@ -1215,8 +1215,8 @@ body.pos .charge{grid-template-columns:1.4fr 1fr!important}
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
 <script src="firebase-config.js"></script>
 <script src="square-config.js?v=c6c21b9c"></script>
-<script src="menu.js?v=c29d4230"></script>
-<script src="es.js?v=95ce381e"></script>
+<script src="menu.js?v=c0c1be16"></script>
+<script src="es.js?v=1301b342"></script>
 <script>
 /* report script errors to the shared database so problems on the iPad can be checked remotely */
 window.__errs = [];
@@ -1976,7 +1976,7 @@ let P = null;
    3. Square always answers in Safari, even when the register runs from the home screen icon, and those two share nothing.
       So this app does not wait for that answer: it asks our server, which looks the payment up at Square. The server also
       checks by itself every minute, so a charged card always ends up in the kitchen. */
-const VER = '9ba312c7';   // stamped by tools/make_store_page.py
+const VER = '1efe79fc';   // stamped by tools/make_store_page.py
 const SQ = {
   mine: new Set(),   // card sales made on this screen: Square already beeped for the card, so the order does not ring here again
   KEY: 'sabor-sq-pending', busy: false, timer: 0,

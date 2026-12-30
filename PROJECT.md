@@ -88,3 +88,7 @@ DoorDash status and due time: the server copies Square's due time to `order.due`
 - A split order is `pay: 'card'` plus `cashPart` (cents). `total` is the full order with tip; the card was charged `total - cashPart`. In `sq`, `amt` is what Square charges and `cash` is the cash part, so the server can rebuild the total.
 - Sales, receipts and the monthly spreadsheet count both parts.
 - Live payment server build: 86e885a1.
+
+## Dec 29, 2026 (6 PM): prices
+- The 1% increase was undone. Every menu item is now its original price plus $0.25. Add-ons (glass bottle swap, extra pupusas, extra side, specialty flavor +$1) did not change.
+- Live payment server build: 56b396fe. Prices live in both the site and the server, so always deploy the two together: with different menus the server refuses the order (nothing is charged).
