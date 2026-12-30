@@ -100,3 +100,4 @@ DoorDash status and due time: the server copies Square's due time to `order.due`
 
 ## Dec 29, 2026 (evening): receipt view in Sales
 - Tapping an order in the Sales list (or its View button) opens `showReceipt(o)` in `#rcDlg`: the same text the printer uses (`receipt(o)`) next to the times, tip, payment and customer details. Read only. Works for past days too.
+- Kitchen screen: time of day next to the title (`kNow`), and each ticket shows the time it was ordered. The running clock on the ticket is still the wait.

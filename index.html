@@ -654,6 +654,7 @@ body[data-view=kitchen] .pad#v-kitchen{padding-top:14px}
 .kd{display:grid;gap:14px}
 .khead{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;color:#fff}
 .khead h1{font:800 34px/1 "Barlow Condensed",system-ui,sans-serif;letter-spacing:.04em;text-transform:uppercase;margin:0}
+.know{font:800 38px/1 "Barlow Condensed",system-ui,sans-serif;font-variant-numeric:tabular-nums;color:#fff;white-space:nowrap}
 .kcount{display:flex;gap:8px;flex-wrap:wrap}
 .kcount span{font:700 17px/1 "Barlow Condensed",system-ui,sans-serif;text-transform:uppercase;letter-spacing:.05em;background:#262d35;color:#dfe5ea;padding:9px 12px;border-radius:6px}
 .kcount b{color:#fff;font-size:20px;margin-right:4px}
@@ -1048,7 +1049,7 @@ body.pos .charge{grid-template-columns:1.4fr 1fr!important}
 <!-- KITCHEN -->
 <section id="v-kitchen" class="pad" hidden>
   <div class="kd">
-    <div class="khead"><h1 data-p="Kitchen">Kitchen</h1><div class="kcount" id="kCount"></div><span class="sp"></span>
+    <div class="khead"><h1 data-p="Kitchen">Kitchen</h1><span class="know" id="kNow"></span><div class="kcount" id="kCount"></div><span class="sp"></span>
       <div class="klegend"><span><i class="k-dd"></i>DoorDash</span><span><i class="k-go"></i><span data-p="To go">To go</span></span><span><i class="k-here"></i><span data-p="For here">For here</span></span><span class="kl2"><i class="ty"></i><span data-p="Over 5 min">Over 5 min</span></span><span><i class="tr"></i><span data-p="Over 10 min">Over 10 min</span></span></div>
       <button class="kbtn" data-act="sndpick" id="sndBtn2">Order sound</button><button class="kbtn" data-act="kfull" id="kFull" data-p="Full screen">Full screen</button></div>
     <div class="krail" id="kRail"></div>
@@ -1308,7 +1309,7 @@ const PES = {
   'In progress': 'En proceso', 'Completed': 'Completada', 'Active': 'Activas', 'All': 'Todas', 'Order status': 'Estado de la orden', 'order not paid': 'orden sin pagar', 'orders not paid': 'órdenes sin pagar', 'Orders': 'Órdenes',
   'New': 'Nueva', 'Cooking': 'Cocinando', 'Ready for pickup': 'Listas para recoger', 'picked up today': 'recogidas hoy', 'Received': 'Recibida', 'Ready': 'Lista',
   'HINT': '<b>No hay órdenes activas.</b> Las nuevas aparecen aquí con un sonido.',
-  'View': 'Ver', 'View receipt': 'Ver recibo', 'Date': 'Fecha', 'Order time': 'Hora de la orden', 'Paid at': 'Pagada a las', 'Ready at': 'Lista a las', 'Completed at': 'Completada a las', 'Phone': 'Teléfono', 'Paid with': 'Pagó con', 'Close': 'Cerrar',
+  'Ordered': 'Pedida', 'View': 'Ver', 'View receipt': 'Ver recibo', 'Date': 'Fecha', 'Order time': 'Hora de la orden', 'Paid at': 'Pagada a las', 'Ready at': 'Lista a las', 'Completed at': 'Completada a las', 'Phone': 'Teléfono', 'Paid with': 'Pagó con', 'Close': 'Cerrar',
   'in sales': 'en ventas', 'today': 'hoy', 'on': 'el', 'No sales yet': 'Sin ventas', 'Day': 'Día', 'Average order': 'Orden promedio', 'Tips': 'Propinas', 'Sales tax collected': 'Impuesto cobrado', 'How people paid': 'Cómo pagaron', 'Card (in store)': 'Tarjeta (en tienda)',
   'Sales by hour': 'Ventas por hora', 'Top sellers': 'Más vendidos', 'Nothing sold yet.': 'Nada vendido todavía.', 'Time': 'Hora', 'From': 'Origen', 'Name': 'Nombre', 'Paid': 'Pago', 'Status': 'Estado', 'No orders.': 'Sin órdenes.', 'Card': 'Tarjeta',
   'Taking orders': 'Recibiendo pedidos', 'Paused': 'Pausado', 'No items match.': 'Ningún artículo coincide.', 'New online order #': 'Nueva orden en línea #', 'New order #': 'Nueva orden #', ' from ': ' de ', 'a customer': 'un cliente', 'Choose 2 sides': 'Elige 2 acompañantes'
@@ -1988,7 +1989,7 @@ let P = null;
    3. Square always answers in Safari, even when the register runs from the home screen icon, and those two share nothing.
       So this app does not wait for that answer: it asks our server, which looks the payment up at Square. The server also
       checks by itself every minute, so a charged card always ends up in the kitchen. */
-const VER = '3dfd7149';   // stamped by tools/make_store_page.py
+const VER = 'bd01bdaf';   // stamped by tools/make_store_page.py
 const SQ = {
   mine: new Set(),   // card sales made on this screen: Square already beeped for the card, so the order does not ring here again
   KEY: 'sabor-sq-pending', busy: false, timer: 0,
@@ -2782,7 +2783,7 @@ function kTicket(o) {
     : `<button class="kgo bump" data-act="kgo" data-id="${esc(o.id)}" data-s="ready">${p('BUMP · READY')}</button>`;
   return `<article class="ktk k-${kKind(o)} ${kCls(ms)} ${o.status === 'new' ? 'knew' : ''} ${S.fresh.has(o.id) ? 'fresh' : ''}" data-at="${o.at}" data-hold="${esc(o.id)}" aria-label="${p('Order #')}${o.num}">
     <div class="kh"><span class="kn1">#${o.num}${kType(o) ? ' · ' + p(kType(o)) : ''}</span><span class="kt">${kClock(ms)}</span>
-      <span class="kmeta">${o.status === 'new' ? `<span class="ktag newt">${p('NEW')}</span>` : ''}${src ? `<span class="ktag">${p(src)}</span>` : ''}${o.name ? `<span>${esc(o.name)}</span>` : ''}${when ? `<span>· ${esc(p(when))}</span>` : ''}</span>${kDue(o)}</div>
+      <span class="kmeta">${o.status === 'new' ? `<span class="ktag newt">${p('NEW')}</span>` : ''}<span class="ktag">${p('Ordered')} ${tfmt(o.at)}</span>${src ? `<span class="ktag">${p(src)}</span>` : ''}${o.name ? `<span>${esc(o.name)}</span>` : ''}${when ? `<span>· ${esc(p(when))}</span>` : ''}</span>${kDue(o)}</div>
     <ul>${items}</ul>${go}</article>`;
 }
 // "Clear" hides everything on the ready rail up to now. It is saved in the settings so every kitchen screen agrees.
@@ -2791,7 +2792,10 @@ const kSeven = () => { const d = new Date(); d.setHours(7, 0, 0, 0); return Date
 const kClearCut = () => Math.max(cfg.kClearAt || 0, kSeven());
 function kClear() { const hist = (cfg.kClearAt || 0) > kSeven() ? [...(cfg.kClearHist || []), cfg.kClearAt || 0].slice(-20) : [0]; saveCfg({kClearAt: Date.now(), kClearHist: hist}); }
 function kUndo() { const hist = [...(cfg.kClearHist || [])]; if (!hist.length) return; const prev = hist.pop(); saveCfg({kClearAt: prev, kClearHist: hist}); }
+// the time of day, next to the title
+const kNow = () => { const t = tfmt(Date.now()), el = $('#kNow'); if (el.textContent !== t) el.textContent = t; };
 function renderKitchen() {
+  kNow();
   const line = orders.filter(o => o.status === 'new' || o.status === 'cooking').sort((a, b) => a.at - b.at);
   const cut = kClearCut();
   const allReady = orders.filter(o => o.status === 'ready');
@@ -2807,6 +2811,7 @@ function renderKitchen() {
 // timers tick every second without redrawing the tickets
 setInterval(() => {
   if (S.view !== 'kitchen') return;
+  kNow();
   document.querySelectorAll('#kGrid .ktk').forEach(el => {
     const ms = Date.now() - Number(el.dataset.at), c = kCls(ms);
     el.querySelector('.kt').textContent = kClock(ms);
