@@ -324,6 +324,7 @@ async function pay(b, env) {
   };
   // the browser only sends ids and choices; every price comes from the menu here
   const lines = b.cart.map(l => {
+    if ((MENU.items[l.id] || {}).posOnly) throw bad(MENU.items[l.id].name + ' is not sold online', 'sold_out', 409);
     if (gone(l.id)) throw bad((MENU.items[l.id] || {}).name + ' is sold out', 'sold_out', 409);
     const out = MENU.priceLine({id: String(l.id), qty: l.qty, picks: l.picks || {}, note: l.note});
     return out;
