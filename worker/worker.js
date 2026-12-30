@@ -292,7 +292,7 @@
 })(globalThis);
 
 const MENU = globalThis.MENU;
-const BUILD = 'b0c74d3b';   // changes with every build, so GET / shows which version is live
+const BUILD = 'fa3c9354';   // changes with every build, so GET / shows which version is live
 
 const TZ = 'America/Denver';
 const json = (o, status, cors) => new Response(JSON.stringify(o), {status: status || 200, headers: {'content-type': 'application/json', ...cors}});
@@ -301,7 +301,7 @@ export default {
   async fetch(req, env) {
     const origin = req.headers.get('origin') || '';
     const allowed = String(env.ALLOW_ORIGINS || '').split(',').map(s => s.trim()).filter(Boolean);
-    const cors = allowed.includes(origin) ? {'access-control-allow-origin': origin, 'access-control-allow-methods': 'POST, OPTIONS', 'access-control-allow-headers': 'content-type', vary: 'origin'} : {};
+    const cors = allowed.includes(origin) ? {'access-control-allow-origin': origin, 'access-control-allow-methods': 'POST, OPTIONS', 'access-control-allow-headers': 'content-type, authorization', vary: 'origin'} : {};
     if (req.method === 'OPTIONS') return new Response(null, {status: 204, headers: cors});
     const url = new URL(req.url);
     if (req.method === 'GET' && url.pathname === '/') return json({ok: true, env: env.SQUARE_ENV || 'sandbox', build: BUILD}, 200, cors);
@@ -323,6 +323,12 @@ export default {
       if (!cors['access-control-allow-origin']) return json({error: 'origin_not_allowed'}, 403, cors);
       try { return json(await settle(env, url.searchParams.get('state') || '', {txn: url.searchParams.get('txn') || '', fail: url.searchParams.get('fail') || ''}), 200, cors); }
       catch (e) { console.error('settle', e); return json({ok: false, error: e.code || 'failed'}, e.status || 500, cors); }
+    }
+    // Sales tab: card money after Square's fee, for signed-in staff only
+    if (req.method === 'GET' && url.pathname === '/deposits') {
+      if (!cors['access-control-allow-origin']) return json({error: 'origin_not_allowed'}, 403, cors);
+      try { await staffOnly(req, env); return json(await deposits(env, url.searchParams.get('day') || ''), 200, {...cors, 'cache-control': 'no-store'}); }
+      catch (e) { console.error('deposits', e); return json({ok: false, error: e.code || 'failed', message: String(e.message || e).slice(0, 160)}, e.status || 500, cors); }
     }
     // Star CloudPRNT: the receipt printer asks here every few seconds for tickets the POS queued
     // printer health check: when the printer last asked for tickets and how many are waiting (no ticket contents)
@@ -372,6 +378,44 @@ async function recentOrders(env) {
   const j = await r.json();
   if (!r.ok) throw bad(((j.errors && j.errors[0]) || {}).detail || 'Square order search failed', 'square_error', 502);
   return j.orders || [];
+}
+/* ---------- what reaches the bank (Sales tab) ----------
+   Card money per day minus Square's fee and refunds, from Square's own records, plus the deposits Square sent.
+   Cash and DoorDash never go through a Square deposit, so they are left out. */
+async function staffOnly(req, env) {
+  const t = (req.headers.get('authorization') || '').replace(/^Bearer /, '');
+  if (!/^[\w-]+\.[\w-]+\.[\w-]+$/.test(t)) throw bad('Sign in first', 'sign_in', 401);
+  // the database rules decide who is staff: only a signed-in staff account can read nums/
+  const r = await fetch(`https://firestore.googleapis.com/v1/projects/${JSON.parse(env.FB_SA).project_id}/databases/(default)/documents/nums/${localDay(Date.now())}`, {headers: {authorization: 'Bearer ' + t}});
+  if (r.status !== 200 && r.status !== 404) throw bad('Sign in first', 'sign_in', 401);
+}
+const dayStart = day => { for (const h of ['06', '07', '05', '08']) { const t = Date.parse(day + 'T' + h + ':00:00Z'); if (localDay(t) === day && localDay(t - 1) !== day) return t; } throw bad('Bad day', 'bad_day', 400); };
+const addDay = (day, n) => new Date(Date.parse(day + 'T12:00:00Z') + n * 864e5).toISOString().slice(0, 10);
+async function sqAll(env, path, key, q) {
+  const out = []; let cursor = '';
+  for (let i = 0; i < 12; i++) {
+    const r = await fetch(sqBase(env) + path + '?' + new URLSearchParams({location_id: env.SQUARE_LOCATION, limit: '100', sort_order: 'ASC', ...q, ...(cursor ? {cursor} : {})}), {headers: {authorization: 'Bearer ' + env.SQUARE_TOKEN, 'square-version': '2025-01-23'}});
+    const j = await r.json(); if (!r.ok) throw bad(((j.errors && j.errors[0]) || {}).detail || 'Square did not answer', 'square_error', 502);
+    out.push(...(j[key] || [])); cursor = j.cursor; if (!cursor) return out;
+  }
+  throw bad('Too many payments to add up', 'too_many', 502);   // never show a total that is missing some
+}
+async function deposits(env, day) {
+  if (!/^20\d\d-\d\d-\d\d$/.test(day)) throw bad('Bad day', 'bad_day', 400);
+  const first = addDay(day, -6), q = {begin_time: new Date(dayStart(first)).toISOString(), end_time: new Date(dayStart(addDay(day, 1)) - 1).toISOString()};
+  const [pays, refs, outs] = await Promise.all([sqAll(env, '/v2/payments', 'payments', q), sqAll(env, '/v2/refunds', 'refunds', q), sqAll(env, '/v2/payouts', 'payouts', q).catch(e => { console.error('payouts', e); return null; })]);
+  const days = {}; for (let i = 0; i < 7; i++) days[addDay(first, i)] = {n: 0, cards: 0, tips: 0, fee: 0, est: 0, refunds: 0, net: 0};
+  const cashy = t => t === 'CASH' || t === 'EXTERNAL';
+  for (const p of pays) {
+    const d = days[localDay(Date.parse(p.created_at))]; if (!d || p.status !== 'COMPLETED' || cashy(p.source_type)) continue;
+    const all = cents(p.total_money), fees = p.processing_fee || [], online = p.card_details && p.card_details.entry_method === 'ON_FILE' || /ECOMMERCE|ONLINE/.test((p.application_details && p.application_details.square_product) || '');
+    d.n++; d.cards += all; d.tips += cents(p.tip_money);
+    if (fees.length) d.fee += fees.reduce((a, f) => a + cents(f.amount_money), 0);
+    else { d.est++; d.fee += online ? Math.round(all * 0.029) + 30 : Math.round(all * 0.026) + 15; }   // Square fills in the fee a little after the sale
+  }
+  for (const x of refs) { const d = days[localDay(Date.parse(x.created_at))]; if (d && !/FAILED|REJECTED/.test(x.status) && !cashy(x.destination_type)) d.refunds += cents(x.amount_money); }
+  for (const d of Object.values(days)) d.net = d.cards - d.fee - d.refunds;
+  return {ok: true, day, days, sent: outs && outs.filter(x => x.status !== 'FAILED').map(x => ({day: localDay(Date.parse(x.created_at)), amt: cents(x.amount_money), arrives: x.arrival_date || ''})).reverse()};
 }
 const ddDone = new Map();
 let ddShape = null;   // what Square sent for the newest DoorDash order (times and states only, nothing about the customer)
