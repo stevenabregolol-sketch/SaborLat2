@@ -1,6 +1,6 @@
 /* Spanish text for the online store. Kitchen tickets and the register stay in English. */
 window.MENU_ES = {
-  sections: {'Pupusas': 'Pupusas', 'Breakfast': 'Desayunos', 'Breakfast Combos': 'Combos de Desayuno', 'Burgers & More': 'Hamburguesas y Más', 'Lunch Combos': 'Combos de Almuerzo', 'Plates & Soup': 'Platos y Sopa', 'Sides & Sweets': 'Acompañantes y Postres', 'Drinks': 'Bebidas', 'Kids Menu': 'Menú para Niños',
+  sections: {'Pupusas': 'Pupusas', 'Breakfast': 'Desayunos', 'Breakfast Combos': 'Combos de Desayuno', 'Burgers & More': 'Hamburguesas y Más', 'Lunch Combos': 'Combos de Almuerzo', 'Plates & Soup': 'Platos y Sopa', 'Sides & Sweets': 'Acompañantes y Postres', 'Desserts': 'Postres', 'Drinks': 'Bebidas', 'Kids Menu': 'Menú para Niños',
     'Pupusa Bundles': 'Paquetes de Pupusas', 'Breakfast Platters': 'Platos de Desayuno', 'Burgers & Entrees': 'Hamburguesas y Más', 'Plates': 'Platos', 'Soup': 'Sopa', 'Sides': 'Acompañantes', 'Sweets': 'Postres', 'Snacks': 'Snacks'},
   groups: {f1: 'Sabor de pupusa', f2: 'Elige tus pupusas', f2c: 'Elige tus pupusas', f2z: 'Elige 2 pupusas (cualquier sabor)', f6: 'Elige 6 pupusas', meat: 'Carne', side2: 'Elige tus acompañantes', ssal: 'Salsa', cook: 'Sabor de galleta',
     sd: 'Refresco', sdp: 'Refresco', kidd: 'Bebida para niños', sd16: 'Bebida (16 oz)', glc: 'Bebida de vidrio', gls: 'Sabor de soda', coco: 'Sabor del agua de coco', eggs: 'Huevos', caf: 'Cambios'},

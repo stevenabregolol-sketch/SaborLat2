@@ -1204,8 +1204,8 @@ body.pos .charge{grid-template-columns:1.4fr 1fr!important}
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
 <script src="firebase-config.js"></script>
 <script src="square-config.js?v=c6c21b9c"></script>
-<script src="menu.js?v=f8a645c7"></script>
-<script src="es.js?v=da6945f3"></script>
+<script src="menu.js?v=c29d4230"></script>
+<script src="es.js?v=95ce381e"></script>
 <script>
 /* report script errors to the shared database so problems on the iPad can be checked remotely */
 window.__errs = [];
@@ -1904,8 +1904,9 @@ let P = null;
    3. Square always answers in Safari, even when the register runs from the home screen icon, and those two share nothing.
       So this app does not wait for that answer: it asks our server, which looks the payment up at Square. The server also
       checks by itself every minute, so a charged card always ends up in the kitchen. */
-const VER = '233dfb41';   // stamped by tools/make_store_page.py
+const VER = '4ca43d93';   // stamped by tools/make_store_page.py
 const SQ = {
+  mine: new Set(),   // card sales made on this screen: Square already beeped for the card, so the order does not ring here again
   KEY: 'sabor-sq-pending', busy: false, timer: 0,
   // with Square set up, never fake an approval: every card sale goes through the Square app
   live: () => !!(window.SQUARE && SQUARE.appId),
@@ -1925,7 +1926,7 @@ const SQ = {
       else await addOrder({...saleOrder('card'), id, num, status: 'paying', sq});
     } catch { SQ.busy = false; CUST.cancel(); toast(p('Could not save. Nothing was charged. Try again.')); return; }
     if (!P) { SQ.busy = false; return; }
-    P.num = num;
+    P.num = num; SQ.mine.add(id);
     try { localStorage.setItem(SQ.KEY, JSON.stringify({state: sq.state, id, num, at: sq.at, P: {...P, timer: 0}, cart: S.cart, type: S.type, name: $('#tName').value, view: S.view})); } catch {}
     const data = {amount_money: {amount: String(total), currency_code: 'USD'}, callback_url: location.origin + location.pathname,
       client_id: SQUARE.appId, version: '1.3', state: sq.state, notes: 'Sabor Latino #' + num + ' SLP:' + sq.state,
@@ -1960,7 +1961,7 @@ const SQ = {
   },
   async finish(d, r) {
     if (SQ.last === d.state) return;
-    SQ.last = d.state; SQ.drop(); try { localStorage.setItem('sabor-sq-done', d.state); } catch {}
+    SQ.last = d.state; SQ.mine.add(d.id); SQ.drop(); try { localStorage.setItem('sabor-sq-done', d.state); } catch {}
     SQ.restore(d);
     const was = P.ord, sale = was ? {...was} : saleOrder('card');
     const o = {...sale, id: d.id, num: d.num, pay: 'card', tip: r.tip, total: r.total, sqTxn: r.txn};
@@ -2011,6 +2012,7 @@ const SQ = {
   },
   // Square's answer in a browser that did not send it: the register is the home screen app. Pass it on and point back there.
   async landing(r) {
+    SQ.away = true;   // this page only shows Square's answer: the register app does the ringing
     // customers are looking at this screen: it speaks to them, with one small line for staff
     const ok = r.status === 'ok', el = $('#sqLand');
     if (ok) CUST.landed(); else { el.hidden = false; el.classList.add('bad'); el.innerHTML = '<div><i>!</i><h1>The card was not charged</h1><p>Please try again with our staff.</p><p lang="es">No se cobró la tarjeta. Intente de nuevo con nuestro personal.</p><small>Staff: go back to the Sabor Latino app</small></div>'; }
@@ -2397,8 +2399,7 @@ function renderStore() {
   applyLang();
   renderStoreHead();
   const feats = M.featured.filter(f => onWeb(f.id));
-  const secs = M.sections.map((s, i) => ({s, i, subs: s.subs.map(c => ({c, ids: c.items.filter(onWeb)})).filter(x => x.ids.length)})).filter(x => x.subs.length)
-    .sort((a, b) => (a.s.name === 'Kids Menu' ? 5.5 : a.i) - (b.s.name === 'Kids Menu' ? 5.5 : b.i));
+  const secs = M.webSections.map((s, i) => ({s, i, subs: s.subs.map(c => ({c, ids: c.items.filter(onWeb)})).filter(x => x.ids.length)})).filter(x => x.subs.length);
   const tabs = [...(feats.length ? [['f', t('featured')]] : []), ...secs.map(x => [String(x.i), sName(x.s.name, 'web')])];
   $('#oChips').innerHTML = tabs.map(([i, n], k) => `<button class="ut ${k === 0 ? 'on' : ''}" data-act="ocat" data-i="${i}">${esc(n)}</button>`).join('');
   const feat = feats.length ? `<section class="osec" id="sec-f" data-i="f"><h2 class="dsp">${esc(t('featured'))}</h2><div class="fgrid">${feats.map(featCard).join('')}</div></section>` : '';
@@ -2579,7 +2580,7 @@ function playSound(id) {
     else [0, 1.1].forEach(r => { note(1319, T + r, .9, BELL, 'triangle', .012); note(1568, T + r + .14, .9, BELL, 'triangle', .012); note(2093, T + r + .28, .95, BELL, 'triangle', .012); });
   } catch {}
 }
-function chime() { if (actx) playSound(curSound()); }
+function chime() { if (actx && !SQ.away) playSound(curSound()); }
 function sndLabel() { const x = SOUNDS.find(v => v.id === curSound()) || SOUNDS[0]; return p('Order sound') + ': ' + x[SL === 'es' ? 'es' : 'en'][0]; }
 function renderSnd() {
   const cur = curSound(), L = SL === 'es' ? 'es' : 'en';
@@ -2591,13 +2592,13 @@ function renderSnd() {
   ['#sndBtn1', '#sndBtn2'].forEach(k => { const b = $(k); if (b) b.textContent = sndLabel(); });
 }
 function onOrders() {
-  let newWeb = null;
+  let newWeb = null, ring = false;
   for (const o of orders) {
-    if (!seen.has(o.id)) { seen.add(o.id); if (primed && o.status !== 'void') { newWeb = o; S.fresh.add(o.id); setTimeout(() => S.fresh.delete(o.id), 6000); } }
+    if (!seen.has(o.id)) { seen.add(o.id); if (primed && o.status !== 'void') { newWeb = o; if (!SQ.mine.has(o.id)) ring = true; S.fresh.add(o.id); setTimeout(() => S.fresh.delete(o.id), 6000); } }
   }
   primed = true;
   // ring on every staff screen for every new order (online, register or call-in); customer pages stay quiet
-  if (newWeb && S.view !== 'order') { chime(); toast(p(newWeb.source === 'online' ? 'New online order #' : 'New order #') + newWeb.num + (newWeb.name ? ' · ' + newWeb.name : '')); }
+  if (newWeb && S.view !== 'order') { if (ring) chime(); toast(p(newWeb.source === 'online' ? 'New online order #' : 'New order #') + newWeb.num + (newWeb.name ? ' · ' + newWeb.name : '')); }
   const open = orders.filter(o => o.status === 'new' || o.status === 'cooking').length;
   $('#bdg').hidden = !open; $('#bdg').textContent = open;
   if (S.view === 'orders') renderBoard();
