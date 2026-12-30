@@ -790,6 +790,7 @@ body.phone #phHead{grid-column:1/-1}
 .pill.no{background:#c62828}.pill.extra{background:#2e7d32}.pill.lite{background:#b26a00}.pill.side{background:#6a1b9a}.pill.only{background:#1565c0}.pill.plain{background:#8d5a00}
 .inggrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,196px),1fr));gap:8px}
 .ingk{border:2px solid #cfd6dd;border-radius:8px;background:#fff;display:flex;flex-direction:column;overflow:hidden}
+.ingm button{text-align:center}.ingm button small{display:block;font-size:12px;margin-top:2px;letter-spacing:0;color:inherit !important}
 .ingtg{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:10px;text-align:left;border:0;background:none;padding:10px;min-height:58px;cursor:pointer;color:#14181d}
 .ingtg b{font:800 19px/1.05 "Barlow Condensed",system-ui,sans-serif;text-transform:uppercase;letter-spacing:.01em}
 .ingtg small{display:block;font:700 13px/1 "Barlow Condensed",system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#2e7d32;margin-top:3px}
@@ -1234,8 +1235,8 @@ body.pos .charge{grid-template-columns:1.4fr 1fr!important}
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
 <script src="firebase-config.js"></script>
 <script src="square-config.js?v=c6c21b9c"></script>
-<script src="menu.js?v=dde9d033"></script>
-<script src="es.js?v=1e6ae209"></script>
+<script src="menu.js?v=c41c9b1b"></script>
+<script src="es.js?v=81090248"></script>
 <script>
 /* report script errors to the shared database so problems on the iPad can be checked remotely */
 window.__errs = [];
@@ -1346,7 +1347,7 @@ const roomFor = (cart, id, key) => id in stock ? stock[id] - cart.reduce((a, l) 
 const lowMsg = (target, id) => toast(target === 'pos' ? M.items[id].name + ': ' + (stock[id] ? leftTxt(stock[id]) : p('Sold out')) : stock[id] ? t('lowMax', iName(M.items[id], 'web'), stock[id]) : t('soldOut', iName(M.items[id], 'web')));
 const isSold = id => { const k = stKey(id); return k === 'sold' || k === 'today' || stock[id] === 0; };
 const onReg = id => stKey(id) !== 'off';
-const onWeb = id => { const k = stKey(id); return k !== 'web' && k !== 'off'; };
+const onWeb = id => { if (M.items[id].posOnly) return false; const k = stKey(id); return k !== 'web' && k !== 'off'; };
 
 /* ---------- language (online store only; staff screens stay English) ---------- */
 let LANG = null;
@@ -1617,7 +1618,7 @@ async function exportMonth() {
 
 /* ---------- carts ---------- */
 const sig = l => l.id + '|' + JSON.stringify(l.picks) + '|' + l.note + '|' + JSON.stringify(l.ing || {});
-const TABN = {f1: ['Flavor', 'Sabor'], f2: ['Flavors', 'Sabores'], f2c: ['Flavors', 'Sabores'], f2z: ['Flavors', 'Sabores'], f6: ['Flavors', 'Sabores'], sd: ['Drink', 'Bebida'], sdp: ['Drink', 'Bebida'], kidd: ['Drink', 'Bebida'], sd16: ['Drink', 'Bebida'], glc: ['Drink', 'Bebida'],
+const TABN = {f1: ['Flavor', 'Sabor'], f2: ['Flavors', 'Sabores'], f2c: ['Flavors', 'Sabores'], f2z: ['Flavors', 'Sabores'], f6: ['Flavors', 'Sabores'], sd: ['Drink', 'Bebida'], sdp: ['Drink', 'Bebida'], kidd: ['Drink', 'Bebida'], sd16: ['Drink', 'Bebida'], glc: ['Drink', 'Bebida'], rgf: ['Rings', 'Aros'], rgh: ['Rings', 'Aros'], rgp: ['Rings', 'Aros'],
   gls: ['Flavor', 'Sabor'], coco: ['Flavor', 'Sabor'], cook: ['Flavor', 'Sabor'], eggs: ['Eggs', 'Huevos'], meat: ['Protein', 'Proteína'], side2: ['Sides', 'Acompañantes'], ssal: ['Salsa', 'Salsa'], caf: ['Changes', 'Cambios']};
 const tabName = g => (TABN[g] || [M.groups[g].label, ES.groups[g]])[SL === 'es' ? 1 : 0];
 document.querySelector('#custDlg .pad10').innerHTML = ['1','2','3','4','5','6','7','8','9','C','0','⌫'].map(k => `<button data-act="ckey" data-k="${k}" class="${k === 'C' ? 'k-c' : ''}" aria-label="${k === '⌫' ? 'Delete' : k === 'C' ? 'Clear' : k}">${k}</button>`).join('');
@@ -1681,9 +1682,11 @@ function ingList(it) {
   return base.desc.replace(/\.$/, '').split(/,\s*|\s+&\s+/).map(x => x.trim()).filter(x => x && !/\bor\b|\bsides?\b|\bwith\b|\bchoice\b/i.test(x));
 }
 const ING_W = {no: 'NO', only: 'ONLY', extra: 'EXTRA', lite: 'LITE', side: 'SIDE'}, ING_WES = {no: 'SIN', only: 'SOLO', extra: 'EXTRA', lite: 'POCO', side: 'APARTE'};
+// paid extras already show as a priced choice on the line, so they are not listed a second time
+const paidIng = l => Object.entries(l.ing || {}).filter(([n, k]) => { const x = k === 'extra' && M.extraOf(l.id, n); return !(x && (l.mods || []).some(m => m.name === x.name)); });
 const ingText = (l, tg) => {
   if (web(tg)) return webNo(l).map(n => (LANG === 'es' ? 'Sin ' : 'No ') + ingLow(ingW(n)));
-  const e = Object.entries(l.ing || {}).concat(webNo(l).map(n => [n, 'no'])), es = SL === 'es';
+  const e = paidIng(l).concat(webNo(l).map(n => [n, 'no'])), es = SL === 'es';
   return (e.some(([, k]) => k === 'plain') ? [es ? 'SENCILLA' : 'PLAIN'] : []).concat(e.filter(([, k]) => k !== 'plain').map(([n, k]) => (es ? ING_WES : ING_W)[k] + ' ' + ingN(n)));
 };
 const ingW = n => LANG === 'es' && ING_ES[n] ? ING_ES[n] : n;   // ingredient name in the customer's language
@@ -1712,6 +1715,7 @@ function priceLoose(raw) {
     M.extraMod(g, count).forEach(m => { unit += m.price; mods.push(m); });
     if (g.n && count < g.n) missing.push(gid);
   }
+  M.ingMods(raw).forEach(m => { unit += m.price; mods.push(m); });
   return {id: it.id, name: it.name, qty, unit, total: unit * qty, mods, note: String(raw.note || '').slice(0, 140), picks, missing};
 }
 const missingOf = l => l.missing && l.missing.length ? l.missing : [];
@@ -1797,7 +1801,7 @@ function dlgCountP(picks, gid) { return Object.values(picks[gid] || {}).reduce((
 // register: every change is saved to the ticket line right away
 function posSync() {
   const i = S.cart.findIndex(l => l.key === D.editKey); if (i < 0) return;
-  S.cart[i] = {...priceLoose({id: D.it.id, qty: D.qty, picks: D.picks, note: $('#iNote').value.trim()}), key: D.editKey, ing: {...D.ing}};
+  S.cart[i] = {...priceLoose({id: D.it.id, qty: D.qty, picks: D.picks, note: $('#iNote').value.trim(), ing: D.ing}), key: D.editKey, ing: {...D.ing}};
   renderCarts();
 }
 // after a pick: move to the next tab that still needs a choice; close when everything is filled
@@ -1812,6 +1816,7 @@ function dlgUnit() {
   let u = D.it.price;
   for (const gid of D.it.groups) M.groups[gid].opts.forEach(([, up], i) => { u += up * ((D.picks[gid] || {})[i] || 0); });
   for (const gid of D.it.groups) M.extraMod(M.groups[gid], dlgCount(gid)).forEach(m => { u += m.price; });
+  if (D.target === 'pos') M.ingMods({id: D.it.id, ing: D.ing}).forEach(m => { u += m.price; });
   return u;
 }
 const moreHint = (g, w) => (w ? LANG === 'es' : SL === 'es') ? `Incluye ${g.n}. Toca + para agregar más, +${money(g.extra)} c/u.` : `${g.n} included. Tap + to add more, +${money(g.extra)} each.`;
@@ -1836,7 +1841,7 @@ function renderItemDlg() {
       <div class="inggrid">` + D.ings.map((n, i) => { const k = D.ing[n] || '';
         const lab = k === 'no' ? p('No') : k ? W[k] : p('In');
         return `<div class="ingk ${k}"><button class="ingtg" data-act="ingtog" data-i="${i}" aria-pressed="${k !== 'no'}"><span class="sw" aria-hidden="true"></span><span><b>${esc(ingN(n))}</b><small>${esc(lab)}</small></span>${ingImg(n)}</button>
-          <div class="ingm">${MODS.map(([m, l]) => `<button class="${m} ${k === m ? 'on' : ''}" data-act="ingt" data-i="${i}" data-m="${m}" aria-pressed="${k === m}" ${k === 'no' ? 'tabindex="-1"' : ''}>${p(l)}</button>`).join('')}</div></div>`; }).join('') + `</div>`;
+          <div class="ingm">${MODS.map(([m, l]) => `<button class="${m} ${k === m ? 'on' : ''}" data-act="ingt" data-i="${i}" data-m="${m}" aria-pressed="${k === m}" ${k === 'no' ? 'tabindex="-1"' : ''}>${p(l)}${m === 'extra' && M.extraOf(D.it.id, n) ? `<small>+${money(M.extraOf(D.it.id, n).price)}</small>` : ''}</button>`).join('')}</div></div>`; }).join('') + `</div>`;
   } else
   $('#iGroups').innerHTML = tabs + D.it.groups.filter((gid, i) => !pos || i === D.tab).map(gid => {
     const g = M.groups[gid], c = dlgCount(gid), pk = D.picks[gid] || {};
@@ -1996,7 +2001,7 @@ let P = null;
    3. Square always answers in Safari, even when the register runs from the home screen icon, and those two share nothing.
       So this app does not wait for that answer: it asks our server, which looks the payment up at Square. The server also
       checks by itself every minute, so a charged card always ends up in the kitchen. */
-const VER = 'bd01bdaf';   // stamped by tools/make_store_page.py
+const VER = '4b62fa99';   // stamped by tools/make_store_page.py
 const SQ = {
   mine: new Set(),   // card sales made on this screen: Square already beeped for the card, so the order does not ring here again
   KEY: 'sabor-sq-pending', busy: false, timer: 0,
@@ -2938,7 +2943,7 @@ const CUST = (() => {
   function items() {
     const lines = P.ord ? P.ord.lines : S.cart;
     return lines.map(l => {
-      const ing = Object.entries(l.ing || {}).map(([n, k]) => k === 'plain' ? (L === 'es' ? 'SENCILLA' : 'PLAIN') : (L === 'es' ? ING_WES[k] + ' ' + (ING_ES[n] || n) : ING_W[k] + ' ' + n));
+      const ing = paidIng(l).map(([n, k]) => k === 'plain' ? (L === 'es' ? 'SENCILLA' : 'PLAIN') : (L === 'es' ? ING_WES[k] + ' ' + (ING_ES[n] || n) : ING_W[k] + ' ' + n));
       const extra = (l.mods || []).map(m => m.name).concat(ing).join(', ');
       return `<div class="r"><span class="q">${l.qty}</span><span>${esc(l.name)}</span><span>${money(l.total)}</span>${extra ? `<small>${esc(extra)}</small>` : ''}</div>`;
     }).join('');

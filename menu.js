@@ -13,12 +13,16 @@
   const glassPop = ['Jarritos Mango', 'Jarritos Tamarind', 'Jarritos Pineapple', 'Jarritos Mandarin', 'Jarritos Mexican Cola', 'Mundet Apple', 'Sangria'].map(n => [n, GLASS_UP, 'g']);
   const soft = [['Coke', 0], ['Diet Coke', 0], ['Sprite', 0], ['Dr Pepper', 0], ['Lemonade', 0], ['Powerade', 0], ['Horchata instead', 350], ['Cebada instead', 350]];
 
+  // Milkshake as the drink of any combo. Kept at the end of each list so saved tickets keep their choices.
+  const SHAKE_UP = 350;
+  const shakes = [['Banana milkshake instead', SHAKE_UP], ['Strawberry milkshake instead', SHAKE_UP]];
+
   // extra = price of each pick past n (these groups have no fixed limit, only a sanity cap)
   // Modifier groups. n = how many picks the guest must make (counts can repeat).
   const groups = {
     f1:   { label: 'Pupusa flavor', n: 1, opts: flav(SPECIAL) },
     f2:   { label: 'Choose your pupusas', n: 2, extra: 450, cap: 40, opts: flav(SPECIAL) },
-    f2c:  { label: 'Choose your pupusas', n: 2, extra: 350, cap: 40, opts: flav(0) },
+    f2c:  { label: 'Choose your pupusas', n: 2, extra: 450, cap: 40, opts: flav(0) },
     f2z:  { label: 'Choose 2 pupusas (any flavor)', n: 2, opts: flav(0) },
     f6:   { label: 'Choose 6 pupusas', n: 6, opts: flav(70) },
     meat: { label: 'Meat', n: 1, opts: [['Chicken', 0], ['Carne asada', 0]] },
@@ -26,11 +30,15 @@
     ssal: { label: 'Salsa', n: 0, max: 1, opts: [['Salsa on the side', 0]] },   // only when they ask for it
     cook: { label: 'Cookie flavor', n: 1, opts: [['Red Velvet', 0], ['Triple Chocolate', 0], ['Peanut', 0], ['Choco Chip', 0], ['Oatmeal', 0], ['Marshmallow', 0]] },
     // Drinks: same choices and upcharges as the Square menu.
-    sd:   { label: 'Soft drink', n: 1, opts: [...soft, ['Glass Coke instead', GLASS_UP, 'g'], ['Glass Dr Pepper instead', GLASS_UP, 'g'], ...glassPop, ['Glass Fanta instead', GLASS_UP, 'g']] },   // combos
+    sd:   { label: 'Soft drink', n: 1, opts: [...soft, ['Glass Coke instead', GLASS_UP, 'g'], ['Glass Dr Pepper instead', GLASS_UP, 'g'], ...glassPop, ['Glass Fanta instead', GLASS_UP, 'g'], ...shakes] },   // combos
     kidd: { label: 'Kids drink', n: 1, opts: [...soft.slice(0, 6), ['Hi-C juice box', 0], ['Orange juice', 200]] },   // included with every kids meal
     sdp:  { label: 'Soft drink', n: 1, opts: soft },   // a soft drink on its own
-    sd16: { label: 'Drink (16 oz)', n: 1, opts: [['Coke', 0], ['Diet Coke', 0], ['Sprite', 0], ['Blue Powerade', 0], ['Lemonade', 0], ['Dr Pepper', 0], ['Glass Coke instead', GLASS_UP, 'g'], ['Glass Dr Pepper instead', GLASS_UP, 'g'], ['Glass Fanta instead', GLASS_UP, 'g'], ['Horchata instead', 350], ['Cebada instead', 350], ...glassPop] },
-    glc:  { label: 'Glass drink', n: 1, opts: [['Glass Coke', 0], ['Glass Dr Pepper', 0], ['Jarritos Mandarin', 0], ['Jarritos Mango', 0], ['Jarritos Pineapple', 0], ['Jarritos Tamarind', 0], ['Jarritos Mexican Cola', 0], ['Mundet Apple', 0], ['Glass Fanta', 0], ['Sangria', 0]] },
+    sd16: { label: 'Drink (16 oz)', n: 1, opts: [['Coke', 0], ['Diet Coke', 0], ['Sprite', 0], ['Blue Powerade', 0], ['Lemonade', 0], ['Dr Pepper', 0], ['Glass Coke instead', GLASS_UP, 'g'], ['Glass Dr Pepper instead', GLASS_UP, 'g'], ['Glass Fanta instead', GLASS_UP, 'g'], ['Horchata instead', 350], ['Cebada instead', 350], ...glassPop, ...shakes] },
+    // onion rings in place of the side that comes with a combo
+    rgf:  { label: 'Side upgrade', n: 0, max: 1, opts: [['Onion rings instead of fries', 200]] },
+    rgh:  { label: 'Side upgrade', n: 0, max: 1, opts: [['Onion rings instead of hash brown', 200]] },
+    rgp:  { label: 'Side upgrade', n: 0, max: 1, opts: [['Onion rings instead of plantains', 200]] },
+    glc:  { label: 'Glass drink', n: 1, opts: [['Glass Coke', 0], ['Glass Dr Pepper', 0], ['Jarritos Mandarin', 0], ['Jarritos Mango', 0], ['Jarritos Pineapple', 0], ['Jarritos Tamarind', 0], ['Jarritos Mexican Cola', 0], ['Mundet Apple', 0], ['Glass Fanta', 0], ['Sangria', 0], ...shakes] },
     gls:  { label: 'Soda flavor', n: 1, opts: [['Coke', 0], ['Dr Pepper', 0], ['Jarritos Mango', 0], ['Jarritos Tamarind', 0], ['Sangria', 0], ['Jarritos Pineapple', 0], ['Jarritos Mandarin', 0], ['Jarritos Mexican Cola', 0], ['Mundet Apple', 0], ['Fanta', 0]] },
     coco: { label: 'Coconut milk flavor', n: 0, max: 1, opts: [['Coconut', 0], ['Mango', 0], ['Strawberry', 0]] },
     eggs: { label: 'Eggs', n: 1, opts: [['Fried', 0], ['Scrambled', 0], ['Over easy', 0], ['Over medium', 0], ['Over hard', 0]] },
@@ -53,15 +61,15 @@
       ['mega', 'Mega Burrito', 724, 'Burrito tortilla, bacon, 2 scrambled eggs, house potatoes, shredded cheese.']
     ]],
     ['Breakfast Combos', [
-      ['mega-c', 'Mega Burrito Combo', 1128, 'Mega Burrito with a hash brown and a drink.', ['sd']],
-      ['croissant-c', 'Breakfast Croissant Combo', 1030, 'Breakfast Croissant with a hash brown and a drink.', ['sd16']],
-      ['steak-om-c', 'Steak Omelette Combo', 1726, 'Steak Omelette with a hash brown and a drink.', ['sd']],
-      ['mush-om-c', 'Mushroom Omelette Combo', 1327, 'Mushroom Omelette with a hash brown and a drink.', ['sd16']],
-      ['sup-om-c', 'Supreme Omelette Combo', 1425, 'Supreme Omelette with a hash brown and a drink.', ['sd']],
-      ['full-bk-c', 'Full Breakfast Combo', 1179, 'Full Breakfast Sandwich with a hash brown and a drink.', ['sd']],
-      ['muffin-c', 'English Muffin Combo', 626, 'English Muffin sandwich with a hash brown and a drink.', ['sd']],
-      ['bk-burger-c', 'Breakfast Burger Combo', 1077, 'Breakfast Burger with a hash brown and a drink.', ['sd']],
-      ['bagel-c', 'BagelMania Combo', 1077, 'BagelMania with a hash brown and a drink.', ['sd']]
+      ['mega-c', 'Mega Burrito Combo', 1128, 'Mega Burrito with a hash brown and a drink.', ['rgh', 'sd']],
+      ['croissant-c', 'Breakfast Croissant Combo', 1030, 'Breakfast Croissant with a hash brown and a drink.', ['rgh', 'sd16']],
+      ['steak-om-c', 'Steak Omelette Combo', 1726, 'Steak Omelette with a hash brown and a drink.', ['rgh', 'sd']],
+      ['mush-om-c', 'Mushroom Omelette Combo', 1327, 'Mushroom Omelette with a hash brown and a drink.', ['rgh', 'sd16']],
+      ['sup-om-c', 'Supreme Omelette Combo', 1425, 'Supreme Omelette with a hash brown and a drink.', ['rgh', 'sd']],
+      ['full-bk-c', 'Full Breakfast Combo', 1179, 'Full Breakfast Sandwich with a hash brown and a drink.', ['rgh', 'sd']],
+      ['muffin-c', 'English Muffin Combo', 626, 'English Muffin sandwich with a hash brown and a drink.', ['rgh', 'sd']],
+      ['bk-burger-c', 'Breakfast Burger Combo', 1077, 'Breakfast Burger with a hash brown and a drink.', ['rgh', 'sd']],
+      ['bagel-c', 'BagelMania Combo', 1077, 'BagelMania with a hash brown and a drink.', ['rgh', 'sd']]
     ]],
     ['Breakfast Platters', [
       ['tipico', 'Típico', 1476, 'Refried beans, plantains, 2 eggs, bacon, sour cream, handmade tortilla.', ['eggs']],
@@ -74,7 +82,7 @@
       ['pupusa', 'Pupusa', 478, 'One handmade pupusa with curtido and salsa. Revuelta $4.78, specialty flavors $5.78.', ['f1']],
       ['pup-meal', 'Pupusa Meal', 1225, '2 revuelta pupusas with curtido and salsa, and a soft drink. Other flavors +$1 each. Add more pupusas for $4.50 each.', ['f2', 'sd']],
       ['two-horch', '2 Pupusas + Horchata', 1378, 'Two handmade pupusas (any flavor) with curtido and salsa, plus a horchata.', ['f2z']],
-      ['country', 'Country Combo', 1578, '2 pupusas (any flavor), 3 plantains, salsa, curtido and a glass-bottle drink. Add more pupusas for $3.50 each.', ['f2c', 'glc']]
+      ['country', 'Country Combo', 1578, '2 pupusas (any flavor), 3 plantains, salsa, curtido and a glass-bottle drink. Add more pupusas for $4.50 each.', ['f2c', 'glc']]
     ]],
     ['Pupusa Bundles', [
       ['half-doz', 'Half Dozen Pupusas', 2125, 'Six handmade pupusas with a bigger curtido and salsa. Mix and match your fillings.', ['f6']],
@@ -91,13 +99,13 @@
       ['jalapeno', 'Jalapeño Smashed (1/2 lb)', 1401, 'Half-pound smashed patty with grilled jalapeños, grilled onions, bacon, melted pepper jack and jalapeño sauce.']
     ]],
     ['Lunch Combos', [
-      ['chick-sw-c', 'Chicken Sandwich Combo', 1327, 'With fries and a drink.', ['sd']],
-      ['bbq-c', 'BBQ Crunch Combo', 1225, 'With fries and a drink.', ['sd']],
-      ['house-bur-c', 'House Burrito Combo', 1624, 'Your choice of meat, with fries and a drink.', ['meat', 'sd']],
-      ['sabor-c', 'Saborburger Combo', 1030, 'With fries and a drink.', ['sd']],
-      ['double-c', 'Double Sabor Combo', 1225, 'With fries and a drink.', ['sd']],
-      ['baleada-c', 'Baleada Burrito Combo', 1327, 'With plantains and a drink.', ['sd']],
-      ['jalapeno-c', 'Jalapeño Smashed Combo', 2000, 'The new half-pound Jalapeño Smashed with fries and a drink.', ['sd']]
+      ['chick-sw-c', 'Chicken Sandwich Combo', 1327, 'With fries and a drink.', ['rgf', 'sd']],
+      ['bbq-c', 'BBQ Crunch Combo', 1225, 'With fries and a drink.', ['rgf', 'sd']],
+      ['house-bur-c', 'House Burrito Combo', 1624, 'Your choice of meat, with fries and a drink.', ['meat', 'rgf', 'sd']],
+      ['sabor-c', 'Saborburger Combo', 1030, 'With fries and a drink.', ['rgf', 'sd']],
+      ['double-c', 'Double Sabor Combo', 1225, 'With fries and a drink.', ['rgf', 'sd']],
+      ['baleada-c', 'Baleada Burrito Combo', 1327, 'With plantains and a drink.', ['rgp', 'sd']],
+      ['jalapeno-c', 'Jalapeño Smashed Combo', 2000, 'The new half-pound Jalapeño Smashed with fries and a drink.', ['rgf', 'sd']]
     ]],
     ['Plates', [
       ['asada-fries', 'Carne Asada Fries', 1824, 'Fries, ribeye steak, pinto beans, shredded cheese, pico de gallo, sour cream, ranch, avocado.', ['caf']],
@@ -126,7 +134,17 @@
       ['beans', 'Beans', 376, 'Side of beans.'],
       ['side-salad', 'Side Salad', 506, 'Fresh side salad with dressing.'],
       ['curtido', 'Curtido (4 oz)', 125, 'Extra cup of curtido, the tangy cabbage slaw for pupusas.'],
-      ['salsa', 'Pupusa Salsa (4 oz)', 278, 'Extra cup of our red pupusa salsa.']
+      ['salsa', 'Pupusa Salsa (4 oz)', 278, 'Extra cup of our red pupusa salsa.'],
+      // register only (see posOnly): the rest of the Sides/Extra list from Square
+      ['bacon', 'Bacon (2 slices)', 275, 'Side of bacon.'],
+      ['rice', 'Rice', 376, 'Side of rice.'],
+      ['rice-beans', 'Rice + Beans (Mix)', 376, 'Side of rice and beans, mixed.'],
+      ['eggs2', '2 Eggs', 325, 'Side of 2 eggs.', ['eggs']],
+      ['avocado', 'Avocado', 325, 'Side of avocado.'],
+      ['queso', 'Queso Fresco', 325, 'Side of queso fresco.'],
+      ['sour-cream', 'Sour Cream (2 oz)', 232, 'Cup of sour cream.'],
+      ['tortilla', 'Tortilla', 125, 'One handmade tortilla.'],
+      ['lime', 'Extra Lime / Lemon', 79, 'Extra lime or lemon.']
     ]],
     ['Sweets', [
       ['chocoflan', 'Chocoflan', 478, 'Chocolate cake topped with creamy caramel flan.'],
@@ -168,6 +186,18 @@
     items: list.map(([id, n, price, desc, g]) => (items[id] = { id, name: n, price, desc, cat: name, groups: g || [] }).id)
   }));
 
+  // Sold at the register only: the online store hides these and the server refuses them.
+  const posOnly = { bacon: 'bacon', rice: 'rice', 'rice-beans': 'ricebeans', eggs2: 'eggs', avocado: 'avocado', queso: 'queso', 'sour-cream': 'sourcream', tortilla: 'tortilla', lime: 'lime' };
+  for (const id in posOnly) Object.assign(items[id], { posOnly: true, img: 'img/ing/' + posOnly[id] + '.jpg' });
+
+  // Paid extras from the register's Ingredients tab: line.ing = {ingredient: 'extra'}. Extras not listed here are free.
+  function extraOf(id, name) {
+    if (name === 'Bacon') return { name: 'EXTRA Bacon', price: 275 };
+    if (name === 'Patty' || name === 'Patties' || name === 'Beef patty') return /^jalapeno/.test(id) ? { name: 'EXTRA Smashed patty', price: 500 } : { name: 'EXTRA Patty', price: 200 };
+    return null;
+  }
+  const ingMods = line => Object.keys(line.ing || {}).filter(n => line.ing[n] === 'extra').map(n => extraOf(line.id, n)).filter(Boolean);
+
   // Picks past the included ones. fee marks a price line: the kitchen skips it, since the flavor counts already include these.
   const extraPicks = (g, count) => g.extra && count > g.n ? count - g.n : 0;
   const extraMod = (g, count) => { const x = extraPicks(g, count); return x ? [{ name: x + '× ' + (g.xname || 'Extra pupusa'), price: g.extra * x, fee: true }] : []; };
@@ -191,6 +221,7 @@
       extraMod(g, count).forEach(m => { unit += m.price; mods.push(m); });
       if (g.n ? (count < g.n || count > (g.extra ? g.cap : g.n)) : count > g.max || Object.values(pk).some(c => c > 1)) throw new Error(it.name + ': ' + g.label + ' needs ' + (g.n || 'up to ' + g.max));
     }
+    ingMods(line).forEach(m => { unit += m.price; mods.push(m); });
     const note = String(line.note || '').slice(0, 140);
     return { id: it.id, name: it.name, qty, unit, total: unit * qty, mods, note, picks: line.picks || {} };
   }
@@ -240,7 +271,7 @@
     cutoff: 10,   // online orders stop this many minutes before closing
     hours: { 0: [8, 17], 1: [8, 20], 2: [8, 20], 3: [8, 20], 4: [8, 20], 5: [8, 20], 6: [8, 20] },
     defaults: { taxRate: 7.75, prepMin: 20, online: true, soldOut: { 'apple-pie': true, 'sweet-bread': true } },
-    groups, categories, items, priceLine, extraMod
+    groups, categories, items, priceLine, extraMod, extraOf, ingMods
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = M; else root.MENU = M;
 })(this);

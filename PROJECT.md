@@ -32,7 +32,7 @@ Go-live: **Friday Jan 1, 2027**. Square stays the card processor.
 
 - Ingredients taken off by online customers live in the line's `picks._no`, e.g. `{Tomato: 1}` (POS lines use `ing`). `priceLine()` ignores it and the
   worker saves `picks` untouched, so keep passing `picks` through. `ingText()` turns both into the kitchen's NO tags.
-- Menu groups with `extra` are open-ended: `n` picks are included and each one past that costs `extra` (Pupusa Meal $4.50, Country $3.50). They add a `{fee:true}`
+- Menu groups with `extra` are open-ended: `n` picks are included and each one past that costs `extra` (Pupusa Meal $4.50, Country $4.50 since Dec 30, 2026). They add a `{fee:true}`
   price line to `mods`, which kitchen and order screens skip. A `'g'` third value on a drink option marks a glass bottle.
 - **DoorDash:** already connected inside Square. The worker's `scheduled()` (Cloudflare cron, every minute) searches Square for orders whose source is DoorDash and saves them as
   `orders/dd-<square id>` with `source:'doordash'`, `type:'DoorDash'`, `pay:'doordash'`, `status:'new'`, so they show red in the kitchen. Canceled in Square = voided here.
@@ -101,3 +101,11 @@ DoorDash status and due time: the server copies Square's due time to `order.due`
 ## Dec 29, 2026 (evening): receipt view in Sales
 - Tapping an order in the Sales list (or its View button) opens `showReceipt(o)` in `#rcDlg`: the same text the printer uses (`receipt(o)`) next to the times, tip, payment and customer details. Read only. Works for past days too.
 - Kitchen screen: time of day next to the title (`kNow`), and each ticket shows the time it was ordered. The running clock on the ticket is still the wait.
+
+## Dec 30, 2026: extras, shakes, onion rings, register-only sides
+- Combo drinks (`sd`, `sd16`, `glc`): banana or strawberry milkshake for +$3.50. New choices go at the END of a list, since saved tickets keep choices by position.
+- Combos have an optional onion ring swap for their side, +$2 (`rgf` fries, `rgh` hash brown, `rgp` plantains).
+- Ingredients tab: Extra on Bacon is +$2.75, on a patty +$2, on the Jalapeño Smashed patty +$5 (`extraOf` in menu.js). Other extras are free. They become priced `mods` named "EXTRA ...".
+- `posOnly` items (bacon, rice, rice + beans, 2 eggs, avocado, queso fresco, sour cream, tortilla, lime) show on the register only, and the server refuses them. Prices: the Square price plus $0.25, rounded up so the price with tax ends in 0 or 5. Bacon is $2.75 flat, as asked.
+- Add-on prices are the exact amounts Stev gave, so they do not follow the 0-or-5-with-tax rule.
+- Live payment server for this menu: BUILD = '7d91e9f2'.
