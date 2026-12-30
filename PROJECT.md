@@ -92,3 +92,8 @@ DoorDash status and due time: the server copies Square's due time to `order.due`
 ## Dec 29, 2026 (6 PM): prices
 - The 1% increase was undone. Every menu item is now its original price plus $0.25. Add-ons (glass bottle swap, extra pupusas, extra side, specialty flavor +$1) did not change.
 - Live payment server build: 56b396fe. Prices live in both the site and the server, so always deploy the two together: with different menus the server refuses the order (nothing is charged).
+
+## Dec 29, 2026 (6:30 PM): prices end in 0 or 5 with tax
+- Each menu item was raised by the fewest cents (0 to 7) so that price + 7.75% tax ends in 0 or 5. When adding or changing a price, keep that: `(p + Math.round(p * 7.75 / 100)) % 5 === 0`. A new tax rate means redoing every price.
+- It holds for one item at a time. Orders with several items or add-ons are taxed on the subtotal, so their totals can end in other digits.
+- Live payment server build: ef188a31.

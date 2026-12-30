@@ -37,7 +37,7 @@ window.MENU_ES = {
     'canadian': ['Plato Canadiense', '2 pancakes con crema batida y caramelo, tocino, 2 huevos al gusto, papas de la casa con queso.'],
     'steak-bk': ['Desayuno con Carne', 'Ribeye, 2 huevos al gusto, papas de la casa con queso, pan tostado. Salsa si la pides.'],
     'plantain-pl': ['Plato de Plátanos', '6 plátanos, frijoles pintos, crema.'],
-    'pupusa': ['Pupusa', 'Una pupusa hecha a mano con curtido y salsa. Revuelta $4.75, sabores especiales $5.75.'],
+    'pupusa': ['Pupusa', 'Una pupusa hecha a mano con curtido y salsa. Revuelta $4.78, sabores especiales $5.78.'],
     'pup-meal': ['Comida de Pupusas', '2 pupusas revueltas con curtido y salsa, y un refresco. Otros sabores +$1 c/u. Agrega más pupusas por $4.50 c/u.'],
     'two-horch': ['2 Pupusas + Horchata', 'Dos pupusas hechas a mano (cualquier sabor) con curtido y salsa, y una horchata.'],
     'country': ['Country Combo', '2 pupusas (cualquier sabor), 3 plátanos, salsa, curtido y una bebida de vidrio. Agrega más pupusas por $3.50 c/u.'],
