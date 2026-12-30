@@ -97,3 +97,6 @@ DoorDash status and due time: the server copies Square's due time to `order.due`
 - Each menu item was raised by the fewest cents (0 to 7) so that price + 7.75% tax ends in 0 or 5. When adding or changing a price, keep that: `(p + Math.round(p * 7.75 / 100)) % 5 === 0`. A new tax rate means redoing every price.
 - It holds for one item at a time. Orders with several items or add-ons are taxed on the subtotal, so their totals can end in other digits.
 - Live payment server build: ef188a31.
+
+## Dec 29, 2026 (evening): receipt view in Sales
+- Tapping an order in the Sales list (or its View button) opens `showReceipt(o)` in `#rcDlg`: the same text the printer uses (`receipt(o)`) next to the times, tip, payment and customer details. Read only. Works for past days too.

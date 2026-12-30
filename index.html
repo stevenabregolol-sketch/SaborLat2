@@ -372,6 +372,19 @@ th,td{text-align:left;padding:10px 8px;border-bottom:1px solid #eef2f8}
 th{font-size:13px;color:var(--mut)}
 @media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;color:var(--mut)}.stack td:empty{display:none}}
 
+#sales tr[data-act]{cursor:pointer}
+#sales tr[data-act]:active{background:var(--b50)}
+@media(hover:hover){#sales tr[data-act]:hover{background:var(--b50)}}
+#sales .rowb{display:flex;gap:8px;justify-content:flex-end}
+.rcinfo{display:grid;grid-template-columns:auto minmax(0,1fr);align-content:start;margin:0;font-size:16px}
+.rcinfo dt,.rcinfo dd{margin:0;padding:8px 0;border-bottom:1px solid #eef2f8}
+#rcBody{display:grid;grid-auto-rows:max-content;gap:18px}
+#rcBody .rcw{margin:0}
+@media(min-width:760px){#rcDlg{width:min(860px,94vw);max-width:none}#rcBody{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:start}}
+.rcinfo dt{padding-right:16px;color:var(--mut);font-weight:700}
+.rcinfo dd{text-align:right;font-weight:800;overflow-wrap:anywhere}
+#rcDlg .df .btn{flex:1;min-height:56px}
+
 /* ---------- menu manager ---------- */
 .mm{padding-block:18px 30px;display:grid;gap:14px}
 .sets{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
@@ -1179,6 +1192,11 @@ body.pos .charge{grid-template-columns:1.4fr 1fr!important}
 </dialog>
 
 <!-- cart dialog (store) -->
+<dialog id="rcDlg" aria-labelledby="rcT">
+  <div class="dh"><h2 class="dsp" id="rcT">Order</h2><button class="x" data-close="rcDlg" aria-label="Close">×</button></div>
+  <div class="db" id="rcBody"></div>
+  <div class="df"><button class="btn sun" id="rcPrint" data-act="sprint" data-p="Print ticket">Print ticket</button><button class="btn ghost" data-close="rcDlg" data-p="Close">Close</button></div>
+</dialog>
 <dialog id="holdDlg">
   <div class="dh"><h2 class="dsp" id="holdT">Order</h2><button class="x" data-close="holdDlg" aria-label="Close">×</button></div>
   <div class="db"><button class="btn sun" data-act="holdprint" id="holdPrint">Print ticket</button><button class="btn ghost" data-close="holdDlg" data-p="Cancel">Cancel</button></div>
@@ -1290,6 +1308,7 @@ const PES = {
   'In progress': 'En proceso', 'Completed': 'Completada', 'Active': 'Activas', 'All': 'Todas', 'Order status': 'Estado de la orden', 'order not paid': 'orden sin pagar', 'orders not paid': 'órdenes sin pagar', 'Orders': 'Órdenes',
   'New': 'Nueva', 'Cooking': 'Cocinando', 'Ready for pickup': 'Listas para recoger', 'picked up today': 'recogidas hoy', 'Received': 'Recibida', 'Ready': 'Lista',
   'HINT': '<b>No hay órdenes activas.</b> Las nuevas aparecen aquí con un sonido.',
+  'View': 'Ver', 'View receipt': 'Ver recibo', 'Date': 'Fecha', 'Order time': 'Hora de la orden', 'Paid at': 'Pagada a las', 'Ready at': 'Lista a las', 'Completed at': 'Completada a las', 'Phone': 'Teléfono', 'Paid with': 'Pagó con', 'Close': 'Cerrar',
   'in sales': 'en ventas', 'today': 'hoy', 'on': 'el', 'No sales yet': 'Sin ventas', 'Day': 'Día', 'Average order': 'Orden promedio', 'Tips': 'Propinas', 'Sales tax collected': 'Impuesto cobrado', 'How people paid': 'Cómo pagaron', 'Card (in store)': 'Tarjeta (en tienda)',
   'Sales by hour': 'Ventas por hora', 'Top sellers': 'Más vendidos', 'Nothing sold yet.': 'Nada vendido todavía.', 'Time': 'Hora', 'From': 'Origen', 'Name': 'Nombre', 'Paid': 'Pago', 'Status': 'Estado', 'No orders.': 'Sin órdenes.', 'Card': 'Tarjeta',
   'Taking orders': 'Recibiendo pedidos', 'Paused': 'Pausado', 'No items match.': 'Ningún artículo coincide.', 'New online order #': 'Nueva orden en línea #', 'New order #': 'Nueva orden #', ' from ': ' de ', 'a customer': 'un cliente', 'Choose 2 sides': 'Elige 2 acompañantes'
@@ -1969,7 +1988,7 @@ let P = null;
    3. Square always answers in Safari, even when the register runs from the home screen icon, and those two share nothing.
       So this app does not wait for that answer: it asks our server, which looks the payment up at Square. The server also
       checks by itself every minute, so a charged card always ends up in the kitchen. */
-const VER = '69ca7144';   // stamped by tools/make_store_page.py
+const VER = '3dfd7149';   // stamped by tools/make_store_page.py
 const SQ = {
   mine: new Set(),   // card sales made on this screen: Square already beeped for the card, so the order does not ring here again
   KEY: 'sabor-sq-pending', busy: false, timer: 0,
@@ -2404,7 +2423,7 @@ function renderSales() {
   const hrs = []; for (let h = 8; h < 20; h++) hrs.push([h, list.filter(o => new Date(o.at).getHours() === h).reduce((a, o) => a + o.sub, 0)]);
   const maxH = Math.max(1, ...hrs.map(x => x[1]));
   const when = isToday ? p('today') : p('on') + ' ' + new Date(S.salesDay + 'T12:00').toLocaleDateString(SL === 'es' ? 'es' : [], {month: 'short', day: 'numeric'});
-  const rows = [...all].sort((a, b) => b.at - a.at).map(o => `<tr><td>#${o.num}</td><td>${tfmt(o.at)}</td><td>${p(srcName(o))}</td><td>${esc(o.name)}</td><td>${o.lines.reduce((a, l) => a + l.qty, 0)}</td><td>${money(o.total)}</td><td>${o.cashPart ? p('Cash + card') : p({online: 'Online', card: 'Card', cash: 'Cash', doordash: 'DoorDash', unpaid: 'Not paid'}[o.pay])}</td><td>${p(ST_NAME[o.status])}</td><td><button class="btn ghost sm" data-act="sprint" data-id="${esc(o.id)}" aria-label="${p('Print ticket')} #${o.num}">${p('Print')}</button></td></tr>`).join('');
+  const rows = [...all].sort((a, b) => b.at - a.at).map(o => `<tr data-act="sview" data-id="${esc(o.id)}"><td>#${o.num}</td><td>${tfmt(o.at)}</td><td>${p(srcName(o))}</td><td>${esc(o.name)}</td><td>${o.lines.reduce((a, l) => a + l.qty, 0)}</td><td>${money(o.total)}</td><td>${o.cashPart ? p('Cash + card') : p({online: 'Online', card: 'Card', cash: 'Cash', doordash: 'DoorDash', unpaid: 'Not paid'}[o.pay])}</td><td>${p(ST_NAME[o.status])}</td><td><div class="rowb"><button class="btn pri sm" data-act="sview" data-id="${esc(o.id)}" aria-label="${p('View receipt')} #${o.num}">${p('View')}</button><button class="btn ghost sm" data-act="sprint" data-id="${esc(o.id)}" aria-label="${p('Print ticket')} #${o.num}">${p('Print')}</button></div></td></tr>`).join('');
   $('#sales').innerHTML = `
     <div class="sh"><h1 class="dsp">${n ? money(net) + ' ' + p('in sales') + ' ' + when : p('No sales yet') + ' ' + when}</h1>
       <div style="display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap"><div><label class="l" for="sDay" style="margin-top:0">${p('Day')}</label><input class="f" type="date" id="sDay" value="${S.salesDay}" max="${today()}"></div><button class="btn ghost" id="sExport" data-act="sexport" style="min-height:48px">${p('Download month (spreadsheet)')}</button></div></div>
@@ -2420,6 +2439,21 @@ function renderSales() {
     </div>
     <div class="panel"><h3>${p('Top sellers')}</h3>${top.length ? top.map(([nm, x]) => `<div class="bar"><span>${esc(nm)}</span><i style="width:${x.q / maxQ * 100}%"></i><b>${x.q} · ${money(x.r)}</b></div>`).join('') : `<p class="mut">${p('Nothing sold yet.')}</p>`}</div>
     <div class="panel"><h3>${p('Orders')}</h3><div class="scroll"><table class="stack"><thead><tr><th>#</th><th>${p('Time')}</th><th>${p('From')}</th><th>${p('Name')}</th><th>${p('Items')}</th><th>${p('Total')}</th><th>${p('Paid')}</th><th>${p('Status')}</th><th></th></tr></thead><tbody>${rows || `<tr><td colspan="9" class="mut">${p('No orders.')}</td></tr>`}</tbody></table></div></div>`;
+}
+const payName = o => o.cashPart ? p('Cash') + ' ' + money(o.cashPart) + ' + ' + p('Card') + ' ' + money(o.total - o.cashPart) : p({online: 'Online', card: 'Card', cash: 'Cash', doordash: 'DoorDash', unpaid: 'Not paid'}[o.pay] || 'Not paid');
+// the order's details plus the same receipt the printer makes; opened from the Sales list
+function showReceipt(o) {
+  const day = new Date(o.at).toLocaleDateString(SL === 'es' ? 'es' : [], {weekday: 'short', month: 'short', day: 'numeric', year: 'numeric'});
+  const info = [['Date', day], ['Order time', tfmt(o.at)], ['Paid at', o.paidAt && tfmt(o.paidAt)], ['Ready at', o.at_ready && tfmt(o.at_ready)], ['Completed at', o.status === 'done' && o.at_done && tfmt(o.at_done)],
+    ['From', [...new Set([p(srcName(o)), o.type && p(o.type)])].filter(Boolean).join(' · ')], ['Name', o.name], ['Phone', o.phone], ['Pickup', o.pickup && p(o.pickup)], ['Status', p(ST_NAME[o.status] || o.status)],
+    ['Paid with', payName(o)], ['Tip', o.tip ? money(o.tip) + (o.sub ? ' (' + Math.round(o.tip / o.sub * 100) + '%)' : '') : p('No tip')], ['Total', money(o.total)]];
+  $('#rcT').textContent = p('Order #') + o.num;
+  $('#rcBody').innerHTML = `<div class="rcw"><img class="rlogo" src="img/receipt-logo.png?v=2" alt="Sabor Latino"><pre class="rc"></pre></div>
+    <dl class="rcinfo">${info.filter(x => x[1]).map(([k, v]) => `<dt>${p(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>`;
+  $('#rcBody pre').textContent = receipt(o).trimEnd();
+  $('#rcPrint').dataset.id = o.id;
+  if (!$('#rcDlg').open) $('#rcDlg').showModal();
+  $('#rcBody').scrollTop = 0;
 }
 async function loadSalesDay(day) {
   S.salesDay = day; S.salesOther = null;
@@ -3125,6 +3159,7 @@ document.addEventListener('click', e => {
   else if (a === 'kclear') kClear();
   else if (a === 'kundo') kUndo();
   else if (a === 'sprint') { const o = orders.concat(S.salesOther || []).find(x => x.id === ds.id); if (o) printTicket(o); }
+  else if (a === 'sview') { const o = orders.concat(S.salesOther || []).find(x => x.id === ds.id); if (o) showReceipt(o); }
   else if (a === 'holdprint') { const o = orders.find(x => x.id === S.holdId); $('#holdDlg').close(); if (o) printTicket(o); }
   else if (a === 'sexport') exportMonth();
   else if (a === 'sndpick') { renderSnd(); $('#sndDlg').showModal(); }
