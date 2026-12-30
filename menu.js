@@ -162,7 +162,7 @@
     ['Drinks', [
       ['horchata', 'Horchata', 529, 'Sweet, creamy horchata with a touch of cinnamon.'],
       ['cebada', 'Cebada', 529, 'Traditional Salvadoran barley drink.'],
-      ['monster', 'White Monster', 376, 'Monster Energy Zero Ultra.'],
+      ['monster', 'White Monster', 450, 'Monster Energy Zero Ultra.'],
       ['coffee', 'Coffee', 325, 'Hot brewed coffee.'],
       ['hot-choc', 'Hot Chocolate', 427, 'Rich, creamy hot chocolate.'],
       ['water', 'Water Bottle', 176, 'Bottled water.'],
