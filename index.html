@@ -113,6 +113,12 @@ label.l{display:block;font-weight:800;font-size:14px;margin:14px 0 6px}
 .st-on{background:#e5f6ec;color:var(--ok)}
 .st-today,.st-sold{background:#fde8e6;color:var(--red)}
 .st-web{background:#fff1bf;color:#6b5400}
+.st-low{background:#ffd23f;color:#3d2f00}
+.stlow{display:flex;gap:10px;align-items:center;margin:-2px 0 12px;padding:0 2px}
+.stlow button{text-align:center;padding:0;min-width:56px;min-height:56px;border-radius:14px;border:2px solid var(--line);font-size:26px;font-weight:900;background:#fff}
+.stlow b{min-width:58px;text-align:center;font-size:30px;font-variant-numeric:tabular-nums}
+.stlow button.go{flex:1;background:var(--blue);border-color:var(--blue);color:#fff;font-size:17px}
+.lowt{font-style:normal;font-size:13px;font-weight:900;border-radius:99px;padding:2px 9px;background:#ffd23f;color:#3d2f00;white-space:nowrap}
 .st-off{background:#e3e7ef;color:#4b5568}
 .it{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 .it.offt{border-style:dashed;opacity:.55}
@@ -268,7 +274,7 @@ pre.rc{background:#fffdf5;border:1px dashed #e6dcb8;border-radius:12px;padding:1
 .sto b{display:block;font-size:16.5px}
 .sto span{color:var(--mut);font-size:14px}
 .sto.on{border-color:var(--blue);background:var(--b50)}
-.d-on{background:var(--ok)}.d-today,.d-sold{background:var(--red)}.d-web{background:var(--sun)}.d-off{background:#98a2b8}
+.d-on{background:var(--ok)}.d-today,.d-sold{background:var(--red)}.d-web{background:var(--sun)}.d-low{background:#ffb300}.d-off{background:#98a2b8}
 .stp{min-height:44px;min-width:140px;border-radius:99px;font-weight:900;font-size:14px;padding:0 14px;text-align:center;flex:none}
 
 /* language picker */
@@ -547,6 +553,7 @@ body.pos .it .code{position:absolute;top:0;left:0;z-index:1;background:var(--c);
 body.pos .it .opts{top:4px;right:4px;border-radius:4px;background:var(--pk);color:#fff;border:0;text-transform:uppercase;font:700 11.5px/1.5 "Barlow Condensed",system-ui,sans-serif;letter-spacing:.07em}
 body.pos .it .new.sm{z-index:2}
 body.pos .it .stc{background:#fff;color:var(--pk)}
+body.pos .it .stc.st-low{background:#ffd23f;color:#3d2f00}
 .it .code{display:none}body.pos .it .code{display:block}
 /* ticket / order lane */
 body.pos .ticket{border:0;border-radius:6px;box-shadow:0 1px 0 #00000030}
@@ -1256,6 +1263,7 @@ const PES = {
   'Kitchen orders': 'Pedidos de cocina', 'Menu & settings': 'Menú y ajustes', 'Online ordering': 'Pedidos en línea', 'Pickup time (minutes)': 'Tiempo para recoger (minutos)', 'Sales tax %': 'Impuesto %', 'Items': 'Artículos', 'Search items': 'Buscar artículos', 'New order': 'Nueva orden',
   'MGRHELP': 'Toca el estado de un artículo para marcarlo agotado, ocultarlo en la tienda en línea o apagarlo. Los cambios se ven al instante en todas las cajas y en la tienda en línea. También puedes hacerlo desde la Caja con “Administrar artículos”, o manteniendo presionado cualquier artículo.',
   'You can look around, but saving needs edit access to this demo.': 'Puedes ver todo, pero para guardar necesitas acceso de edición a este demo.', 'Could not save. Try again.': 'No se pudo guardar. Intenta de nuevo.',
+  'Low stock': 'Quedan pocos', 'Set how many are left. It counts down with every sale and sells out by itself at 0.': 'Pon cuántos quedan. Baja con cada venta y se agota solo al llegar a 0.', 'Save': 'Guardar', 'Fewer': 'Menos', 'More': 'Más', 'Nothing was charged.': 'No se cobró nada.',
   ' is sold out': ' está agotado', 'Note for the kitchen': 'Nota para la cocina', 'No onions, extra curtido, soda flavor…': 'Sin cebolla, extra curtido, sabor de soda…', 'of': 'de', 'Optional': 'Opcional', 'Update': 'Actualizar', 'Add to order': 'Agregar a la orden', 'Choose': 'Elegir', 'more': 'más',
   'Available': 'Disponible', 'Sold out today': 'Agotado hoy', 'Sold out': 'Agotado', 'In store only': 'Solo en tienda', 'Off': 'Apagado', 'Hide online': 'Ocultar en línea', 'Disabled': 'Desactivado',
   'Selling as normal on the register and online.': 'Se vende normal en la caja y en línea.', 'Greyed out everywhere. Comes back on its own tomorrow.': 'Se ve gris en todos lados. Regresa solo mañana.', 'Greyed out everywhere until you turn it back on.': 'Se ve gris en todos lados hasta que lo vuelvas a activar.', 'Still sold at the register, hidden from the online store.': 'Se sigue vendiendo en la caja, pero no aparece en la tienda en línea.', 'Removed from the register and the online store.': 'Se quita de la caja y de la tienda en línea.',
@@ -1297,7 +1305,14 @@ const ST = {on: ['Available', 'Selling as normal on the register and online.'], 
 const TAG = {today: 'Sold out today', sold: 'Sold out', web: 'In store only', off: 'Off'};
 const rawState = id => (cfg.status || {})[id] ?? ((cfg.soldOut || {})[id] ? 'sold' : 'on');
 const stKey = id => { const v = rawState(id); return v.startsWith('today:') ? (v.slice(6) === today() ? 'today' : 'on') : (ST[v] ? v : 'on'); };
-const isSold = id => { const k = stKey(id); return k === 'sold' || k === 'today'; };
+// Low stock: config/stock holds {left: {itemId: how many are left}, holds: {orderId: {at, take}}}. An item that is not in left is not counted.
+let stock = {};
+const lowN = id => stock[id] > 0 ? stock[id] : 0;
+const leftTxt = n => SL === 'es' ? (n === 1 ? 'Queda 1' : 'Quedan ' + n) : n + ' left';
+// how many more of an item this cart can hold (not counting the line being edited)
+const roomFor = (cart, id, key) => id in stock ? stock[id] - cart.reduce((a, l) => a + (l.id === id && l.key !== key ? l.qty : 0), 0) : 99;
+const lowMsg = (target, id) => toast(target === 'pos' ? M.items[id].name + ': ' + (stock[id] ? leftTxt(stock[id]) : p('Sold out')) : stock[id] ? t('lowMax', iName(M.items[id], 'web'), stock[id]) : t('soldOut', iName(M.items[id], 'web')));
+const isSold = id => { const k = stKey(id); return k === 'sold' || k === 'today' || stock[id] === 0; };
 const onReg = id => stKey(id) !== 'off';
 const onWeb = id => { const k = stKey(id); return k !== 'web' && k !== 'off'; };
 
@@ -1316,7 +1331,7 @@ const TX = {
     eCheck: 'Check the card details.', eRead: 'Could not read the card. Try again.', eForm: 'The card form did not load. Refresh the page.', voided: 'This order was canceled. Questions? Call (435) 708-0215.', dirs: 'Get directions',
     emptyB: 'Your bag is empty', emptyS: 'Start with a house favorite', emptyP: 'Tap one to add it', asap: n => 'ASAP (about ' + n + ' min)', asapW: 'ASAP',
     noteL: 'Note for the kitchen', notePh: 'No onions, extra curtido, soda flavor…', addTo: 'Add to order', update: 'Update', more: n => 'Choose ' + n + ' more', done: 'Done', of: 'of', optional: 'Optional', ingH: 'What’s on it', ingS: 'Tap anything you don’t want.',
-    edit: 'Edit', addNote: 'Add note', noteW: 'Note:', added: x => 'Added ' + x, needName: 'Add a name for the order', placed: n => 'Order #' + n + ' placed!', soldOut: x => x + ' is sold out', soldTag: 'Sold out',
+    lowTag: n => 'Only ' + n + ' left', lowMax: (x, n) => 'Only ' + n + ' left: ' + x, eStock: 'Something in your order just sold out. Please check your order and try again. You were not charged.', edit: 'Edit', addNote: 'Add note', noteW: 'Note:', added: x => 'Added ' + x, needName: 'Add a name for the order', placed: n => 'Order #' + n + ' placed!', soldOut: x => x + ' is sold out', soldTag: 'Sold out',
     msgs: ['We got your order!', 'It’s on the grill', 'Ready for pickup, come on in!', 'Picked up. ¡Gracias!'], steps: ['Received', 'Cooking', 'Ready', 'Picked up'], pickupW: 'Pickup', paid: 'paid', dismiss: 'Dismiss',
     hours: 'Mon–Sat 8 AM–8 PM · Sun 8 AM–5 PM'},
   es: {cart: 'Carrito', cuisine: 'Salvadoreña + Americana', heroH: '¡Ordena y<br>recoge!', lead: 'Pupusas hechas a mano, desayunos todo el día, hamburguesas y platos de Sabor Latino Café & Pupusería en Cedar City.', see: 'Ver el menú',
@@ -1330,7 +1345,7 @@ const TX = {
     eCheck: 'Revisa los datos de la tarjeta.', eRead: 'No se pudo leer la tarjeta. Intenta otra vez.', eForm: 'No se pudo cargar el pago con tarjeta. Recarga la página.', voided: 'Esta orden fue cancelada. ¿Preguntas? Llama al (435) 708-0215.', dirs: 'Cómo llegar',
     emptyB: 'Tu bolsa está vacía', emptyS: 'Empieza con un favorito de la casa', emptyP: 'Toca uno para agregarlo', asap: n => 'Lo antes posible (unos ' + n + ' min)', asapW: 'lo antes posible',
     noteL: 'Nota para la cocina', notePh: 'Sin cebolla, extra curtido, sabor de soda…', addTo: 'Agregar', update: 'Actualizar', more: n => 'Elige ' + n + ' más', done: 'Listo', of: 'de', optional: 'Opcional', ingH: 'Lo que lleva', ingS: 'Toca lo que no quieras.',
-    edit: 'Editar', addNote: 'Agregar nota', noteW: 'Nota:', added: x => 'Agregado: ' + x, needName: 'Escribe un nombre para la orden', placed: n => '¡Orden #' + n + ' recibida!', soldOut: x => x + ' está agotado', soldTag: 'Agotado',
+    lowTag: n => n === 1 ? 'Solo queda 1' : 'Solo quedan ' + n, lowMax: (x, n) => (n === 1 ? 'Solo queda 1: ' : 'Solo quedan ' + n + ': ') + x, eStock: 'Algo de tu orden se acaba de agotar. Revisa tu orden e intenta de nuevo. No se te cobró.', edit: 'Editar', addNote: 'Agregar nota', noteW: 'Nota:', added: x => 'Agregado: ' + x, needName: 'Escribe un nombre para la orden', placed: n => '¡Orden #' + n + ' recibida!', soldOut: x => x + ' está agotado', soldTag: 'Agotado',
     msgs: ['¡Recibimos tu orden!', 'Está en la plancha', '¡Lista para recoger, pásale!', 'Recogida. ¡Gracias!'], steps: ['Recibida', 'Cocinando', 'Lista', 'Recogida'], pickupW: 'Recoger:', paid: 'pagado', dismiss: 'Cerrar',
     hours: 'Lun–Sáb 8 AM–8 PM · Dom 8 AM–5 PM'}
 };
@@ -1360,6 +1375,7 @@ const LS = 'sabor-demo-v1';
 let local = {orders: [], cfg: null};
 try { local = JSON.parse(localStorage.getItem(LS)) || local; } catch {}
 if (local.cfg) cfg = {...cfg, ...local.cfg};
+if (local.stock) stock = {...local.stock.left};
 const saveLocal = () => {
   const cut = Date.now() - 30 * 864e5;
   local.orders = local.orders.filter(o => o.at > cut);
@@ -1375,12 +1391,17 @@ window.addEventListener('storage', e => {
 });
 
 /* ---------- store (shared database when available) ---------- */
-function fail(e) { toast(p(e && e.code === 'invalid_argument' ? 'You can look around, but saving needs edit access to this demo.' : 'Could not save. Try again.')); }
+function fail(e) { if (e && e.stock) { lowMsg('pos', e.stock); return; } toast(p(e && e.code === 'invalid_argument' ? 'You can look around, but saving needs edit access to this demo.' : 'Could not save. Try again.')); }
 async function addOrder(o) {
+  await stkTake(o.id, o.lines);
+  try { await putOrder(o); } catch (e) { stkGive(o.id); throw e; }
+}
+async function putOrder(o) {
   if (db) { await db.collection('orders').doc(o.id).set(o); }
   else { local.orders.push(o); saveLocal(); orders = localDay(today()); onOrders(); }
 }
 async function patchOrder(id, p) {
+  if (p.status === 'void') stkGive(id);
   if (db) { try { await db.doc('orders/' + id).update(p); if (p.status && /^dd-/.test(id)) ddTell(id, p.status); } catch (e) { fail(e); } }
   else { const o = local.orders.find(x => x.id === id); if (o) Object.assign(o, p); saveLocal(); orders = localDay(today()); onOrders(); }
 }
@@ -1393,6 +1414,43 @@ async function ddTell(id, st) {
     if (j.ok === false) toast(p('Square did not take the change for') + ' #' + n + '. ' + p('Change it in Square too.'));
   } catch {}   // no internet: the server tries again by itself every minute
 }
+/* ---------- low stock counts ----------
+   Every change is one transaction, so two screens (or a screen and the website) can never take the same last piece. */
+async function stkTx(fn) {
+  const base = v => ({left: {}, holds: {}, ...(v || {})});
+  if (db && db.runTransaction) {
+    const ref = db.doc('config/stock');
+    return db.runTransaction(async tx => { const sn = await tx.get(ref), d = base(sn.exists ? JSON.parse(JSON.stringify(sn.data())) : null), r = fn(d); if (r !== false) tx.set(ref, d); return r; });
+  }
+  const d = base(local.stock && JSON.parse(JSON.stringify(local.stock))), r = fn(d);
+  if (r !== false) { local.stock = d; saveLocal(); stock = {...d.left}; render(); }
+  return r;
+}
+// takes an order's counted items; throws {stock: item id} if there are not enough. Any other problem never blocks a sale.
+async function stkTake(id, lines) {
+  if (!lines.some(l => l.id in stock)) return;
+  let short = null;
+  try {
+    await stkTx(d => {
+      short = null;
+      if (d.holds[id]) return false;
+      const take = {};
+      lines.forEach(l => { if (l.id in d.left) take[l.id] = (take[l.id] || 0) + l.qty; });
+      const ids = Object.keys(take); if (!ids.length) return false;
+      short = ids.find(x => d.left[x] < take[x]) || null; if (short) { stock = {...d.left}; return false; }
+      ids.forEach(x => { d.left[x] -= take[x]; });
+      Object.keys(d.holds).forEach(k => { if (Date.now() - d.holds[k].at > 2 * 864e5) delete d.holds[k]; });
+      d.holds[id] = {at: Date.now(), take};
+    });
+  } catch { return; }
+  if (short) { render(); throw {stock: short}; }
+}
+// a voided or canceled order puts its counted items back, once
+async function stkGive(id) {
+  if (!Object.keys(stock).length) return;
+  try { await stkTx(d => { const h = d.holds[id]; if (!h) return false; Object.keys(h.take).forEach(x => { if (x in d.left) d.left[x] += h.take[x]; }); delete d.holds[id]; }); } catch {}
+}
+const stkSet = (id, n) => stkTx(d => { if (n == null) { if (!(id in d.left)) return false; delete d.left[id]; } else d.left[id] = n; });
 async function saveCfg(p) {
   cfg = {...cfg, ...p};
   render();
@@ -1453,6 +1511,7 @@ async function connect() {
   subscribeDay(today());
   setTimeout(() => archiveOld().catch(() => {}), 8000);
   db.doc('config/main').onSnapshot(s => { if (s.exists) { cfg = {...structuredClone(M.defaults), ...s.data()}; render(); } }, () => {});
+  db.doc('config/stock').onSnapshot(s => { const v = s.exists ? s.data().left || {} : {}; if (JSON.stringify(v) !== JSON.stringify(stock)) { stock = v; render(); } }, () => {});
 }
 setInterval(() => {
   if (db && subDay !== today()) subscribeDay(today());
@@ -1626,6 +1685,7 @@ function priceLoose(raw) {
 const missingOf = l => l.missing && l.missing.length ? l.missing : [];
 function addLine(target, raw, replaceKey) {
   const cart = target === 'pos' ? S.cart : S.ocart;
+  if (raw.qty > roomFor(cart, raw.id, replaceKey)) { lowMsg(target, raw.id); return false; }
   const line = {...M.priceLine(raw), key: uid(), ...(target === 'pos' ? {ing: {}} : {})};
   if (replaceKey) {
     const i = cart.findIndex(l => l.key === replaceKey);
@@ -1677,6 +1737,7 @@ function openItem(id, target, editKey) {
   if (isSold(id)) { toast(web(target) ? t('soldOut', iName(it, target)) : it.name + p(' is sold out')); return; }
   const cart = target === 'pos' ? S.cart : S.ocart;
   const ex = editKey && cart.find(l => l.key === editKey);
+  if (!ex && roomFor(cart, id) < 1) { lowMsg(target, id); return; }
   if (!ex && target === 'pos') {
     if (!needsChoice(it) && !ingList(it).length) { addLine('pos', {id, qty: 1, picks: {}, note: ''}); return; }
     const key = uid();
@@ -1684,7 +1745,7 @@ function openItem(id, target, editKey) {
     renderCarts();
     return openItem(id, 'pos', key);
   }
-  if (!ex && web(target) && !needsChoice(it) && !webIngs(it).length) { addLine('web', {id, qty: 1, picks: {}, note: ''}); toast(t('added', iName(it, 'web'))); return; }
+  if (!ex && web(target) && !needsChoice(it) && !webIngs(it).length) { if (addLine('web', {id, qty: 1, picks: {}, note: ''}) !== false) toast(t('added', iName(it, 'web'))); return; }
   D = {it, target, editKey: ex ? editKey : null, qty: ex ? ex.qty : 1, picks: ex ? JSON.parse(JSON.stringify(ex.picks || {})) : {}, tab: 0, ing: ex ? {...(ex.ing || {})} : {}, ings: web(target) ? webIngs(it) : ingList(it)};
   if (target === 'pos' && ex && !needsChoice(it) && D.ings.length) D.tab = it.groups.length;
   else if (target === 'pos') { const m = it.groups.findIndex(g => M.groups[g].n && dlgCountP(D.picks, g) < M.groups[g].n); D.tab = m > -1 ? m : 0; }
@@ -1783,7 +1844,7 @@ const secOf = id => {
 };
 function tile(id) {
   const it = M.items[id], k = stKey(id), [si, sn] = secOf(id);
-  return `<button class="it c${si} ${isSold(id) ? 'out' : ''} ${k === 'off' ? 'offt' : ''}" data-act="add" data-t="pos" data-id="${id}"><i class="code">${(CODES[si] || 'X') + sn}</i>${it.isNew ? '<span class="new sm">NEW</span>' : ''}<span class="ph">${pic(it)}</span>${it.groups.length && !S.manage ? `<em class="opts">${p('Choose')}</em>` : ''}<span class="tx">${TAG[k] ? `<em class="stc st-${k}">${p(TAG[k])}</em>` : (S.manage ? `<em class="stc st-on">${p('Available')}</em>` : '')}<b>${esc(it.name)}</b><span class="pr">${money(it.price)}</span></span></button>`;
+  return `<button class="it c${si} ${isSold(id) ? 'out' : ''} ${k === 'off' ? 'offt' : ''}" data-act="add" data-t="pos" data-id="${id}"><i class="code">${(CODES[si] || 'X') + sn}</i>${it.isNew ? '<span class="new sm">NEW</span>' : ''}<span class="ph">${pic(it)}</span>${it.groups.length && !S.manage ? `<em class="opts">${p('Choose')}</em>` : ''}<span class="tx">${stock[id] === 0 && !TAG[k] ? `<em class="stc st-sold">${p('Sold out')}</em>` : TAG[k] ? `<em class="stc st-${k}">${p(TAG[k])}</em>` : lowN(id) ? '' : (S.manage ? `<em class="stc st-on">${p('Available')}</em>` : '')}${lowN(id) && !isSold(id) ? `<em class="stc st-low">${leftTxt(lowN(id))}</em>` : ''}<b>${esc(it.name)}</b><span class="pr">${money(it.price)}</span></span></button>`;
 }
 const regVisible = id => S.manage || onReg(id);
 function renderManageBar() {
@@ -1793,29 +1854,35 @@ function renderManageBar() {
   $('.reg').classList.toggle('mg', S.manage);
   bar.hidden = !S.manage;
   if (!S.manage) return;
-  const c = {today: 0, sold: 0, web: 0, off: 0};
-  Object.keys(M.items).forEach(id => { const k = stKey(id); if (k in c) c[k]++; });
-  const any = c.today + c.sold + c.web + c.off;
+  const c = {today: 0, sold: 0, web: 0, off: 0}, low = Object.keys(M.items).filter(id => lowN(id) && !isSold(id)).length;
+  Object.keys(M.items).forEach(id => { const k = stock[id] === 0 && stKey(id) === 'on' ? 'sold' : stKey(id); if (k in c) c[k]++; });
+  const any = c.today + c.sold + c.web + c.off + low;
   bar.innerHTML = `<div class="msg"><b>${p('Manage items')}</b>${p('MGHELP')}</div>
-    <div class="cts">${Object.keys(c).filter(k => c[k]).map(k => `<em class="stc st-${k}">${c[k]} ${p(TAG[k]).toLowerCase()}</em>`).join('') || `<em class="stc st-on">${p('Everything available')}</em>`}</div>
+    <div class="cts">${Object.keys(c).filter(k => c[k]).map(k => `<em class="stc st-${k}">${c[k]} ${p(TAG[k]).toLowerCase()}</em>`).join('') + (low ? `<em class="stc st-low">${low} ${p('Low stock').toLowerCase()}</em>` : '') || `<em class="stc st-on">${p('Everything available')}</em>`}</div>
     ${any ? `<button class="btn ${S.resetArm ? 'pri' : 'ghost'} sm" data-act="resetall">${p(S.resetArm ? 'Tap again to confirm' : 'Make everything available')}</button>` : ''}`;
 }
-function openState(id) {
-  const it = M.items[id], k = stKey(id);
+function openState(id, low) {
+  const it = M.items[id], n = lowN(id), k = isSold(id) && stKey(id) === 'on' ? 'sold' : n && stKey(id) === 'on' ? 'low' : stKey(id);
+  if (S.stId !== id || !$('#stDlg').open) S.stN = n || 1;
   S.stId = id;
   $('#stImg').innerHTML = pic(it);
   $('#stName').textContent = it.name;
-  $('#stNow').textContent = p('Right now: ') + p(ST[k][0]);
-  $('#stOpts').innerHTML = Object.keys(ST).map(x => `<button class="sto ${x === k ? 'on' : ''}" data-act="setst" data-k="${x}"><i class="d-${x}"></i><span><b>${p(ST[x][0])}</b>${p(ST[x][1])}</span></button>`).join('');
+  $('#stNow').textContent = p('Right now: ') + (k === 'low' ? leftTxt(n) : p(ST[k][0]) + (n ? ' · ' + leftTxt(n) : ''));
+  const opt = (x, h, d) => `<button class="sto ${(low ? 'low' : k) === x ? 'on' : ''}" data-act="${x === 'low' ? 'stlow' : 'setst'}" data-k="${x}"><i class="d-${x}"></i><span><b>${p(h)}</b>${p(d)}</span></button>`;
+  const lowRow = opt('low', 'Low stock', 'Set how many are left. It counts down with every sale and sells out by itself at 0.') +
+    (low || n ? `<div class="stlow"><button data-act="stn" data-d="-1" aria-label="${p('Fewer')}">−</button><b id="stN">${S.stN}</b><button data-act="stn" data-d="1" aria-label="${p('More')}">+</button><button class="go" data-act="stsave">${p('Save')}</button></div>` : '');
+  $('#stOpts').innerHTML = Object.keys(ST).map(x => opt(x, ...ST[x]) + (x === 'on' ? lowRow : '')).join('');
   if (!$('#stDlg').open) $('#stDlg').showModal();
 }
-function setState(id, k) {
-  const st = {...(cfg.status || {})};
+// the count is dropped when an item is set to plain available, sold out or disabled; hiding it online keeps the count
+async function setState(id, k, n) {
+  const st = {...(cfg.status || {})}, web = st[id] === 'web';
   Object.keys(cfg.soldOut || {}).forEach(x => { if (cfg.soldOut[x] && !(x in st)) st[x] = 'sold'; });
-  if (k === 'on') delete st[id]; else st[id] = k === 'today' ? 'today:' + today() : k;
-  saveCfg({status: st, soldOut: {}});
+  if (k === 'low' ? !web : k === 'on') delete st[id]; else if (k !== 'low') st[id] = k === 'today' ? 'today:' + today() : k;
   $('#stDlg').close();
-  toast(M.items[id].name + ': ' + p(ST[k][0]));
+  if (k === 'low' || (k !== 'web' && id in stock)) { try { await stkSet(id, k === 'low' ? n : null); } catch (e) { fail(e); return; } }
+  saveCfg({status: st, soldOut: {}});
+  toast(M.items[id].name + ': ' + (k === 'low' ? leftTxt(n) : p(ST[k][0])));
 }
 function renderRegister() {
   renderManageBar();
@@ -1897,7 +1964,7 @@ let P = null;
    3. Square always answers in Safari, even when the register runs from the home screen icon, and those two share nothing.
       So this app does not wait for that answer: it asks our server, which looks the payment up at Square. The server also
       checks by itself every minute, so a charged card always ends up in the kitchen. */
-const VER = '4ca43d93';   // stamped by tools/make_store_page.py
+const VER = '1030b54c';   // stamped by tools/make_store_page.py
 const SQ = {
   mine: new Set(),   // card sales made on this screen: Square already beeped for the card, so the order does not ring here again
   KEY: 'sabor-sq-pending', busy: false, timer: 0,
@@ -1917,7 +1984,7 @@ const SQ = {
     try {
       if (was) await SQ.write(id, {sq, sqFail: null});
       else await addOrder({...saleOrder('card'), id, num, status: 'paying', sq});
-    } catch { SQ.busy = false; CUST.cancel(); toast(p('Could not save. Nothing was charged. Try again.')); return; }
+    } catch (e) { SQ.busy = false; CUST.cancel(); if (e && e.stock) fail(e); else toast(p('Could not save. Nothing was charged. Try again.')); return; }
     if (!P) { SQ.busy = false; return; }
     P.num = num; SQ.mine.add(id);
     try { localStorage.setItem(SQ.KEY, JSON.stringify({state: sq.state, id, num, at: sq.at, P: {...P, timer: 0}, cart: S.cart, type: S.type, name: $('#tName').value, view: S.view})); } catch {}
@@ -1978,6 +2045,7 @@ const SQ = {
     if (r && r.paid) { await SQ.finish(d, r); return true; }
     SQ.drop();
     try { await SQ.write(d.id, d.P.ord ? {sqCancel: true} : {status: 'void', at_void: Date.now(), sqCancel: true}); } catch {}
+    if (!d.P.ord) await stkGive(d.id);
     SQ.restore(d); CUST.close();
     P.stage = 'choose'; P.tipPct = 0; P.tipAmt = null; renderPay(); if (!$('#payDlg').open) $('#payDlg').showModal();
     if (!quiet) toast(p('Card payment canceled in Square'));
@@ -2345,7 +2413,7 @@ function renderMenuMgr() {
     if (!ids.length) return '';
     return `<h3 class="dsp" style="margin:18px 0 4px;font-size:21px;color:var(--blue)">${esc(pCat(c.name))}</h3>` + ids.map(id => {
       const it = M.items[id], k = stKey(id);
-      return `<div class="mrow"><span class="th">${pic(it)}</span><span class="nm">${esc(it.name)}<b>${money(it.price)}</b></span><button class="stp st-${k}" data-act="stopen" data-id="${id}">${p(ST[k][0])} ▾</button></div>`;
+      return `<div class="mrow"><span class="th">${pic(it)}</span><span class="nm">${esc(it.name)}<b>${money(it.price)}</b></span><button class="stp st-${k === 'on' && id in stock ? (lowN(id) ? 'low' : 'sold') : k}" data-act="stopen" data-id="${id}">${k === 'on' && id in stock ? (lowN(id) ? leftTxt(lowN(id)) : p('Sold out')) : p(ST[k][0])} ▾</button></div>`;
     }).join('');
   }).join('') || `<p class="mut">${p('No items match.')}</p>`;
 }
@@ -2399,7 +2467,7 @@ function renderStore() {
   $('#oList').innerHTML = feat + secs.map(({s, i, subs}) => `<section class="osec" id="sec-${i}" data-i="${i}"><h2 class="dsp">${esc(sName(s.name, 'web'))}</h2>` +
     subs.map(({c, ids}) => `${s.subs.length > 1 ? `<h3>${esc(sName(c.name, 'web'))}</h3>` : '<div style="height:14px"></div>'}<div class="mgrid">` + ids.map(id => {
       const it = M.items[id], out = isSold(id);
-      return `<button class="mc ${out ? 'out' : ''}" data-act="add" data-t="web" data-id="${id}">${it.isNew ? `<span class="new sm">${t('newTag')}</span>` : ''}<span class="ph">${pic(it)}</span><span class="tx"><span class="h">${esc(iName(it, 'web'))}</span><span class="d">${esc(iDesc(it, 'web'))}</span><span class="row"><b>${money(it.price)}${hasUp(it) ? '+' : ''}</b><span class="add" aria-hidden="true">${out ? esc(t('soldTag')) : '+'}</span></span></span></button>`;
+      return `<button class="mc ${out ? 'out' : ''}" data-act="add" data-t="web" data-id="${id}">${it.isNew ? `<span class="new sm">${t('newTag')}</span>` : ''}<span class="ph">${pic(it)}</span><span class="tx"><span class="h">${esc(iName(it, 'web'))}</span><span class="d">${esc(iDesc(it, 'web'))}</span><span class="row"><b>${money(it.price)}${hasUp(it) ? '+' : ''}</b>${!out && lowN(id) && lowN(id) <= 5 ? `<em class="lowt">${t('lowTag', lowN(id))}</em>` : ''}<span class="add" aria-hidden="true">${out ? esc(t('soldTag')) : '+'}</span></span></span></button>`;
     }).join('') + '</div>').join('') + '</section>').join('');
   if (io) io.disconnect();
   io = new IntersectionObserver(es2 => es2.forEach(e => { if (e.isIntersecting) markTab(e.target.dataset.i); }), {rootMargin: '-40% 0px -55% 0px'});
@@ -2506,6 +2574,8 @@ async function placeOnline() {
   if (!S.pend) {
     if (!hoursNow().take) return err(hoursNow().open ? t('lastB') : t('closedB', hr12(hoursNow().o)));
     if (!name) { $('#cName').focus(); return err(t('needName')); }
+    const over = S.ocart.find(l => isSold(l.id) || roomFor(S.ocart, l.id) < 0);
+    if (over) return err(isSold(over.id) ? t('soldOut', iName(M.items[over.id], 'web')) : t('lowMax', iName(M.items[over.id], 'web'), stock[over.id]));
   }
   S.paying = true; $('#cErr').textContent = ''; $('#cPay').disabled = true; $('#cPay').textContent = t('charging');
   if (!S.pend) {
@@ -2523,7 +2593,7 @@ async function placeOnline() {
     return err(t('eLost'));
   }
   S.pend = null;
-  if (!res.ok) return err(res.error === 'declined' ? t('eDeclined') : res.error === 'closed' ? t('eClosed') : res.error === 'price' ? t('ePrice') : (LANG !== 'es' && res.message) || t('eFail'));
+  if (!res.ok) return err(res.error === 'declined' ? t('eDeclined') : res.error === 'closed' ? t('eClosed') : res.error === 'price' ? t('ePrice') : res.error === 'stock' || res.error === 'sold_out' ? t('eStock') : (LANG !== 'es' && res.message) || t('eFail'));
   S.paying = false;
   try { localStorage.setItem('sabor-my-order', res.id); } catch {}
   orders = [{id: res.id, num: res.num, day: today(), at: Date.now(), source: 'online', type: 'Pickup', name: b.name, phone: '', pickup: b.pickup, lines: [], total: res.total, pay: 'online', status: 'new'}];
@@ -2924,12 +2994,16 @@ document.addEventListener('click', e => {
   else if (a === 'manage') { S.manage = !S.manage; S.resetArm = false; renderRegister(); }
   else if (a === 'stopen') openState(ds.id);
   else if (a === 'setst') setState(S.stId, ds.k);
-  else if (a === 'resetall') { if (!S.resetArm) { S.resetArm = true; renderManageBar(); clearTimeout(S.armT); S.armT = setTimeout(() => { S.resetArm = false; renderManageBar(); }, 4000); } else { S.resetArm = false; saveCfg({status: {}, soldOut: {}}); toast(p('Everything is available again')); } }
+  else if (a === 'stlow') openState(S.stId, true);
+  else if (a === 'stn') { S.stN = Math.max(1, Math.min(99, S.stN + Number(ds.d))); $('#stN').textContent = S.stN; }
+  else if (a === 'stsave') setState(S.stId, 'low', S.stN);
+  else if (a === 'resetall') { if (!S.resetArm) { S.resetArm = true; renderManageBar(); clearTimeout(S.armT); S.armT = setTimeout(() => { S.resetArm = false; renderManageBar(); }, 4000); } else { S.resetArm = false; saveCfg({status: {}, soldOut: {}}); stkTx(d => { if (!Object.keys(d.left).length) return false; d.left = {}; }).catch(() => {}); toast(p('Everything is available again')); } }
   else if (a === 'type') { S.type = ds.type; $('#tType').classList.remove('miss'); [...$('#tType').children].forEach(x => x.classList.toggle('on', x === b)); }
   else if (a === 'lq') {
     const cart = ds.t === 'pos' ? S.cart : S.ocart, i = cart.findIndex(l => l.key === ds.k);
     if (i < 0) return;
     const q = cart[i].qty + Number(ds.d);
+    if (Number(ds.d) > 0 && roomFor(cart, cart[i].id) < 1) { lowMsg(ds.t, cart[i].id); return; }
     if (q < 1) cart.splice(i, 1); else if (cart[i].custom) Object.assign(cart[i], {qty: q, total: cart[i].unit * q}); else Object.assign(cart[i], ds.t === 'pos' ? priceLoose({...cart[i], qty: q}) : M.priceLine({...cart[i], qty: q}));
     renderCarts();
   }
@@ -2978,9 +3052,9 @@ document.addEventListener('click', e => {
     if (D.target === 'pos') { posSync(); if (d > 0) posAfterPick(ds.g); }
     renderItemDlg();
   }
-  else if (a === 'iq') { D.qty = Math.max(1, Math.min(99, D.qty + Number(ds.d))); if (D.target === 'pos') posSync(); renderItemDlg(); }
+  else if (a === 'iq') { if (Number(ds.d) > 0 && D.qty >= roomFor(D.target === 'pos' ? S.cart : S.ocart, D.it.id, D.editKey)) { lowMsg(D.target, D.it.id); return; } D.qty = Math.max(1, Math.min(99, D.qty + Number(ds.d))); if (D.target === 'pos') posSync(); renderItemDlg(); }
   else if (a === 'iadd') {
-    addLine(D.target, {id: D.it.id, qty: D.qty, picks: D.picks, note: $('#iNote').value.trim()}, D.editKey);
+    if (addLine(D.target, {id: D.it.id, qty: D.qty, picks: D.picks, note: $('#iNote').value.trim()}, D.editKey) === false) return;
     $('#itemDlg').close();
     if (web(D.target)) toast(t('added', iName(D.it, 'web')));
   }

@@ -75,3 +75,10 @@ DoorDash status and due time: the server copies Square's due time to `order.due`
 - `menu.js` has two groupings: `sections` (register buttons) and `webSections` (online store tabs: Desserts, then Sides, are split there). Item numbers on tickets follow `sections`.
 - A card sale taken on a register does not ring on that same register when the payment comes back (`SQ.mine`), and the Safari page that shows Square's answer never rings (`SQ.away`). Kitchen, other screens, cash sales, online and DoorDash orders ring as before.
 - `worker/worker.js` was rebuilt only because menu.js is inside it; prices did not change, so the live worker (688b8dac) does not need a new paste for this.
+
+## Dec 29, 2026 (evening): low stock counts
+- Item status pop-up (Menu tab, Manage items, or press and hold a tile) has **Low stock**: set how many are left.
+- Stored in `config/stock` = `{left: {itemId: n}, holds: {orderId: {at, take}}}`, apart from `config/main` so saving settings never overwrites a count. Every change is a transaction (`stkTx` on the POS, `fb.stock` in the worker).
+- Counts are taken when an order is saved, which for cards is before Square opens or the card is charged. Canceled, declined and voided orders give them back once. At 0 the item shows sold out by itself.
+- The worker also refuses items marked sold out, sold out today, hidden online or disabled (it used to read only the old `soldOut` list).
+- DoorDash is not counted: its menu lives in DoorDash/Square, so mark the item out there too.

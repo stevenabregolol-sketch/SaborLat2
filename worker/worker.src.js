@@ -213,6 +213,8 @@ async function settle(env, state, {txn, order, fail}) {
   const p = {pay: 'card', sqTxn: o.id, tip: (doc.sq.tip || 0) + more, total: doc.sq.amt + more, paidAt: now, sqFail: null};
   // a new sale goes to the kitchen now; an order that was already there only becomes paid
   if (!doc.sq.ord && (doc.status === 'paying' || (doc.status === 'void' && doc.sqCancel))) Object.assign(p, {status: 'cooking', at_cooking: now, at: now, sqCancel: false});
+  // a sale canceled on the POS that turns out to be paid takes its counted items again
+  if (doc.status === 'void' && p.status) await fb.takeStock(id, doc.lines || [], true).catch(e => console.error('takeStock', e));
   await fb.patch('orders/' + id, p);
   return done({...doc, ...p});
 }
@@ -315,10 +317,14 @@ async function pay(b, env) {
   const cfg = await fb.get('config/main');
   if (cfg && cfg.online === false) throw bad('Online ordering is closed right now', 'closed', 409);
   if (!isOpenNow()) throw bad('We are closed right now', 'closed', 409);
-  const soldOut = (cfg && cfg.soldOut) || {};
+  // the same item states the POS uses: sold, sold out today, hidden online, disabled
+  const gone = id => {
+    const v = ((cfg && cfg.status) || {})[id] ?? (((cfg && cfg.soldOut) || {})[id] ? 'sold' : 'on');
+    return v === 'sold' || v === 'web' || v === 'off' || v === 'today:' + localDay(Date.now());
+  };
   // the browser only sends ids and choices; every price comes from the menu here
   const lines = b.cart.map(l => {
-    if (soldOut[l.id]) throw bad((MENU.items[l.id] || {}).name + ' is sold out', 'sold_out', 409);
+    if (gone(l.id)) throw bad((MENU.items[l.id] || {}).name + ' is sold out', 'sold_out', 409);
     const out = MENU.priceLine({id: String(l.id), qty: l.qty, picks: l.picks || {}, note: l.note});
     return out;
   });
@@ -331,6 +337,8 @@ async function pay(b, env) {
   if (b.total !== undefined && b.total !== total) throw bad('Prices changed. Refresh the page and try again.', 'price', 409);
   if (total < 100 || total > 50000) throw bad('Order total must be between $1 and $500');
 
+  // counted items (low stock) are held for this order before the card is charged, so the last one can only be sold once
+  await fb.takeStock(b.key, lines);
   const sq = (env.SQUARE_ENV || 'sandbox') === 'production' ? 'https://connect.squareup.com' : 'https://connect.squareupsandbox.com';
   const r = await fetch(sq + '/v2/payments', {method: 'POST', headers: {authorization: 'Bearer ' + env.SQUARE_TOKEN, 'content-type': 'application/json', 'square-version': '2025-01-23'},
     body: JSON.stringify({source_id: b.token, verification_token: b.verify || undefined, idempotency_key: b.key, location_id: env.SQUARE_LOCATION,
@@ -339,6 +347,8 @@ async function pay(b, env) {
   const pr = await r.json();
   if (!r.ok || !pr.payment || !['COMPLETED', 'APPROVED'].includes(pr.payment.status)) {
     const er = (pr.errors && pr.errors[0]) || {};
+    // a clear no from Square gives the held items back; after a server error the card may have gone through, so they stay held for the retry
+    if (r.status < 500) await fb.giveStock(b.key).catch(e => console.error('giveStock', e));
     throw bad(er.detail || 'The card was declined', er.code === 'CARD_DECLINED' || er.category === 'PAYMENT_METHOD_ERROR' ? 'declined' : 'square_error', 402);
   }
   const now = Date.now(), day = new Intl.DateTimeFormat('en-CA', {timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit'}).format(new Date(now));
@@ -365,6 +375,38 @@ async function firebase(env) {
     async get(path) { const r = await fetch(`${base}/${path}`, {headers: h}); if (r.status === 404) return null; const j = await r.json(); return fromFS({mapValue: {fields: j.fields || {}}}); },
     async patch(path, p) { await call(`${base}/${path}?${Object.keys(p).map(k => 'updateMask.fieldPaths=' + k).join('&')}&currentDocument.exists=true`, {method: 'PATCH', body: JSON.stringify({fields: toFS(p).mapValue.fields})}); },
     async voidOrder(id) { await call(`${base}/orders/${id}?updateMask.fieldPaths=status&updateMask.fieldPaths=at_void&currentDocument.exists=true`, {method: 'PATCH', body: JSON.stringify({fields: toFS({status: 'void', at_void: Date.now()}).mapValue.fields})}); },
+    // config/stock = {left: {itemId: n}, holds: {orderId: {at, take: {itemId: n}}}}, shared with the POS. fn changes it, or returns false to leave it alone.
+    async stock(fn) {
+      if (!Object.keys(((await this.get('config/stock')) || {}).left || {}).length) return;   // nothing is being counted
+      for (let i = 0; i < 6; i++) {
+        const {transaction} = await call(`${base}:beginTransaction`, {method: 'POST', body: '{}'});
+        const j = await call(`${base}/config/stock?transaction=${encodeURIComponent(transaction)}`);
+        const d = {left: {}, holds: {}, ...fromFS({mapValue: {fields: j.fields || {}}})};
+        const keep = fn(d) !== false;
+        const res = await fetch(`${base}:commit`, {method: 'POST', headers: h, body: JSON.stringify({transaction, writes: keep ? [
+          {update: {name: `projects/${sa.project_id}/databases/(default)/documents/config/stock`, fields: toFS(d).mapValue.fields}}] : []})});
+        if (res.ok || !keep) return;
+        await new Promise(s => setTimeout(s, 100 + i * 150));
+      }
+      throw bad('Could not check what is left. Try again.', 'db_error', 500);
+    },
+    async takeStock(id, lines, force) {
+      await this.stock(d => {
+        if (d.holds[id]) return false;   // the same attempt sent again
+        const take = {};
+        lines.forEach(l => { if (l.id in d.left) take[l.id] = (take[l.id] || 0) + l.qty; });
+        const ids = Object.keys(take); if (!ids.length) return false;
+        for (const x of ids) if (d.left[x] < take[x]) {
+          if (!force) throw bad(d.left[x] > 0 ? 'Only ' + d.left[x] + ' left: ' + MENU.items[x].name : MENU.items[x].name + ' is sold out', 'stock', 409);
+          take[x] = Math.max(0, d.left[x]);
+        }
+        ids.forEach(x => { d.left[x] -= take[x]; });
+        d.holds[id] = {at: Date.now(), take};
+      });
+    },
+    async giveStock(id) {
+      await this.stock(d => { const k = d.holds[id]; if (!k) return false; for (const x in k.take) if (x in d.left) d.left[x] += k.take[x]; delete d.holds[id]; });
+    },
     // claim the next order number and save the order in one transaction, retrying if two land at once
     async saveWithNumber(o) {
       for (let i = 0; i < 6; i++) {
