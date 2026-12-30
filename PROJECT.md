@@ -82,3 +82,9 @@ DoorDash status and due time: the server copies Square's due time to `order.due`
 - Counts are taken when an order is saved, which for cards is before Square opens or the card is charged. Canceled, declined and voided orders give them back once. At 0 the item shows sold out by itself.
 - The worker also refuses items marked sold out, sold out today, hidden online or disabled (it used to read only the old `soldOut` list).
 - DoorDash is not counted: its menu lives in DoorDash/Square, so mark the item out there too.
+
+## Dec 29, 2026 (evening): split cash + card
+- **Split** next to Print quote, and a link in "Take payment" on the Orders tab. One cash part and one card part. The card part must be at least $1.
+- A split order is `pay: 'card'` plus `cashPart` (cents). `total` is the full order with tip; the card was charged `total - cashPart`. In `sq`, `amt` is what Square charges and `cash` is the cash part, so the server can rebuild the total.
+- Sales, receipts and the monthly spreadsheet count both parts.
+- Live payment server build: 86e885a1.

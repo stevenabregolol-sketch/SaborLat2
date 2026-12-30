@@ -122,6 +122,10 @@ label.l{display:block;font-weight:800;font-size:14px;margin:14px 0 6px}
 .st-today,.st-sold{background:#fde8e6;color:var(--red)}
 .st-web{background:#fff1bf;color:#6b5400}
 .st-low{background:#ffd23f;color:#3d2f00}
+.qrow{display:flex;gap:8px}.qrow .btn{flex:1;min-width:0}.qrow #tSplit{flex:0 0 auto;padding:0 16px;color:var(--mut)}body.phone #tSplit{display:none}
+.splink{display:block;margin:16px auto 0;min-height:44px;padding:0 14px;color:var(--mut);font-weight:800;text-decoration:underline;text-underline-offset:3px}
+.spback{background:#fde8e6;color:#a3221c;border-radius:12px;padding:12px 14px;font-weight:700;margin:4px 0 12px}
+.tot .big small{font-size:14px;font-weight:700}
 .stlow{display:flex;gap:10px;align-items:center;margin:-2px 0 12px;padding:0 2px}
 .stlow button{text-align:center;padding:0;min-width:56px;min-height:56px;border-radius:14px;border:2px solid var(--line);font-size:26px;font-weight:900;background:#fff}
 .stlow b{min-width:58px;text-align:center;font-size:30px;font-variant-numeric:tabular-nums}
@@ -1020,7 +1024,7 @@ body.pos .charge{grid-template-columns:1.4fr 1fr!important}
           <button class="btn pri" data-act="pay" data-m="card" id="tCard" data-p="Charge card">Charge card</button>
           <button class="btn ghost callin" data-act="pay" data-m="later" id="tLater" data-p="Call-in (no charge)">Call-in (no charge)</button>
         </div>
-        <button class="btn quote" data-act="quote" id="tQuote" data-p="Print quote">Print quote</button>
+        <div class="qrow"><button class="btn quote" data-act="quote" id="tQuote" data-p="Print quote">Print quote</button><button class="btn quote" data-act="split" id="tSplit" data-p="Split" aria-label="Split cash and card">Split</button></div>
         <button class="phsend" id="phSend" data-act="phsend" disabled><span data-p="Send to kitchen">Send to kitchen</span><span id="phTot">$0.00</span></button>
         <p class="phnote" data-p="The customer pays when they pick up.">The customer pays when they pick up.</p>
       </div>
@@ -1270,6 +1274,7 @@ const PES = {
   'Kitchen orders': 'Pedidos de cocina', 'Menu & settings': 'Menú y ajustes', 'Online ordering': 'Pedidos en línea', 'Pickup time (minutes)': 'Tiempo para recoger (minutos)', 'Sales tax %': 'Impuesto %', 'Items': 'Artículos', 'Search items': 'Buscar artículos', 'New order': 'Nueva orden',
   'MGRHELP': 'Toca el estado de un artículo para marcarlo agotado, ocultarlo en la tienda en línea o apagarlo. Los cambios se ven al instante en todas las cajas y en la tienda en línea. También puedes hacerlo desde la Caja con “Administrar artículos”, o manteniendo presionado cualquier artículo.',
   'You can look around, but saving needs edit access to this demo.': 'Puedes ver todo, pero para guardar necesitas acceso de edición a este demo.', 'Could not save. Try again.': 'No se pudo guardar. Intenta de nuevo.',
+  'Split cash + card': 'Efectivo + tarjeta', 'Split': 'Dividir', 'Cash and card': 'Efectivo y tarjeta', 'How much are they giving in cash?': '¿Cuánto van a dar en efectivo?', 'Half': 'La mitad', 'Cash part': 'En efectivo', 'Card part': 'Con tarjeta', '+ tip': '+ propina', 'Leave at least $1 for the card': 'Deja al menos $1 para la tarjeta', 'The card did not go through. You still have their cash:': 'La tarjeta no pasó. Todavía tienes su efectivo:', 'Try the card again or give it back.': 'Intenta la tarjeta otra vez o devuélvelo.', 'Take the cash, then turn the iPad around for the card.': 'Recibe el efectivo y luego voltea el iPad para la tarjeta.', 'Cash + card': 'Efectivo + tarjeta',
   'Low stock': 'Quedan pocos', 'Set how many are left. It counts down with every sale and sells out by itself at 0.': 'Pon cuántos quedan. Baja con cada venta y se agota solo al llegar a 0.', 'Save': 'Guardar', 'Fewer': 'Menos', 'More': 'Más', 'Nothing was charged.': 'No se cobró nada.',
   ' is sold out': ' está agotado', 'Note for the kitchen': 'Nota para la cocina', 'No onions, extra curtido, soda flavor…': 'Sin cebolla, extra curtido, sabor de soda…', 'of': 'de', 'Optional': 'Opcional', 'Update': 'Actualizar', 'Add to order': 'Agregar a la orden', 'Choose': 'Elegir', 'more': 'más',
   'Available': 'Disponible', 'Sold out today': 'Agotado hoy', 'Sold out': 'Agotado', 'In store only': 'Solo en tienda', 'Off': 'Apagado', 'Hide online': 'Ocultar en línea', 'Disabled': 'Desactivado',
@@ -1578,10 +1583,10 @@ async function exportMonth() {
     const list = (await monthOrders(ym)).filter(o => o.status !== 'paying');
     const q = v => { const t = String(v == null ? '' : v); return /[",\n]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t; };
     const c = v => (v / 100).toFixed(2);
-    const head = ['Date', 'Time', 'Order', 'From', 'Type', 'Name', 'Phone', 'Items', 'Subtotal', 'Tax', 'Tip', 'Total', 'Paid', 'Status'];
+    const head = ['Date', 'Time', 'Order', 'From', 'Type', 'Name', 'Phone', 'Items', 'Subtotal', 'Tax', 'Tip', 'Total', 'Paid', 'Status', 'Cash amount', 'Card amount'];
     const rows = list.map(o => [o.day, tfmt(o.at), o.num, o.source === 'online' ? 'Online' : isDD(o) ? 'DoorDash' : o.callin ? 'Phone' : 'In store', o.type || '', o.name || '', o.phone || '',
       o.lines.map(l => l.qty + ' ' + l.name + (l.mods && l.mods.length ? ' (' + l.mods.map(m => m.name).join(', ') + ')' : '') + (ingText(l).length ? ' [' + ingText(l).join(', ') + ']' : '')).join('; '),
-      c(o.sub), c(o.tax), c(o.tip || 0), c(o.total), o.pay, o.status]);
+      c(o.sub), c(o.tax), c(o.tip || 0), c(o.total), o.cashPart ? 'cash + card' : o.pay, o.status, o.pay === 'cash' ? c(o.total) : o.cashPart ? c(o.cashPart) : '', o.pay === 'card' ? c(o.total - (o.cashPart || 0)) : '']);
     const csv = '\ufeff' + [head, ...rows].map(r => r.map(q).join(',')).join('\r\n');
     const dl = window.claude && window.claude.use ? await window.claude.use('downloads') : {save: async r => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([r.data], {type: 'text/csv'})); a.download = r.filename; document.body.appendChild(a); a.click(); a.remove(); }};
     await dl.save({filename: `Sabor Latino orders ${ym}.csv`, data: csv});
@@ -1933,7 +1938,7 @@ function renderCarts() {
   const tt = totals(S.cart);
   $('#tTot').innerHTML = totHTML(tt);
   const none = !S.cart.length;
-  $('#tCash').disabled = $('#tCard').disabled = $('#tLater').disabled = $('#tClear').disabled = $('#tQuote').disabled = none;
+  $('#tCash').disabled = $('#tCard').disabled = $('#tLater').disabled = $('#tClear').disabled = $('#tQuote').disabled = $('#tSplit').disabled = none;
   const pn = S.cart.reduce((a, l) => a + l.qty, 0);
   $('#tBar').hidden = !pn || (S.view !== 'register' && S.view !== 'phone');
   renderPhone(tt);
@@ -1971,7 +1976,7 @@ let P = null;
    3. Square always answers in Safari, even when the register runs from the home screen icon, and those two share nothing.
       So this app does not wait for that answer: it asks our server, which looks the payment up at Square. The server also
       checks by itself every minute, so a charged card always ends up in the kitchen. */
-const VER = '1030b54c';   // stamped by tools/make_store_page.py
+const VER = '4614ec8d';   // stamped by tools/make_store_page.py
 const SQ = {
   mine: new Set(),   // card sales made on this screen: Square already beeped for the card, so the order does not ring here again
   KEY: 'sabor-sq-pending', busy: false, timer: 0,
@@ -1987,7 +1992,8 @@ const SQ = {
     SQ.busy = true; CUST.stage('open');
     const {tip, total} = payTotal(), was = P.ord, id = was ? was.id : uid(), num = was ? was.num : P.num || await claimNum(id);
     const rnd = [...crypto.getRandomValues(new Uint8Array(10))].map(b => b.toString(36).padStart(2, '0')).join('');
-    const sq = {state: id + '.' + rnd, amt: total, tip, at: Date.now(), ord: !!was};
+    const cash = cashPart(), amt = total - cash;
+    const sq = {state: id + '.' + rnd, amt, tip, at: Date.now(), ord: !!was, ...(cash ? {cash} : {})};
     try {
       if (was) await SQ.write(id, {sq, sqFail: null});
       else await addOrder({...saleOrder('card'), id, num, status: 'paying', sq});
@@ -1995,7 +2001,7 @@ const SQ = {
     if (!P) { SQ.busy = false; return; }
     P.num = num; SQ.mine.add(id);
     try { localStorage.setItem(SQ.KEY, JSON.stringify({state: sq.state, id, num, at: sq.at, P: {...P, timer: 0}, cart: S.cart, type: S.type, name: $('#tName').value, view: S.view})); } catch {}
-    const data = {amount_money: {amount: String(total), currency_code: 'USD'}, callback_url: location.origin + location.pathname,
+    const data = {amount_money: {amount: String(amt), currency_code: 'USD'}, callback_url: location.origin + location.pathname,
       client_id: SQUARE.appId, version: '1.3', state: sq.state, notes: 'Sabor Latino #' + num + ' SLP:' + sq.state,
       options: {supported_tender_types: ['CREDIT_CARD', 'SQUARE_GIFT_CARD', 'CARD_ON_FILE'], clear_default_fees: true, auto_return: true, skip_receipt: true}};
     SQ.busy = false;
@@ -2031,8 +2037,8 @@ const SQ = {
     SQ.last = d.state; SQ.mine.add(d.id); SQ.drop(); try { localStorage.setItem('sabor-sq-done', d.state); } catch {}
     SQ.restore(d);
     const was = P.ord, sale = was ? {...was} : saleOrder('card');
-    const o = {...sale, id: d.id, num: d.num, pay: 'card', tip: r.tip, total: r.total, sqTxn: r.txn};
-    if (!db) await patchOrder(d.id, was ? {pay: 'card', tip: r.tip, total: r.total, sqTxn: r.txn, paidAt: Date.now()} : {status: 'cooking', at_cooking: Date.now(), tip: r.tip, total: r.total, sqTxn: r.txn});
+    const o = {...sale, id: d.id, num: d.num, pay: 'card', tip: r.tip, total: r.total, sqTxn: r.txn, ...(cashPart() ? {cashPart: cashPart()} : {})};
+    if (!db) await patchOrder(d.id, was ? {pay: 'card', tip: r.tip, total: r.total, sqTxn: r.txn, paidAt: Date.now(), ...(cashPart() ? {cashPart: cashPart()} : {})} : {status: 'cooking', at_cooking: Date.now(), tip: r.tip, total: r.total, sqTxn: r.txn});
     if (!was) { S.cart = []; $('#tName').value = ''; S.type = null; renderRegister(); }
     saleDone(o, 'card', !!was);
   },
@@ -2040,7 +2046,7 @@ const SQ = {
   async mark(d, txn) {
     const {tip, total} = {tip: (d.P.tipAmt != null ? d.P.tipAmt : Math.round(d.P.sub * d.P.tipPct / 100)), total: 0};
     const all = d.P.sub + d.P.tax + tip, now = Date.now();
-    try { await SQ.write(d.id, {pay: 'card', tip, total: all, sqTxn: txn, paidAt: now, ...(d.P.ord ? {} : {status: 'cooking', at_cooking: now, at: now})}); }
+    try { await SQ.write(d.id, {pay: 'card', tip, total: all, sqTxn: txn, paidAt: now, ...(d.P.split && d.P.cash ? {cashPart: d.P.cash} : {}), ...(d.P.ord ? {} : {status: 'cooking', at_cooking: now, at: now})}); }
     catch { toast(p('Could not save. Try again.')); return; }
     await SQ.finish(d, {tip, total: all, txn});
   },
@@ -2054,7 +2060,7 @@ const SQ = {
     try { await SQ.write(d.id, d.P.ord ? {sqCancel: true} : {status: 'void', at_void: Date.now(), sqCancel: true}); } catch {}
     if (!d.P.ord) await stkGive(d.id);
     SQ.restore(d); CUST.close();
-    P.stage = 'choose'; P.tipPct = 0; P.tipAmt = null; renderPay(); if (!$('#payDlg').open) $('#payDlg').showModal();
+    P.stage = 'choose'; P.tipPct = 0; P.tipAmt = null; P.again = true; renderPay(); if (!$('#payDlg').open) $('#payDlg').showModal();
     if (!quiet) toast(p('Card payment canceled in Square'));
     return true;
   },
@@ -2130,14 +2136,18 @@ function openPay(method, ord) {
   renderPay();
   $('#payDlg').showModal();
 }
+// split payment: P.cash is taken in cash, the card is charged the rest plus the tip
+const cashPart = () => P && P.split ? P.cash || 0 : 0;
+const cashMax = () => P.sub + P.tax - 100;   // Square needs at least $1 on the card
 function payTotal() { const tip = P.method === 'card' ? (P.tipAmt != null ? P.tipAmt : Math.round(P.sub * P.tipPct / 100)) : 0; return {tip, total: P.sub + P.tax + tip}; }
 function renderPay() {
   const {tip, total} = payTotal();
-  $('#pTitle').textContent = P.method === 'later' ? p('Call-in order') : P.method === 'pick' ? p('Order #') + P.ord.num + ' · ' + p('Take payment') : p(P.method === 'cash' ? 'Cash payment' : 'Card payment');
+  $('#pTitle').textContent = P.method === 'later' ? p('Call-in order') : P.method === 'pick' ? p('Order #') + P.ord.num + ' · ' + p('Take payment') : p(P.method === 'cash' ? 'Cash payment' : P.split ? 'Cash and card' : 'Card payment');
   $('#pX').hidden = P.stage === 'wait';
   if (P.method === 'pick') {
     $('#pBody').innerHTML = `<div class="big-total">${money(total)}</div><p class="mut" style="text-align:center">${P.ord.name ? esc(P.ord.name) + ' · ' : ''}${p('How are they paying?')}</p>`;
     $('#pFoot').innerHTML = `<button class="btn cash" style="flex:1" data-act="pmeth" data-m="cash">${p('Cash')}</button><button class="btn pri" style="flex:1.35" data-act="pmeth" data-m="card">${p('Charge card')}</button>`;
+    if (total >= 200) $('#pBody').innerHTML += `<button class="splink" data-act="split">${p('Split cash + card')}</button>`;
   } else if (P.method === 'later') {
     $('#pBody').innerHTML = `<div class="big-total">${money(total)}</div>
       <p class="note" style="margin-top:0">${p('The order goes to the kitchen now and stays marked unpaid. Take payment from the Orders tab when they pick up.')}</p>
@@ -2154,6 +2164,16 @@ function renderPay() {
     $('#pFoot').innerHTML = `<button class="btn red ${P.voidAsk ? 'sure' : ''}" style="flex:1" data-act="void" id="cashVoid">${p(P.voidAsk ? 'Tap again to void' : 'Void')}</button>` +
       (P.ord ? '' : `<button class="btn pri" style="flex:1" data-act="sendnp" id="cashSend">${p('Send')}</button>`) +
       `<button class="btn ok" style="flex:1.4" data-act="cashdone" id="cashDone" ${P.tendered >= total ? '' : 'disabled'}>${p('Complete sale')}</button>`;
+  } else if (P.stage === 'choose' && P.split) {
+    const max = cashMax(), quick = [500, 1000, 2000, 5000].filter(v => v <= max).map(v => [v, money(v).replace('.00', '')]).concat([[Math.round(total / 2), p('Half')]]);
+    $('#pBody').innerHTML = `<div class="big-total">${money(total)}</div>
+      ${P.again && P.cash ? `<p class="spback">${p('The card did not go through. You still have their cash:')} <b>${money(P.cash)}</b>. ${p('Try the card again or give it back.')}</p>` : ''}
+      <label class="l" for="splitIn">${p('How much are they giving in cash?')}</label>
+      <div class="quick">${quick.map(([v, n]) => `<button data-act="splitq" data-v="${v}" class="${P.cash === v ? 'on' : ''}">${n}</button>`).join('')}</div>
+      <input class="f" id="splitIn" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0.00" value="${P.cash ? (P.cash / 100).toFixed(2) : ''}" style="margin-top:10px">
+      <div class="tot" style="margin-top:16px" id="splitSum"></div><p class="note" id="splitNote"></p>`;
+    $('#pFoot').innerHTML = `<button class="btn pri" style="flex:1" data-act="cuuopen" id="custOpen">${p('Show customer screen')}</button>`;
+    splitSum();
   } else if (P.stage === 'choose') {
     $('#pBody').innerHTML = `<div class="big-total">${money(P.sub + P.tax)}</div>
       <p style="text-align:center;font-size:18px;font-weight:700;margin:6px 0 0">${p('Turn the iPad around. The customer picks a tip and pays on their side.')}</p>
@@ -2164,10 +2184,17 @@ function renderPay() {
     $('#pFoot').innerHTML = `<button class="btn ghost" style="flex:1" data-act="cancelreader">${p('Cancel')}</button>`;
   }
 }
+function splitSum() {
+  const all = P.sub + P.tax, ok = P.cash > 0 && P.cash <= cashMax();
+  $('#splitSum').innerHTML = `<span class="mut">${p('Cash part')}</span><span>${money(P.cash || 0)}</span><span class="big">${p('Card part')}</span><span class="big">${money(Math.max(0, all - (P.cash || 0)))} <small>${p('+ tip')}</small></span>`;
+  $('#splitNote').textContent = p(P.cash > cashMax() ? 'Leave at least $1 for the card' : 'Take the cash, then turn the iPad around for the card.');
+  $('#custOpen').disabled = !ok;
+  document.querySelectorAll('#pBody .quick button').forEach(b => b.classList.toggle('on', Number(b.dataset.v) === P.cash));
+}
 function saleOrder(pay) {
   const {tip, total} = payTotal();
   return {id: uid(), num: 0, day: today(), at: Date.now(), source: 'pos', type: S.type, name: $('#tName').value.trim().slice(0, 40), phone: '', pickup: '',
-      lines: S.cart.map(({key, missing, ...l}) => l.custom ? {id: 'custom', name: l.name, qty: l.qty, unit: l.unit, total: l.unit * l.qty, mods: [], note: '', custom: true} : Object.keys(l.ing || {}).length ? {...M.priceLine(l), ing: l.ing} : M.priceLine(l)), sub: P.sub, tax: P.tax, tip, total, pay, status: 'cooking', at_cooking: Date.now()};
+      lines: S.cart.map(({key, missing, ...l}) => l.custom ? {id: 'custom', name: l.name, qty: l.qty, unit: l.unit, total: l.unit * l.qty, mods: [], note: '', custom: true} : Object.keys(l.ing || {}).length ? {...M.priceLine(l), ing: l.ing} : M.priceLine(l)), sub: P.sub, tax: P.tax, tip, total, pay, status: 'cooking', at_cooking: Date.now(), ...(pay === 'card' && cashPart() ? {cashPart: cashPart()} : {})};
 }
 async function completeSale(pay) {
   const {tip, total} = payTotal();
@@ -2175,6 +2202,7 @@ async function completeSale(pay) {
   if (P.ord) {
     // paying for an order that was sent earlier without charging
     const ch = {pay, tip, total, paidAt: Date.now()};
+    if (pay === 'card' && cashPart()) ch.cashPart = cashPart();
     if (pay === 'cash') { ch.tendered = P.tendered; ch.change = P.tendered - total; }
     await patchOrder(P.ord.id, ch);
     o = {...P.ord, ...ch};
@@ -2198,7 +2226,7 @@ function saleDone(o, pay, was) {
   const head = was ? p('Order #') + o.num + ' ' + p('is paid') : p('Order #') + o.num + ' ' + p('sent to the kitchen');
   const sub = pay === 'cash' ? `<p style="font-size:24px;font-weight:900;margin-top:10px">${p('Change due:')} ${money(o.change)}</p>`
     : pay === 'later' || pay === 'send' ? `<p style="font-size:18px;font-weight:800;margin-top:8px;color:#a3221c">${p('Not paid yet. Take payment when they pick up.')}</p>`
-    : `<p class="mut" style="margin-top:6px">${p(o.sqTxn ? 'Card approved' : 'Card approved (demo)')}</p>`;
+    : `<p class="mut" style="margin-top:6px">${p(o.sqTxn ? 'Card approved' : 'Card approved (demo)')}${o.cashPart ? ` · ${p('Cash')} ${money(o.cashPart)} + ${p('Card')} ${money(o.total - o.cashPart)}` : ''}</p>`;
   $('#dBody').innerHTML = `<div style="text-align:center"><span class="spr big" aria-hidden="true"></span><h2 class="dsp" style="font-size:30px;color:var(--blue)">${head}</h2>${sub}</div>
     <div class="rcw"><img class="rlogo" src="img/receipt-logo.png?v=2" alt="Sabor Latino"><pre class="rc" id="rcpt"></pre></div><p class="note">${p('Ask if they want a receipt. It prints only when you tap Print ticket.')}</p>`;
   $('#rcpt').textContent = receipt(o);
@@ -2307,6 +2335,7 @@ function receipt(o, quote) {
   // quotes and unpaid tickets print no payment line: "not paid" on paper confused customers
   if (quote || o.pay === 'unpaid' || !o.pay) {}
   else if (o.pay === 'cash') L.push(lr('Cash', money(o.tendered)), lr('Change', money(o.change)));
+  else if (o.cashPart) L.push(lr('Cash', money(o.cashPart)), lr('Card', money(o.total - o.cashPart)));
   else L.push(lr(o.pay === 'card' ? 'Card' : o.pay === 'doordash' ? 'DoorDash' : 'Paid online', money(o.total)));
   L.push('', c('¡Gracias! / Thanks!'), '', '');
   return L.join('\n');
@@ -2371,7 +2400,7 @@ function renderSales() {
   const list = all.filter(o => o.pay !== 'unpaid' && o.pay !== 'doordash'), dds = all.filter(o => o.pay === 'doordash'), open = all.filter(o => o.pay === 'unpaid');
   const sum = f => list.reduce((a, o) => a + f(o), 0);
   const net = sum(o => o.sub), n = list.length, tips = sum(o => o.tip || 0), tax = sum(o => o.tax);
-  const byPay = [['Card (in store)', 'card'], ['Cash', 'cash'], ['Online', 'online']].map(([l, k]) => [p(l), list.filter(o => o.pay === k).reduce((a, o) => a + o.total, 0), list.filter(o => o.pay === k).length]);
+  const byPay = [['Card (in store)', 'card'], ['Cash', 'cash'], ['Online', 'online']].map(([l, k]) => [p(l), list.reduce((a, o) => a + (o.pay === k ? o.total - (o.cashPart || 0) : 0) + (k === 'cash' ? o.cashPart || 0 : 0), 0), list.filter(o => o.pay === k || (k === 'cash' && o.cashPart)).length]);
   if (dds.length) byPay.push([p('DoorDash (not in totals)'), dds.reduce((a, o) => a + o.total, 0), dds.length]);
   if (open.length) byPay.push([p('Not paid yet'), open.reduce((a, o) => a + o.total, 0), open.length]);
   const maxPay = Math.max(1, ...byPay.map(x => x[1]));
@@ -2382,7 +2411,7 @@ function renderSales() {
   const hrs = []; for (let h = 8; h < 20; h++) hrs.push([h, list.filter(o => new Date(o.at).getHours() === h).reduce((a, o) => a + o.sub, 0)]);
   const maxH = Math.max(1, ...hrs.map(x => x[1]));
   const when = isToday ? p('today') : p('on') + ' ' + new Date(S.salesDay + 'T12:00').toLocaleDateString(SL === 'es' ? 'es' : [], {month: 'short', day: 'numeric'});
-  const rows = [...all].sort((a, b) => b.at - a.at).map(o => `<tr><td>#${o.num}</td><td>${tfmt(o.at)}</td><td>${p(srcName(o))}</td><td>${esc(o.name)}</td><td>${o.lines.reduce((a, l) => a + l.qty, 0)}</td><td>${money(o.total)}</td><td>${p({online: 'Online', card: 'Card', cash: 'Cash', doordash: 'DoorDash', unpaid: 'Not paid'}[o.pay])}</td><td>${p(ST_NAME[o.status])}</td><td><button class="btn ghost sm" data-act="sprint" data-id="${esc(o.id)}" aria-label="${p('Print ticket')} #${o.num}">${p('Print')}</button></td></tr>`).join('');
+  const rows = [...all].sort((a, b) => b.at - a.at).map(o => `<tr><td>#${o.num}</td><td>${tfmt(o.at)}</td><td>${p(srcName(o))}</td><td>${esc(o.name)}</td><td>${o.lines.reduce((a, l) => a + l.qty, 0)}</td><td>${money(o.total)}</td><td>${o.cashPart ? p('Cash + card') : p({online: 'Online', card: 'Card', cash: 'Cash', doordash: 'DoorDash', unpaid: 'Not paid'}[o.pay])}</td><td>${p(ST_NAME[o.status])}</td><td><button class="btn ghost sm" data-act="sprint" data-id="${esc(o.id)}" aria-label="${p('Print ticket')} #${o.num}">${p('Print')}</button></td></tr>`).join('');
   $('#sales').innerHTML = `
     <div class="sh"><h1 class="dsp">${n ? money(net) + ' ' + p('in sales') + ' ' + when : p('No sales yet') + ' ' + when}</h1>
       <div style="display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap"><div><label class="l" for="sDay" style="margin-top:0">${p('Day')}</label><input class="f" type="date" id="sDay" value="${S.salesDay}" max="${today()}"></div><button class="btn ghost" id="sExport" data-act="sexport" style="min-height:48px">${p('Download month (spreadsheet)')}</button></div></div>
@@ -2840,10 +2869,10 @@ const CUST = (() => {
   const dlg = $('#payScr'), sky = $('#custSky'), sunC = $('#custSun'), main = $('#custMain'), rc = $('#custRc'), thx = $('#custThx');
   const W = {
     en: {total: 'Your total', tipQ: 'Leave a tip?', none: 'No tip', other: 'Other', otherL: 'Tip amount', add: 'Add tip', back: 'Back', tap: 'Tap or insert your card', tapS: 'Use the card reader. Phones and watches work too.', chk: 'Checking your payment…', chkS: 'This takes a few seconds.',
-      withTip: t => `Includes a ${t} tip`, noTipL: 'No tip', change: 'Change tip', order: 'Your order', sub: 'Subtotal', tax: 'Tax', tip: 'Tip', total2: 'Total', ok: 'Approved',
+      withTip: t => `Includes a ${t} tip`, noTipL: 'No tip', change: 'Change tip', order: 'Your order', sub: 'Subtotal', tax: 'Tax', tip: 'Tip', total2: 'Total', cash: 'Cash', card: 'Card', onCard: 'On your card', ok: 'Approved',
       thx: n => n ? `Gracias, ${n}!` : 'Gracias!', num: n => `Order #${n} · we'll call your number when it's ready`},
     es: {total: 'Su total', tipQ: '¿Desea dejar propina?', none: 'Sin propina', other: 'Otra', otherL: 'Cantidad de propina', add: 'Agregar propina', back: 'Regresar', tap: 'Acerque o inserte su tarjeta', tapS: 'Use el lector de tarjetas. También sirve el celular o el reloj.', chk: 'Revisando su pago…', chkS: 'Tarda unos segundos.',
-      withTip: t => `Incluye ${t} de propina`, noTipL: 'Sin propina', change: 'Cambiar propina', order: 'Su orden', sub: 'Subtotal', tax: 'Impuesto', tip: 'Propina', total2: 'Total', ok: 'Aprobado',
+      withTip: t => `Incluye ${t} de propina`, noTipL: 'Sin propina', change: 'Cambiar propina', order: 'Su orden', sub: 'Subtotal', tax: 'Impuesto', tip: 'Propina', total2: 'Total', cash: 'Efectivo', card: 'Tarjeta', onCard: 'En su tarjeta', ok: 'Aprobado',
       thx: n => n ? `¡Gracias, ${n}!` : '¡Gracias!', num: n => `Orden #${n} · le llamamos por su número cuando esté lista`}};
   let L = 'en', stage = 'tip', typed = '', thxT = 0, sunReady = false, raf = 0;
   const w = () => W[L];
@@ -2879,7 +2908,7 @@ const CUST = (() => {
   }
   function renderRc() {
     const {tip, total} = payTotal();
-    rc.innerHTML = `<h3>${w().order}</h3><div class="ls">${items()}</div><div class="t"><span>${w().sub}</span><span>${money(P.sub)}</span><span>${w().tax}</span><span>${money(P.tax)}</span>${stage === 'pay' || stage === 'open' || stage === 'check' ? `<span>${w().tip}</span><span>${money(tip)}</span>` : ''}<span class="g">${w().total2}</span><span class="g">${money(total)}</span></div>`;
+    rc.innerHTML = `<h3>${w().order}</h3><div class="ls">${items()}</div><div class="t"><span>${w().sub}</span><span>${money(P.sub)}</span><span>${w().tax}</span><span>${money(P.tax)}</span>${stage === 'pay' || stage === 'open' || stage === 'check' ? `<span>${w().tip}</span><span>${money(tip)}</span>` : ''}<span class="g">${w().total2}</span><span class="g">${money(total)}</span>${cashPart() ? `<span>${w().cash}</span><span>${money(cashPart())}</span><span>${w().card}</span><span>${money(total - cashPart())}</span>` : ''}</div>`;
   }
   function render() {
     dlg.querySelectorAll('.cu-lang button').forEach(b => { b.classList.toggle('on', b.dataset.l === L); b.setAttribute('aria-pressed', b.dataset.l === L); });
@@ -2892,10 +2921,10 @@ const CUST = (() => {
       const v = typed ? Number(typed) : 0;
       main.innerHTML = `<p class="cu-lab">${w().otherL}</p><div class="cu-amt">${money(Math.round(v * 100))}</div><div class="cu-pad">${['1', '2', '3', '4', '5', '6', '7', '8', '9', '.', '0', '⌫'].map(k => `<button data-act="cukey" data-k="${k}" aria-label="${k === '⌫' ? 'Delete' : k}">${k}</button>`).join('')}<button class="ok" data-act="cuotherok">${w().add}</button></div><button class="cu-link" data-act="cuchange">${w().back}</button>`;
     } else if (stage === 'check') {
-      main.innerHTML = `<p class="cu-lab">${w().total}</p><div class="cu-amt">${money(total)}</div><div class="cu-chk"><div class="cu-wait" aria-hidden="true"><i></i><i></i><i></i></div><h2>${w().chk}</h2><p>${w().chkS}</p></div>
+      main.innerHTML = `<p class="cu-lab">${cashPart() ? w().onCard : w().total}</p><div class="cu-amt">${money(total - cashPart())}</div><div class="cu-chk"><div class="cu-wait" aria-hidden="true"><i></i><i></i><i></i></div><h2>${w().chk}</h2><p>${w().chkS}</p></div>
         <div class="cu-stf"><b>${p('Staff')}</b><button data-act="sqyes">${p('Square says it was paid')}</button><button data-act="cucancel">${p('Card did not go through')}</button></div>`;
     } else if (stage === 'pay' || stage === 'ok' || stage === 'open') {
-      main.innerHTML = `<p class="cu-lab">${w().total}</p><div class="cu-amt">${money(total)}</div><p class="cu-sub">${tip ? w().withTip(money(tip)) : w().noTipL}</p>
+      main.innerHTML = `<p class="cu-lab">${cashPart() ? w().onCard : w().total}</p><div class="cu-amt">${money(total - cashPart())}</div><p class="cu-sub">${tip ? w().withTip(money(tip)) : w().noTipL}</p>
         <div class="cu-tap"><div class="cu-card" aria-hidden="true"><s></s><i></i></div><div><h2>${stage === 'ok' ? w().ok + ' ✓' : w().tap}</h2><p>${stage === 'ok' ? '' : w().tapS}</p></div></div>
         ${stage === 'pay' ? `<div class="cu-wait" aria-hidden="true"><i></i><i></i><i></i></div><button class="cu-link" data-act="cuchange">${w().change}</button>` : ''}`;
     }
@@ -2926,7 +2955,7 @@ const CUST = (() => {
   }
   function otherOk() { const v = Math.round((Number(typed) || 0) * 100); P.tipAmt = Math.min(v, 99999); P.tipPct = 0; stage = 'pay'; render(); startReader(); }
   function change() { clearTimeout(P && P.timer); stage = 'tip'; render(); }
-  function cancel() { if (P) clearTimeout(P.timer); if (SQ.pend()) { SQ.cancel(); return; } close(); if (P) { P.stage = 'choose'; P.tipPct = 0; P.tipAmt = null; renderPay(); $('#payDlg').showModal(); } }
+  function cancel() { if (P) clearTimeout(P.timer); if (SQ.pend()) { SQ.cancel(); return; } close(); if (P) { P.stage = 'choose'; P.tipPct = 0; P.tipAmt = null; P.again = true; renderPay(); $('#payDlg').showModal(); } }
   function setStage(x) { if (!P || !dlg.open || stage === x) return; stage = x; render(); }
   function lang(l) { L = l === 'es' ? 'es' : 'en'; render(); }
   function thanks(o, after) {
@@ -3127,6 +3156,11 @@ document.addEventListener('click', e => {
     else { S.cart = []; $('#tName').value = ''; S.type = null; renderRegister(); toast(p('Ticket voided')); }
   }
   else if (a === 'sendnp') completeSale('send');
+  else if (a === 'split') {
+    if (!P || P.method !== 'pick') { if (!ticketReady(true)) return; if (totals(S.cart).total < 200) { toast(p('Leave at least $1 for the card')); return; } openPay('card'); }
+    P.method = 'card'; P.split = true; P.cash = 0; P.stage = 'choose'; renderPay();
+  }
+  else if (a === 'splitq') { P.cash = Number(ds.v); $('#splitIn').value = (P.cash / 100).toFixed(2); splitSum(); }
   else if (a === 'pmeth') { P.method = ds.m; P.stage = 'choose'; renderPay(); }
   else if (a === 'laterdone') {
     completeSale('later');
@@ -3149,6 +3183,7 @@ document.addEventListener('input', e => {
     $('#cashDone').disabled = P.tendered < total;
     document.querySelectorAll('.quick button').forEach(x => x.classList.remove('on'));
   }
+  if (el.id === 'splitIn' && P && P.split) { P.cash = Math.max(0, Math.round((parseFloat(el.value) || 0) * 100)); splitSum(); }
   if (el.id === 'rSearch') { S.q = el.value.trim(); renderRegister(); }
   if (el.id === 'iNote' && D && D.target === 'pos' && D.editKey) posSync();
   if (el.id === 'mSearch') renderMenuMgr();
