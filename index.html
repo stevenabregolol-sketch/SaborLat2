@@ -1003,7 +1003,7 @@ body.pos .charge{grid-template-columns:1.4fr 1fr!important}
         <div class="seg" id="tType"><button data-act="type" data-type="To go" data-p="To go">To go</button><button data-act="type" data-type="For here" data-p="For here">For here</button></div>
         <input class="f" id="tName" placeholder="Customer name (optional)" data-pph="Customer name (optional)" autocomplete="off" aria-label="Customer name">
         <div id="phHead">
-          <div class="phr"><input class="f" id="phName" maxlength="40" placeholder="Caller name" data-pph="Caller name" autocomplete="off" aria-label="Caller name"><input class="f" id="phPhone" type="tel" inputmode="tel" maxlength="20" placeholder="Phone number" data-pph="Phone number" autocomplete="off" aria-label="Phone number"></div>
+          <div class="phr"><input class="f" id="phName" maxlength="40" placeholder="Name (optional)" data-pph="Name (optional)" autocomplete="off" aria-label="Caller name"><input class="f" id="phPhone" type="tel" inputmode="tel" maxlength="20" placeholder="Phone (optional)" data-pph="Phone (optional)" autocomplete="off" aria-label="Phone number"></div>
           <div class="phl" data-p="Ready for pickup in">Ready for pickup in</div>
           <div id="phWhen" role="group" aria-label="Pickup time"></div>
         </div>
@@ -1259,7 +1259,7 @@ const PES = {
   'No orders on the line': 'No hay órdenes en la línea', 'New orders from the register, the phone and the online store show up here with a chime.': 'Las órdenes nuevas de la caja, el teléfono y la tienda en línea aparecen aquí con un timbre.',
   'NEW': 'NUEVA', 'ONLINE': 'EN LÍNEA', 'PHONE': 'TELÉFONO', 'IN STORE': 'EN TIENDA', 'TO GO': 'PARA LLEVAR', 'FOR HERE': 'PARA AQUÍ', 'PICKUP': 'RECOGER', 'back on the line': 'regresó a la línea',
   'Caller name': 'Nombre del cliente', 'Phone number': 'Teléfono', 'Ready for pickup in': 'Lista para recoger en', 'Send to kitchen': 'Enviar a cocina', 'The customer pays when they pick up.': 'El cliente paga cuando recoge.',
-  'Phone order #': 'Teléfono #', 'Add the caller’s name': 'Escribe el nombre del cliente', 'Add a phone number to call back': 'Escribe un teléfono para llamar de vuelta', 'Tell the caller': 'Dile al cliente',
+  'Phone order #': 'Teléfono #', 'Name (optional)': 'Nombre (opcional)', 'Tell the caller': 'Dile al cliente',
   'ready': 'lista', 'They pay when they pick up.': 'Paga cuando recoge.', 'Sending…': 'Enviando…',
   'Point of sale': 'Punto de venta', 'Demo · no cards charged': 'Demo · sin cobros reales', 'Register': 'Caja', 'Orders': 'Órdenes', 'Sales': 'Ventas', 'Menu': 'Menú',
   'This device only': 'Solo este dispositivo', 'Live sync on': 'Sincronizado en vivo', 'Connecting…': 'Conectando…', 'Search the whole menu': 'Buscar en todo el menú', 'Manage items': 'Administrar artículos', 'Done': 'Listo',
@@ -1969,7 +1969,7 @@ let P = null;
    3. Square always answers in Safari, even when the register runs from the home screen icon, and those two share nothing.
       So this app does not wait for that answer: it asks our server, which looks the payment up at Square. The server also
       checks by itself every minute, so a charged card always ends up in the kitchen. */
-const VER = '4614ec8d';   // stamped by tools/make_store_page.py
+const VER = '9ba312c7';   // stamped by tools/make_store_page.py
 const SQ = {
   mine: new Set(),   // card sales made on this screen: Square already beeped for the card, so the order does not ring here again
   KEY: 'sabor-sq-pending', busy: false, timer: 0,
@@ -2827,8 +2827,6 @@ const toLines = cart => cart.map(({key, missing, ...l}) => l.custom ? {id: 'cust
 async function sendPhone() {
   if (!S.cart.length || S.phBusy || !ticketReady(false)) return;
   const nm = $('#phName'), ph = $('#phPhone');
-  if (!nm.value.trim()) { nm.classList.add('miss'); nm.focus(); toast(p('Add the caller’s name')); return; }
-  if (ph.value.replace(/\D/g, '').length < 7) { ph.classList.add('miss'); ph.focus(); toast(p('Add a phone number to call back')); return; }
   const tt = totals(S.cart);
   const o = {id: uid(), num: 0, day: today(), at: Date.now(), source: 'phone', type: 'Call-in', callin: true, name: nm.value.trim().slice(0, 40), phone: ph.value.trim().slice(0, 20), pickup: S.phWhen,
     lines: toLines(S.cart), sub: tt.sub, tax: tt.tax, tip: 0, total: tt.total, pay: 'unpaid', status: 'cooking', at_cooking: Date.now()};
@@ -2839,7 +2837,7 @@ async function sendPhone() {
   renderRegister();
   const when = o.pickup === 'ASAP' ? p('ASAP') : p(o.pickup);
   $('#dBody').innerHTML = `<div style="text-align:center"><span class="spr big" aria-hidden="true"></span><h2 class="dsp" style="font-size:30px;color:var(--blue)">${p('Order #') + o.num + ' ' + p('sent to the kitchen')}</h2>
-    <p style="font-size:20px;font-weight:800;margin-top:12px">${p('Tell the caller')}: ${money(o.total)} · ${esc(when)}</p><p class="mut" style="margin-top:6px">${esc(o.name)} · ${esc(o.phone)} · ${p('They pay when they pick up.')}</p></div>
+    <p style="font-size:20px;font-weight:800;margin-top:12px">${p('Tell the caller')}: ${money(o.total)} · ${esc(when)}</p><p class="mut" style="margin-top:6px">${[o.name, o.phone].filter(Boolean).map(x => esc(x) + ' · ').join('')}${p('They pay when they pick up.')}</p></div>
     <div class="rcw"><img class="rlogo" src="img/receipt-logo.png?v=2" alt="Sabor Latino"><pre class="rc" id="rcpt"></pre></div><p class="note">${p('Ask if they want a receipt. It prints only when you tap Print ticket.')}</p>`;
   $('#rcpt').textContent = receipt(o);
   $('#doneDlg').showModal();
