@@ -212,7 +212,7 @@ async function settle(env, state, {txn, order, fail}) {
   const now = Date.now(), more = cents(o.total_tip_money);   // a tip added inside the Square app, on top of ours
   const p = {pay: 'card', sqTxn: o.id, tip: (doc.sq.tip || 0) + more, total: doc.sq.amt + (doc.sq.cash || 0) + more, paidAt: now, sqFail: null, ...(doc.sq.cash ? {cashPart: doc.sq.cash} : {})};   // sq.cash = the part paid in cash
   // a new sale goes to the kitchen now; an order that was already there only becomes paid
-  if (!doc.sq.ord && (doc.status === 'paying' || (doc.status === 'void' && doc.sqCancel))) Object.assign(p, {status: 'cooking', at_cooking: now, at: now, sqCancel: false});
+  if (!doc.sq.ord && (doc.status === 'paying' || (doc.status === 'void' && doc.sqCancel))) Object.assign(p, {...((doc.lines || []).length && doc.lines.every(l => l.gift) ? {status: 'done', at_done: now} : {status: 'cooking', at_cooking: now}), at: now, sqCancel: false});   // a gift certificate alone has nothing to cook
   // a sale canceled on the POS that turns out to be paid takes its counted items again
   if (doc.status === 'void' && p.status) await fb.takeStock(id, doc.lines || [], true).catch(e => console.error('takeStock', e));
   await fb.patch('orders/' + id, p);

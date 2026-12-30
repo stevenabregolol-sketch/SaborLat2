@@ -50,7 +50,7 @@
     rgf:  { label: 'Side upgrade', n: 0, max: 1, opts: [['Onion rings instead of fries', 200]] },
     rgh:  { label: 'Side upgrade', n: 0, max: 1, opts: [['Onion rings instead of hash brown', 200]] },
     rgp:  { label: 'Side upgrade', n: 0, max: 1, opts: [['Onion rings instead of plantains', 200]] },
-    glc:  { label: 'Glass drink', n: 1, opts: [['Glass Coke', 0], ['Glass Dr Pepper', 0], ['Jarritos Mandarin', 0], ['Jarritos Mango', 0], ['Jarritos Pineapple', 0], ['Jarritos Tamarind', 0], ['Jarritos Mexican Cola', 0], ['Mundet Apple', 0], ['Glass Fanta', 0], ['Sangria', 0], ...shakes] },
+    glc:  { label: 'Drink', n: 1, opts: [['Glass Coke', 0], ['Glass Dr Pepper', 0], ['Jarritos Mandarin', 0], ['Jarritos Mango', 0], ['Jarritos Pineapple', 0], ['Jarritos Tamarind', 0], ['Jarritos Mexican Cola', 0], ['Mundet Apple', 0], ['Glass Fanta', 0], ['Sangria', 0], ...shakes, ['Horchata instead', 350], ['Cebada instead', 350]] },
     gls:  { label: 'Soda flavor', n: 1, opts: [['Coke', 0], ['Dr Pepper', 0], ['Jarritos Mango', 0], ['Jarritos Tamarind', 0], ['Sangria', 0], ['Jarritos Pineapple', 0], ['Jarritos Mandarin', 0], ['Jarritos Mexican Cola', 0], ['Mundet Apple', 0], ['Fanta', 0]] },
     coco: { label: 'Coconut milk flavor', n: 0, max: 1, opts: [['Coconut', 0], ['Mango', 0], ['Strawberry', 0]] },
     eggs: { label: 'Eggs', n: 1, opts: [['Fried', 0], ['Scrambled', 0], ['Over easy', 0], ['Over medium', 0], ['Over hard', 0]] },
@@ -79,7 +79,7 @@
       ['mush-om-c', 'Mushroom Omelette Combo', 1327, 'Mushroom Omelette with a hash brown and a drink.', ['rgh', 'sd16']],
       ['sup-om-c', 'Supreme Omelette Combo', 1425, 'Supreme Omelette with a hash brown and a drink.', ['rgh', 'sd']],
       ['full-bk-c', 'Full Breakfast Combo', 1179, 'Full Breakfast Sandwich with a hash brown and a drink.', ['rgh', 'sd']],
-      ['muffin-c', 'English Muffin Combo', 626, 'English Muffin sandwich with a hash brown and a drink.', ['rgh', 'sd']],
+      ['muffin-c', 'English Muffin Combo', 826, 'English Muffin sandwich with a hash brown and a drink.', ['rgh', 'sd']],
       ['bk-burger-c', 'Breakfast Burger Combo', 1077, 'Breakfast Burger with a hash brown and a drink.', ['rgh', 'sd']],
       ['bagel-c', 'BagelMania Combo', 1077, 'BagelMania with a hash brown and a drink.', ['rgh', 'sd']]
     ]],
@@ -146,8 +146,10 @@
       ['beans', 'Beans', 376, 'Side of beans.'],
       ['side-salad', 'Side Salad', 506, 'Fresh side salad with dressing.'],
       ['curtido', 'Curtido (4 oz)', 125, 'Extra cup of curtido, the tangy cabbage slaw for pupusas.'],
-      ['salsa', 'Pupusa Salsa (4 oz)', 278, 'Extra cup of our red pupusa salsa.'],
-      // register only (see posOnly): the rest of the Sides/Extra list from Square
+      ['salsa', 'Pupusa Salsa (4 oz)', 278, 'Extra cup of our red pupusa salsa.']
+    ]],
+    // every extra here has a photo (see extraPics); one without a photo stays off the menu
+    ['Extras', [
       ['bacon', 'Bacon (2 slices)', 275, 'Side of bacon.'],
       ['rice', 'Rice', 376, 'Side of rice.'],
       ['rice-beans', 'Rice + Beans (Mix)', 376, 'Side of rice and beans, mixed.'],
@@ -198,9 +200,8 @@
     items: list.map(([id, n, price, desc, g]) => (items[id] = { id, name: n, price, desc, cat: name, groups: g || [] }).id)
   }));
 
-  // Sold at the register only: the online store hides these and the server refuses them.
-  const posOnly = { bacon: 'bacon', rice: 'rice', 'rice-beans': 'ricebeans', eggs2: 'eggs', avocado: 'avocado', queso: 'queso', 'sour-cream': 'sourcream', tortilla: 'tortilla', lime: 'lime' };
-  for (const id in posOnly) Object.assign(items[id], { posOnly: true, img: 'img/ing/' + posOnly[id] + '.jpg' });
+  const extraPics = { bacon: 'bacon', rice: 'rice', 'rice-beans': 'ricebeans', eggs2: 'eggs', avocado: 'avocado', queso: 'queso', 'sour-cream': 'sourcream', tortilla: 'tortilla', lime: 'lime' };
+  for (const id in extraPics) items[id].img = 'img/ing/' + extraPics[id] + '.jpg';
 
   // Paid extras from the register's Ingredients tab: line.ing = {ingredient: 'extra'}. Extras not listed here are free.
   function extraOf(id, name) {
@@ -249,7 +250,8 @@
     ['Plates & Soup', ['Plates', 'Soup']],
     ['Sides & Sweets', ['Sides', 'Sweets', 'Snacks']],
     ['Drinks', ['Drinks']],
-    ['Kids Menu', ['Kids Menu']]
+    ['Kids Menu', ['Kids Menu']],
+    ['Extras', ['Extras']]
   ]);
   // The online store's tabs, in order: desserts and sides are split there. The register keeps its own buttons above.
   const webSections = group([
@@ -262,6 +264,7 @@
     ['Kids Menu', ['Kids Menu']],
     ['Desserts', ['Sweets']],
     ['Sides', ['Sides', 'Snacks']],
+    ['Extras', ['Extras']],
     ['Drinks', ['Drinks']]
   ]);
 
@@ -289,7 +292,7 @@
 })(globalThis);
 
 const MENU = globalThis.MENU;
-const BUILD = '7d91e9f2';   // changes with every build, so GET / shows which version is live
+const BUILD = 'fd7262e8';   // changes with every build, so GET / shows which version is live
 
 const TZ = 'America/Denver';
 const json = (o, status, cors) => new Response(JSON.stringify(o), {status: status || 200, headers: {'content-type': 'application/json', ...cors}});
@@ -491,7 +494,7 @@ async function settle(env, state, {txn, order, fail}) {
   const now = Date.now(), more = cents(o.total_tip_money);   // a tip added inside the Square app, on top of ours
   const p = {pay: 'card', sqTxn: o.id, tip: (doc.sq.tip || 0) + more, total: doc.sq.amt + (doc.sq.cash || 0) + more, paidAt: now, sqFail: null, ...(doc.sq.cash ? {cashPart: doc.sq.cash} : {})};   // sq.cash = the part paid in cash
   // a new sale goes to the kitchen now; an order that was already there only becomes paid
-  if (!doc.sq.ord && (doc.status === 'paying' || (doc.status === 'void' && doc.sqCancel))) Object.assign(p, {status: 'cooking', at_cooking: now, at: now, sqCancel: false});
+  if (!doc.sq.ord && (doc.status === 'paying' || (doc.status === 'void' && doc.sqCancel))) Object.assign(p, {...((doc.lines || []).length && doc.lines.every(l => l.gift) ? {status: 'done', at_done: now} : {status: 'cooking', at_cooking: now}), at: now, sqCancel: false});   // a gift certificate alone has nothing to cook
   // a sale canceled on the POS that turns out to be paid takes its counted items again
   if (doc.status === 'void' && p.status) await fb.takeStock(id, doc.lines || [], true).catch(e => console.error('takeStock', e));
   await fb.patch('orders/' + id, p);
