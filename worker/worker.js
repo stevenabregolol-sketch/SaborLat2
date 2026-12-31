@@ -292,7 +292,7 @@
 })(globalThis);
 
 const MENU = globalThis.MENU;
-const BUILD = 'fa3c9354';   // changes with every build, so GET / shows which version is live
+const BUILD = 'dfee5047';   // changes with every build, so GET / shows which version is live
 
 const TZ = 'America/Denver';
 const json = (o, status, cors) => new Response(JSON.stringify(o), {status: status || 200, headers: {'content-type': 'application/json', ...cors}});
@@ -400,11 +400,21 @@ async function sqAll(env, path, key, q) {
   }
   throw bad('Too many payments to add up', 'too_many', 502);   // never show a total that is missing some
 }
+async function taxedOrders(env, q) {
+  const out = []; let cursor;
+  for (let i = 0; i < 12; i++) {
+    const r = await fetch(sqBase(env) + '/v2/orders/search', {method: 'POST', headers: sqHead(env), body: JSON.stringify({location_ids: [env.SQUARE_LOCATION], limit: 500, cursor, query: {
+      filter: {date_time_filter: {closed_at: {start_at: q.begin_time, end_at: q.end_time}}, state_filter: {states: ['COMPLETED']}}, sort: {sort_field: 'CLOSED_AT', sort_order: 'ASC'}}})});
+    const j = await r.json(); if (!r.ok) throw bad(((j.errors && j.errors[0]) || {}).detail || 'Square did not answer', 'square_error', 502);
+    out.push(...(j.orders || []).filter(o => cents(o.total_tax_money) || o.net_amounts)); cursor = j.cursor; if (!cursor) return out;
+  }
+  throw bad('Too many orders to add up', 'too_many', 502);
+}
 async function deposits(env, day) {
   if (!/^20\d\d-\d\d-\d\d$/.test(day)) throw bad('Bad day', 'bad_day', 400);
   const first = addDay(day, -6), q = {begin_time: new Date(dayStart(first)).toISOString(), end_time: new Date(dayStart(addDay(day, 1)) - 1).toISOString()};
-  const [pays, refs, outs] = await Promise.all([sqAll(env, '/v2/payments', 'payments', q), sqAll(env, '/v2/refunds', 'refunds', q), sqAll(env, '/v2/payouts', 'payouts', q).catch(e => { console.error('payouts', e); return null; })]);
-  const days = {}; for (let i = 0; i < 7; i++) days[addDay(first, i)] = {n: 0, cards: 0, tips: 0, fee: 0, est: 0, refunds: 0, net: 0};
+  const [taxed, pays, refs, outs] = await Promise.all([taxedOrders(env, q).catch(e => { console.error('square tax', e); return null; }), sqAll(env, '/v2/payments', 'payments', q), sqAll(env, '/v2/refunds', 'refunds', q), sqAll(env, '/v2/payouts', 'payouts', q).catch(e => { console.error('payouts', e); return null; })]);
+  const days = {}; for (let i = 0; i < 7; i++) days[addDay(first, i)] = {n: 0, cards: 0, tips: 0, fee: 0, est: 0, refunds: 0, net: 0, ...(taxed ? {tax: 0, taxCash: 0} : {})};
   const cashy = t => t === 'CASH' || t === 'EXTERNAL';
   for (const p of pays) {
     const d = days[localDay(Date.parse(p.created_at))]; if (!d || p.status !== 'COMPLETED' || cashy(p.source_type)) continue;
@@ -414,6 +424,10 @@ async function deposits(env, day) {
     else { d.est++; d.fee += online ? Math.round(all * 0.029) + 30 : Math.round(all * 0.026) + 15; }   // Square fills in the fee a little after the sale
   }
   for (const x of refs) { const d = days[localDay(Date.parse(x.created_at))]; if (d && !/FAILED|REJECTED/.test(x.status) && !cashy(x.destination_type)) d.refunds += cents(x.amount_money); }
+  for (const o of taxed || []) {
+    const d = days[localDay(Date.parse(o.closed_at || o.created_at))]; if (!d || isDoorDash(o)) continue;
+    d[(o.tenders || []).some(t => !cashy(t.type)) ? 'tax' : 'taxCash'] += o.net_amounts ? cents(o.net_amounts.tax_money) : cents(o.total_tax_money);
+  }
   for (const d of Object.values(days)) d.net = d.cards - d.fee - d.refunds;
   return {ok: true, day, days, sent: outs && outs.filter(x => x.status !== 'FAILED').map(x => ({day: localDay(Date.parse(x.created_at)), amt: cents(x.amount_money), arrives: x.arrival_date || ''})).reverse()};
 }
