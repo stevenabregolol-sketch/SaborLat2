@@ -56,7 +56,7 @@
       ['bk-burger', 'Breakfast Burger', 682, 'Beef patty, hash brown, scrambled egg, bacon, American cheese, mayo, ketchup.'],
       ['full-bk', 'Full Breakfast Sandwich', 775, 'Sourdough, scrambled egg, sausage, ham, bacon, American cheese.'],
       ['croissant', 'Breakfast Croissant', 626, 'Croissant, bacon, American cheese, egg.'],
-      ['bagel', 'BagelMania', 682, 'Bagel, bacon, scrambled egg, American cheese, lettuce, tomato, mayo.'],
+      ['chorizo', 'Chorizo Burrito', 575, 'Burrito tortilla, chorizo, egg, cheese.'],
       ['muffin', 'English Muffin', 427, 'English muffin, ham, scrambled egg, American cheese.'],
       ['mega', 'Mega Burrito', 724, 'Burrito tortilla, bacon, 2 scrambled eggs, house potatoes, shredded cheese.']
     ]],
@@ -69,7 +69,7 @@
       ['full-bk-c', 'Full Breakfast Combo', 1179, 'Full Breakfast Sandwich with a hash brown and a drink.', ['rgh', 'sd']],
       ['muffin-c', 'English Muffin Combo', 826, 'English Muffin sandwich with a hash brown and a drink.', ['rgh', 'sd']],
       ['bk-burger-c', 'Breakfast Burger Combo', 1077, 'Breakfast Burger with a hash brown and a drink.', ['rgh', 'sd']],
-      ['bagel-c', 'BagelMania Combo', 1077, 'BagelMania with a hash brown and a drink.', ['rgh', 'sd']]
+      ['chorizo-c', 'Chorizo Burrito Combo', 1030, 'Chorizo Burrito with a hash brown and a drink.', ['rgh', 'sd']]
     ]],
     ['Breakfast Platters', [
       ['tipico', 'Típico', 1476, 'Refried beans, plantains, 2 eggs, bacon, sour cream, handmade tortilla.', ['eggs']],
@@ -257,9 +257,9 @@
   ]);
 
   // Items with a photo in img/<id>.jpg (from the restaurant's own photo library).
-  const photos = 'chocoflan rana tres-leches rings hashbrown beans side-salad curtido salsa apple-pie asada-fries bagel-c bagel baleada-c baleada banana-shake bbq-c bbq bk-burger-c bk-burger caldo canadian cebada ch-salad cheesecake chicharron chick-sw-c chick-sw cinnamon coconut coffee cookie country croissant-c croissant double-c double dozen fries full-bk-c full-bk glass gr-chick half-doz half-plant horchata hot-choc house-bur-c house-bur jalapeno-c jalapeno kola kola2l las machomen mango mega-c mega meringues mocha kid-burger kid-cheese kid-nuggets monster muffin-c muffin mush-om-c mush-om oj pancake plantain-pl plantains pup-meal pupusa sabor-c saborburger salmon soda16 soda32 steak-bk steak-om-c steak-om steak straw-shake sup-om-c sup-om sweet-bread tipico two-horch water'.split(' ');
+  const photos = 'chocoflan rana tres-leches rings hashbrown beans side-salad curtido salsa apple-pie asada-fries chorizo-c chorizo baleada-c baleada banana-shake bbq-c bbq bk-burger-c bk-burger caldo canadian cebada ch-salad cheesecake chicharron chick-sw-c chick-sw cinnamon coconut coffee cookie country croissant-c croissant double-c double dozen fries full-bk-c full-bk glass gr-chick half-doz half-plant horchata hot-choc house-bur-c house-bur jalapeno-c jalapeno kola kola2l las machomen mango mega-c mega meringues mocha kid-burger kid-cheese kid-nuggets monster muffin-c muffin mush-om-c mush-om oj pancake plantain-pl plantains pup-meal pupusa sabor-c saborburger salmon soda16 soda32 steak-bk steak-om-c steak-om steak straw-shake sup-om-c sup-om sweet-bread tipico two-horch water'.split(' ');
   photos.forEach(id => { if (items[id]) items[id].img = 'img/' + id + '.jpg'; });
-  ['jalapeno', 'jalapeno-c'].forEach(id => { items[id].isNew = true; });
+  ['jalapeno', 'jalapeno-c', 'chorizo', 'chorizo-c'].forEach(id => { items[id].isNew = true; });
 
   // Top of the online store. Images are the restaurant's own flyers.
   const featured = [

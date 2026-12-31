@@ -1347,8 +1347,8 @@ if ('serviceWorker' in navigator) navigator.serviceWorker.register('sales-sw.js'
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
 <script src="firebase-config.js"></script>
 <script src="square-config.js?v=c6c21b9c"></script>
-<script src="menu.js?v=4dbfd74b"></script>
-<script src="es.js?v=c572c656"></script>
+<script src="menu.js?v=00a04c79"></script>
+<script src="es.js?v=7b213b57"></script>
 <script>
 /* report script errors to the shared database so problems on the iPad can be checked remotely */
 window.__errs = [];
@@ -1768,7 +1768,7 @@ const ING = {
   'mush-om': ['Mushrooms', 'Onions', 'Bacon', 'Eggs', 'Mozzarella', 'House potatoes'],
   'sup-om': ['Sausage', 'Bacon', 'Ham', 'Onions', 'Tomato', 'Eggs', 'Shredded cheese', 'House potatoes'],
   'plantain-pl': ['Plantains', 'Pinto beans', 'Sour cream'],
-  'bagel': ['Bagel', 'Bacon', 'Scrambled egg', 'American cheese', 'Lettuce', 'Tomato', 'Mayo'],
+  'chorizo': ['Burrito tortilla', 'Chorizo', 'Egg', 'Cheese'],
   'full-bk': ['Sourdough', 'Scrambled egg', 'Sausage', 'Ham', 'Bacon', 'American cheese'],
   'bk-burger': ['Beef patty', 'Hash brown', 'Scrambled egg', 'Bacon', 'American cheese', 'Mayo', 'Ketchup'],
   'pancake': ['Pancakes', 'Whipped cream', 'Mango', 'Caramel'],
@@ -1797,7 +1797,7 @@ const ING = {
   'banana-shake': ['Whipped cream'], 'straw-shake': ['Whipped cream']
 };
 // Spanish words from the Spanish handheld menu, for staff screens set to ES
-const ING_ES = {'Carne asada': 'Carne asada', 'Onions': 'Cebolla', 'Onion': 'Cebolla', 'Raw onion': 'Cebolla cruda', 'Tomato': 'Tomate', 'Eggs': 'Huevos', 'Egg': 'Huevo', 'Shredded cheese': 'Queso rallado', 'House potatoes': 'Papas de la casa',
+const ING_ES = {'Carne asada': 'Carne asada', 'Chorizo': 'Chorizo', 'Onions': 'Cebolla', 'Onion': 'Cebolla', 'Raw onion': 'Cebolla cruda', 'Tomato': 'Tomate', 'Eggs': 'Huevos', 'Egg': 'Huevo', 'Shredded cheese': 'Queso rallado', 'House potatoes': 'Papas de la casa',
   'Mushrooms': 'Hongos', 'Bacon': 'Tocino', 'Sausage': 'Salchicha', 'Ham': 'Jamón', 'Plantains': 'Plátanos', 'Pinto beans': 'Frijoles pintos', 'Sour cream': 'Crema agria', 'Scrambled egg': 'Huevo revuelto',
   'Scrambled eggs': 'Huevos revueltos', 'American cheese': 'Queso americano', 'Lettuce': 'Lechuga', 'Mayo': 'Mayonesa', 'Sourdough': 'Pan sourdough', 'Sourdough bread': 'Pan sourdough', 'Beef patty': 'Carne de res',
   'Whipped cream': 'Crema batida', 'Caramel': 'Caramelo', 'Cheese on potatoes': 'Queso en las papas', 'Burrito tortilla': 'Tortilla de burrito', 'Ribeye steak': 'Ribeye', 'White toast': 'Pan blanco',
@@ -1833,7 +1833,7 @@ const ingLow = n => /^[A-ZÁÉÍÓÚÑ][a-záéíóúñ]/.test(n) && !/^(America
 // Online store: customers can take ingredients off, never the main part of the item (use the note for that).
 // Removals travel inside the line's picks as {_no: {'Tomato': 1}}. The payment server saves picks as they are,
 // so the kitchen gets them without any server change. priceLine() ignores the _no key: prices never move.
-const ING_MAIN = {'steak-om': ['Carne asada', 'Eggs'], 'mush-om': ['Mushrooms', 'Eggs'], 'sup-om': ['Eggs'], 'plantain-pl': ['Plantains'], 'half-plant': ['Plantains'], 'bagel': ['Bagel'], 'full-bk': ['Sourdough'], 'bk-burger': ['Beef patty'],
+const ING_MAIN = {'steak-om': ['Carne asada', 'Eggs'], 'mush-om': ['Mushrooms', 'Eggs'], 'sup-om': ['Eggs'], 'plantain-pl': ['Plantains'], 'half-plant': ['Plantains'], 'chorizo': ['Burrito tortilla', 'Chorizo'], 'full-bk': ['Sourdough'], 'bk-burger': ['Beef patty'],
   'pancake': ['Pancakes'], 'muffin': ['English muffin'], 'canadian': ['Pancakes'], 'mega': ['Burrito tortilla'], 'steak-bk': ['Ribeye steak'], 'croissant': ['Croissant'], 'chick-sw': ['Sourdough bread', 'Chicken'],
   'bbq': ['Patty'], 'caldo': ['Beef ribs'], 'saborburger': ['Patty'], 'kid-burger': ['Patty'], 'double': ['Patties'], 'baleada': ['Tortilla'], 'jalapeno': ['Patty'], 'ch-salad': ['Grilled chicken'], 'chicharron': ['Chicharrón']};
 function webIngs(it) {
@@ -2216,7 +2216,7 @@ let P = null;
       checks by itself every minute, so a charged card always ends up in the kitchen. */
 // sales.html (made by tools/make_store_page.py) is this same file with this switch on: the phone app that only has Sales
 const SALES_APP = true;
-const VER = '66a2f6c1';   // stamped by tools/make_store_page.py
+const VER = '04a800f6';   // stamped by tools/make_store_page.py
 const SQ = {
   mine: new Set(),   // orders sent from this screen: they beep once, when the "sent to the kitchen" pop-up shows
   KEY: 'sabor-sq-pending', busy: false, timer: 0,

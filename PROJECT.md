@@ -130,3 +130,7 @@ DoorDash status and due time: the server copies Square's due time to `order.due`
 - Saving is one transaction that refuses if the order got paid meanwhile. Editing is also refused while a card payment for it is open at Square (`cardOpen`), because Square is charging the old total.
 - Kitchen: lines carry `added` (how many) and `chg` (changed, not new), the order gets `editedAt`, and kitchen screens ring again only when food changed. An order already Ready or Completed goes back to the kitchen with `addOnly: true`: its ticket shows only the added food, with its own clock. Drinks alone do not send it back.
 - Low stock counts are swapped in one step (`stkSwap`).
+
+## Dec 30, 2026 (night): Chorizo Burrito replaces BagelMania
+- `chorizo` $5.75 and `chorizo-c` $10.30 (hash brown + drink) took the place of the two bagel items in menu.js, es.js, the ingredient lists in index.html and `img/`. Same swap in Square (4 items and their ingredient list), which feeds DoorDash.
+- Live payment server for this menu: BUILD = '49a53753'. The site and the worker must carry the same menu.
