@@ -143,3 +143,4 @@ DoorDash status and due time: the server copies Square's due time to `order.due`
 - Footer has the Facebook link (page id 61574975421792).
 - Only `featured` changed in menu.js, no prices, so the live worker (a29f1423) does not need a new paste.
 - The website, language pop-up, customer screen and staff sign-in use `img/logo.png` (full logo with "Cafe & Pupuseria", Stev's pick). `img/wordmark.png` stays only as the source of the receipt logo.
+- Register tiles show the TV menu board number (`BOARD` in index.html), not letter codes. When a board number changes, change it there.

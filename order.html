@@ -590,7 +590,7 @@ body.pos .mgb,body.pos #custBtn{border-radius:6px;font-weight:800;font-size:17px
 body.pos #custBtn{background:var(--sun);color:var(--pk)}
 body.pos .mgb.ghost{background:var(--pk2);color:#fff}
 body.pos .subh{font-family:"Barlow Condensed",system-ui,sans-serif;font-weight:800;font-size:19px;text-transform:uppercase;letter-spacing:.06em;color:var(--pk);border-left:7px solid var(--c);padding-left:9px;margin:4px 0 8px;line-height:1.1}
-/* item keys: photo on white, the family color band with the name, a short code like Panda's food codes */
+/* item keys: photo on white, the family color band with the name, its number on the TV menu boards */
 body.pos .grid{grid-template-columns:repeat(auto-fill,minmax(136px,1fr));gap:8px;margin-bottom:16px}
 body.pos .it{border:0;border-radius:6px;box-shadow:0 1px 0 #00000030,0 0 0 1px #0000000d}
 body.pos .it:hover{box-shadow:0 1px 0 #00000030,0 0 0 2px var(--c)}
@@ -598,7 +598,7 @@ body.pos .it .ph{aspect-ratio:5/4;padding:4px}
 body.pos .it .tx{background:var(--c);color:var(--k);border-top:0;padding:6px 8px 7px;gap:1px}
 body.pos .it b{font-weight:700;font-size:16px;line-height:1.02;text-transform:uppercase;letter-spacing:.015em}
 body.pos .it .pr{color:inherit;font-weight:700;font-size:16px;align-self:flex-end;opacity:.95}
-body.pos .it .code{position:absolute;top:0;left:0;z-index:1;background:var(--c);color:var(--k);font:800 13px/1 "Barlow Condensed",system-ui,sans-serif;padding:5px 7px;border-radius:6px 0 6px 0;font-style:normal}
+body.pos .it .code{position:absolute;top:0;left:0;z-index:1;background:var(--c);color:var(--k);font:800 21px/1 "Barlow Condensed",system-ui,sans-serif;min-width:32px;text-align:center;padding:5px 8px;border-radius:6px 0 8px 0;font-style:normal}
 body.pos .it .opts{top:4px;right:4px;border-radius:4px;background:var(--pk);color:#fff;border:0;text-transform:uppercase;font:700 11.5px/1.5 "Barlow Condensed",system-ui,sans-serif;letter-spacing:.07em}
 body.pos .it .new.sm{z-index:2}
 body.pos .it .stc{background:#fff;color:var(--pk)}
@@ -2100,16 +2100,19 @@ function renderItemDlg() {
 }
 
 /* ---------- register ---------- */
-// fixed codes per color family, like the food codes crews learn by heart (P1, B4, D12...)
+// The number each item has on the TV menu boards (Stev, Dec 30, 2026). A combo shares its item's number; no number on the boards = no tag.
+const BOARD = {'steak-om': 1, 'mush-om': 2, 'sup-om': 3, 'plantain-pl': 4, chorizo: 5, 'full-bk': 6, 'bk-burger': 7, pancake: 8, muffin: 9, canadian: 10, mega: 11, 'steak-bk': 12, croissant: 13, country: 14, tipico: 15,
+  'asada-fries': 16, salmon: 17, steak: 18, pupusa: 19, 'pup-meal': 19, las: 20, 'gr-chick': 21, 'chick-sw': 22, bbq: 23, 'house-bur': 24, caldo: 25, saborburger: 26, double: 27, baleada: 28,
+  'sabor-c': 26};
+const boardNo = id => BOARD[id] || BOARD[id.replace(/-c$/, '')] || 0;
 let SECOF = null;
-const CODES = ['P', 'B', 'BC', 'H', 'LC', 'PL', 'S', 'D', 'K'];
 const secOf = id => {
   if (!SECOF) { SECOF = {}; M.sections.forEach((s, i) => { let n = 0; s.subs.forEach(c => c.items.forEach(x => { if (!(x in SECOF)) SECOF[x] = [i, ++n]; })); }); }
   return SECOF[id] || [0, 0];
 };
 function tile(id) {
-  const it = M.items[id], k = stKey(id), [si, sn] = secOf(id);
-  return `<button class="it c${si} ${isSold(id) ? 'out' : ''} ${k === 'off' ? 'offt' : ''}" data-act="add" data-t="pos" data-id="${id}"><i class="code">${(CODES[si] || 'X') + sn}</i>${it.isNew ? '<span class="new sm">NEW</span>' : ''}<span class="ph">${pic(it)}</span>${it.groups.length && !S.manage ? `<em class="opts">${p('Choose')}</em>` : ''}<span class="tx">${stock[id] === 0 && !TAG[k] ? `<em class="stc st-sold">${p('Sold out')}</em>` : TAG[k] ? `<em class="stc st-${k}">${p(TAG[k])}</em>` : lowN(id) ? '' : (S.manage ? `<em class="stc st-on">${p('Available')}</em>` : '')}${lowN(id) && !isSold(id) ? `<em class="stc st-low">${leftTxt(lowN(id))}</em>` : ''}<b>${esc(it.name)}</b><span class="pr">${money(it.price)}</span></span></button>`;
+  const it = M.items[id], k = stKey(id), [si] = secOf(id);
+  return `<button class="it c${si} ${isSold(id) ? 'out' : ''} ${k === 'off' ? 'offt' : ''}" data-act="add" data-t="pos" data-id="${id}">${boardNo(id) ? `<i class="code">${boardNo(id)}</i>` : ''}${it.isNew ? '<span class="new sm">NEW</span>' : ''}<span class="ph">${pic(it)}</span>${it.groups.length && !S.manage ? `<em class="opts">${p('Choose')}</em>` : ''}<span class="tx">${stock[id] === 0 && !TAG[k] ? `<em class="stc st-sold">${p('Sold out')}</em>` : TAG[k] ? `<em class="stc st-${k}">${p(TAG[k])}</em>` : lowN(id) ? '' : (S.manage ? `<em class="stc st-on">${p('Available')}</em>` : '')}${lowN(id) && !isSold(id) ? `<em class="stc st-low">${leftTxt(lowN(id))}</em>` : ''}<b>${esc(it.name)}</b><span class="pr">${money(it.price)}</span></span></button>`;
 }
 const regVisible = id => S.manage || onReg(id);
 function renderManageBar() {
@@ -2237,7 +2240,7 @@ let P = null;
       checks by itself every minute, so a charged card always ends up in the kitchen. */
 // sales.html (made by tools/make_store_page.py) is this same file with this switch on: the phone app that only has Sales
 const SALES_APP = false;
-const VER = '3c95ed35';   // stamped by tools/make_store_page.py
+const VER = '7c281f0a';   // stamped by tools/make_store_page.py
 const SQ = {
   mine: new Set(),   // orders sent from this screen: they beep once, when the "sent to the kitchen" pop-up shows
   KEY: 'sabor-sq-pending', busy: false, timer: 0,
