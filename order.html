@@ -2128,9 +2128,9 @@ let P = null;
    3. Square always answers in Safari, even when the register runs from the home screen icon, and those two share nothing.
       So this app does not wait for that answer: it asks our server, which looks the payment up at Square. The server also
       checks by itself every minute, so a charged card always ends up in the kitchen. */
-const VER = 'bb435320';   // stamped by tools/make_store_page.py
+const VER = '9e72223f';   // stamped by tools/make_store_page.py
 const SQ = {
-  mine: new Set(),   // card sales made on this screen: Square already beeped for the card, so the order does not ring here again
+  mine: new Set(),   // orders sent from this screen: they beep once, when the "sent to the kitchen" pop-up shows
   KEY: 'sabor-sq-pending', busy: false, timer: 0,
   // with Square set up, never fake an approval: every card sale goes through the Square app
   live: () => !!(window.SQUARE && SQUARE.appId),
@@ -2208,7 +2208,7 @@ const SQ = {
     clearTimeout(SQ.timer);
     const r = await SQ.ask(d.state);
     if (r && r.paid) { await SQ.finish(d, r); return true; }
-    SQ.drop();
+    SQ.drop(); SQ.mine.delete(d.id);
     try { await SQ.write(d.id, d.P.ord ? {sqCancel: true} : {status: 'void', at_void: Date.now(), sqCancel: true}); } catch {}
     if (!d.P.ord) await stkGive(d.id);
     SQ.restore(d); CUST.close();
@@ -2377,7 +2377,7 @@ async function completeSale(pay) {
     }
     if (pay === 'send') o.pay = 'unpaid';
     if (pay === 'cash') { o.tendered = P.tendered; o.change = P.tendered - total; }
-    o.num = await claimNum(o.id);
+    o.num = await claimNum(o.id); SQ.mine.add(o.id);
     try { await addOrder(o); } catch (e) { fail(e); P.stage = 'choose'; if ($('#payScr').open) CUST.close(); renderPay(); if (!$('#payDlg').open) $('#payDlg').showModal(); return; }
     S.cart = []; $('#tName').value = ''; S.type = null;
     renderRegister();
@@ -2396,7 +2396,8 @@ function saleDone(o, pay, was) {
   $('#rcpt').textContent = receipt(o);
   S.lastSale = o;
   P = null;
-  if ($('#payScr').open) CUST.thanks(o, () => $('#doneDlg').showModal()); else $('#doneDlg').showModal();
+  const pop = () => { $('#doneDlg').showModal(); if (!was && !giftOnly(o.lines)) chime(true); };
+  if ($('#payScr').open) CUST.thanks(o, pop); else pop();
 }
 // One place that prints. With the shared database, the ticket is drawn as a picture and queued in
 // printJobs; the counter printer (Star TSP143IV, CloudPRNT) picks it up through the payment server.
@@ -2864,8 +2865,37 @@ async function placeOnline() {
 }
 
 /* ---------- live order events ---------- */
-let actx = null;
-document.addEventListener('pointerdown', () => { if (actx) return; try { actx = new (window.AudioContext || window.webkitAudioContext)(); } catch {} });
+/* Sound on an iPad: a page may only make noise after a tap, and going to the Square app and back can pause it.
+   So each tap wakes both players: an <audio> tag, which keeps working after the trip to Square, and Web Audio as the backup.
+   If both are blocked when an order comes in, it rings on the next tap instead of never. */
+let actx = null, late = null, tagOk = false;
+const tag = new Audio(), wavs = {};
+try { if (navigator.audioSession) navigator.audioSession.type = 'transient'; } catch {}   // play over music instead of stopping it
+function wake() {
+  try { if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)(); if (actx.state !== 'running') Promise.resolve(actx.resume()).catch(() => {}); } catch {}
+}
+function wavOf(data, rate) {
+  const b = new DataView(new ArrayBuffer(44 + data.length * 2)), str = (o, t) => [...t].forEach((c, i) => b.setUint8(o + i, c.charCodeAt(0)));
+  str(0, 'RIFF'); b.setUint32(4, 36 + data.length * 2, true); str(8, 'WAVEfmt '); b.setUint32(16, 16, true); b.setUint16(20, 1, true); b.setUint16(22, 1, true);
+  b.setUint32(24, rate, true); b.setUint32(28, rate * 2, true); b.setUint16(32, 2, true); b.setUint16(34, 16, true); str(36, 'data'); b.setUint32(40, data.length * 2, true);
+  data.forEach((v, i) => b.setInt16(44 + i * 2, Math.max(-1, Math.min(1, v)) * 32767, true));
+  return URL.createObjectURL(new Blob([b], {type: 'audio/wav'}));
+}
+// the picked sound as a file for the <audio> tag: the full ring, and the single beep
+async function prepSound() {
+  const id = curSound(), Off = window.OfflineAudioContext || window.webkitOfflineAudioContext; if (!Off) return;
+  for (const once of [false, true]) {
+    const k = id + (once ? '1' : ''); if (wavs[k]) continue;
+    try { const c = new Off(1, 44100 * (once ? 1.8 : 3.4), 44100); synth(c, id, once); wavs[k] = wavOf((await c.startRendering()).getChannelData(0), 44100); } catch {}
+  }
+}
+for (const ev of ['touchend', 'click']) document.addEventListener(ev, () => {
+  if (S.view === 'order') return;
+  wake();
+  if (!tagOk) { tag.src = wavs._ = wavs._ || wavOf(new Float32Array(800), 8000); const q = tag.play(); if (q) q.then(() => { tagOk = true; }).catch(() => {}); prepSound(); }
+  if (late && Date.now() - late.at < 15e3) { const x = late; late = null; setTimeout(() => chime(x.once), 80); }
+}, true);
+document.addEventListener('visibilitychange', () => { if (!document.hidden && actx) wake(); });
 const SOUNDS = [
   {id: 'bell', en: ['Bell chime', 'Two bright three-note rings. The original.'], es: ['Campanita', 'Dos timbres brillantes de tres notas. El de siempre.']},
   {id: 'counter', en: ['Counter bell', 'The "ding!" bell on a front counter, hit twice.'], es: ['Timbre de mostrador', 'El "¡din!" del timbre del mostrador, dos veces.']},
@@ -2875,10 +2905,11 @@ const SOUNDS = [
   {id: 'alert', en: ['Loud alert', 'Sharp beeps that cut through a loud kitchen.'], es: ['Alerta fuerte', 'Pitidos fuertes para una cocina ruidosa.']},
   {id: 'soft', en: ['Soft pop', 'Two gentle notes for a quiet counter.'], es: ['Suave', 'Dos notas suaves para el mostrador.']}];
 const curSound = () => { try { return localStorage.getItem('sabor-sound') || 'bell'; } catch { return 'bell'; } };
-function playSound(id) {
-  if (!actx) { try { actx = new (window.AudioContext || window.webkitAudioContext)(); } catch { return; } }
+function playSound(id, once) { wake(); if (actx) synth(actx, id, once); }
+// once = a single short ring, for the register's own "sent to the kitchen" pop-up
+function synth(actx, id, once) {
+  const twice = b => once ? [0] : [0, b];
   try {
-    if (actx.state === 'suspended') actx.resume();
     const T = actx.currentTime + .05, out = actx.createGain(); out.gain.value = .9; out.connect(actx.destination);
     // one note: a set of partials [ratio, level], with a fast attack and an exponential fade
     const note = (f, s, len, parts, type = 'sine', att = .008) => parts.forEach(([h, v], i) => {
@@ -2894,16 +2925,25 @@ function playSound(id) {
       f.type = 'highpass'; f.frequency.value = hp; g.gain.value = v; src.buffer = buf; src.connect(f); f.connect(g); g.connect(out); src.start(s);
     };
     const BELL = [[1, .5], [2, .18], [3, .08]], METAL = [[1, .55], [2.76, .25], [5.4, .12], [8.93, .05]], MAR = [[1, .6], [4, .12], [10, .03]];
-    if (id === 'counter') [0, .55].forEach(r => note(2637, T + r, 2.2, METAL, 'sine', .003));
+    if (id === 'counter') twice(.55).forEach(r => note(2637, T + r, 2.2, METAL, 'sine', .003));
     else if (id === 'marimba') [[392, 0], [494, .16], [587, .32], [494, .48], [784, .64], [587, 1.0], [784, 1.16]].forEach(([f, t]) => { note(f, T + t, .5, MAR, 'sine', .004); note(f * 2, T + t, .3, [[1, .15]]); });
-    else if (id === 'orderup') [0, 1].forEach(r => [523, 659, 784, 1047].forEach((f, i) => note(f, T + r + i * .13, .45, MAR, 'triangle', .004)));
+    else if (id === 'orderup') twice(1).forEach(r => [523, 659, 784, 1047].forEach((f, i) => note(f, T + r + i * .13, .45, MAR, 'triangle', .004)));
     else if (id === 'register') { noise(T, .08, .7, 1800); noise(T + .12, .06, .5, 2500); note(1760, T + .22, 1.1, METAL, 'sine', .003); note(2349, T + .34, 1.3, METAL, 'sine', .003); }
-    else if (id === 'alert') [0, .9].forEach(r => [0, .2, .4].forEach(t => note(988, T + r + t, .14, [[1, .6], [2, .12]], 'square', .004)));
+    else if (id === 'alert') twice(.9).forEach(r => [0, .2, .4].forEach(t => note(988, T + r + t, .14, [[1, .6], [2, .12]], 'square', .004)));
     else if (id === 'soft') { note(880, T, .5, [[1, .35], [2, .05]], 'sine', .02); note(1175, T + .16, .7, [[1, .3], [2, .04]], 'sine', .02); }
-    else [0, 1.1].forEach(r => { note(1319, T + r, .9, BELL, 'triangle', .012); note(1568, T + r + .14, .9, BELL, 'triangle', .012); note(2093, T + r + .28, .95, BELL, 'triangle', .012); });
+    else twice(1.1).forEach(r => { note(1319, T + r, .9, BELL, 'triangle', .012); note(1568, T + r + .14, .9, BELL, 'triangle', .012); note(2093, T + r + .28, .95, BELL, 'triangle', .012); });
   } catch {}
 }
-function chime() { if (actx && !SQ.away) playSound(curSound()); }
+function chime(once) {
+  if (SQ.away) return;
+  const w = wavs[curSound() + (once ? '1' : '')], backup = () => {
+    wake(); if (!actx) return;
+    if (actx.state === 'running') { playSound(curSound(), once); return; }
+    setTimeout(() => { if (actx.state === 'running') playSound(curSound(), once); else late = {at: Date.now(), once}; }, 400);
+  };
+  if (!w || !tagOk) return backup();
+  try { tag.src = w; tag.currentTime = 0; const q = tag.play(); if (q) q.catch(backup); } catch { backup(); }
+}
 function sndLabel() { const x = SOUNDS.find(v => v.id === curSound()) || SOUNDS[0]; return p('Order sound') + ': ' + x[SL === 'es' ? 'es' : 'en'][0]; }
 function renderSnd() {
   const cur = curSound(), L = SL === 'es' ? 'es' : 'en';
@@ -3083,7 +3123,7 @@ async function sendPhone() {
   const o = {id: uid(), num: 0, day: today(), at: Date.now(), source: 'phone', type: 'Call-in', callin: true, name: nm.value.trim().slice(0, 40), phone: ph.value.trim().slice(0, 20), pickup: S.phWhen,
     lines: toLines(S.cart), sub: tt.sub, tax: tt.tax, tip: 0, total: tt.total, ...adjOf(tt), pay: 'unpaid', status: 'cooking', at_cooking: Date.now()};
   S.phBusy = true; renderPhone(tt);
-  o.num = await claimNum(o.id);
+  o.num = await claimNum(o.id); SQ.mine.add(o.id);
   try { await addOrder(o); } catch (e) { fail(e); S.phBusy = false; renderPhone(tt); return; }
   S.phBusy = false; S.cart = []; nm.value = ''; ph.value = ''; S.phWhen = 'ASAP';
   renderRegister();
@@ -3092,7 +3132,7 @@ async function sendPhone() {
     <p style="font-size:20px;font-weight:800;margin-top:12px">${p('Tell the caller')}: ${money(o.total)} · ${esc(when)}</p><p class="mut" style="margin-top:6px">${[o.name, o.phone].filter(Boolean).map(x => esc(x) + ' · ').join('')}${p('They pay when they pick up.')}</p></div>
     <div class="rcw"><img class="rlogo" src="img/receipt-logo.png?v=2" alt="Sabor Latino"><pre class="rc" id="rcpt"></pre></div><p class="note">${p('Ask if they want a receipt. It prints only when you tap Print ticket.')}</p>`;
   $('#rcpt').textContent = receipt(o);
-  $('#doneDlg').showModal();
+  $('#doneDlg').showModal(); chime(true);
 }
 
 $('#itemDlg').addEventListener('close', () => {
@@ -3392,8 +3432,8 @@ document.addEventListener('click', e => {
   else if (a === 'sexport') exportMonth();
   else if (a === 'sndpick') { renderSnd(); $('#sndDlg').showModal(); }
   else if (a === 'sndplay') playSound(ds.s);
-  else if (a === 'sndset') { try { localStorage.setItem('sabor-sound', ds.s); } catch {} playSound(ds.s); renderSnd(); }
-  else if (a === 'testsound') { if (!actx) { try { actx = new (window.AudioContext || window.webkitAudioContext)(); } catch {} } chime(); }
+  else if (a === 'sndset') { try { localStorage.setItem('sabor-sound', ds.s); } catch {} playSound(ds.s); prepSound(); renderSnd(); }
+  else if (a === 'testsound') chime();
   else if (a === 'odel') {
     if (S.delAsk !== ds.id) { S.delAsk = ds.id; renderBoard(); clearTimeout(S.delT); S.delT = setTimeout(() => { S.delAsk = null; if (S.view === 'orders') renderBoard(); }, 3500); return; }
     S.delAsk = null; clearTimeout(S.delT);

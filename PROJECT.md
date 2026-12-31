@@ -73,7 +73,7 @@ DoorDash status and due time: the server copies Square's due time to `order.due`
 
 ## Dec 29, 2026 (late): website tabs, one ring per card sale
 - `menu.js` has two groupings: `sections` (register buttons) and `webSections` (online store tabs: Desserts, then Sides, are split there). Item numbers on tickets follow `sections`.
-- A card sale taken on a register does not ring on that same register when the payment comes back (`SQ.mine`), and the Safari page that shows Square's answer never rings (`SQ.away`). Kitchen, other screens, cash sales, online and DoorDash orders ring as before.
+- An order sent from a register beeps once on that register, when its "sent to the kitchen" pop-up opens (`SQ.mine` stops the arrival ring there). Kitchen, other screens, online and DoorDash orders ring in full. The Safari page that shows Square's answer never rings (`SQ.away`). Sound plays through an <audio> tag first (survives the trip to the Square app), then Web Audio, else on the next tap.
 - `worker/worker.js` was rebuilt only because menu.js is inside it; prices did not change, so the live worker (688b8dac) does not need a new paste for this.
 
 ## Dec 29, 2026 (evening): low stock counts
