@@ -665,7 +665,19 @@ body.pos #v-menu h1,body.pos #v-menu h2{font-family:"Barlow Condensed",system-ui
 /* ---------- kitchen screen ---------- */
 body[data-view=kitchen]{background:#0e1216}
 /* the Orders screen: dark like the kitchen, with type big enough to read across the room */
-body.pos[data-view=orders]{background:#0e1216}
+body.pos[data-view=orders],body.pos[data-view=sales]{background:#0e1216}
+/* Sales: the same dark look */
+@media(min-width:700px) and (max-width:1100px){.depg{grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:8px 20px}.dept{font-size:14px}.dept th,.dept td{padding:7px 3px}}
+#v-sales{--mut:#aeb8c4;--ink:#fff;--line:#2c353f;--b50:#262d35;--bd:#fff;color:#fff}
+body.pos #v-sales h1,body.pos #v-sales h2,body.pos #v-sales h3,#v-sales h4{color:#fff}
+body.pos #v-sales .panel,body.pos #v-sales .kpi{background:#1b2128;color:#fff;box-shadow:none;border-color:#2c353f}
+body.pos #v-sales .kpi b{color:#fff}body.pos #v-sales .kpi span{color:#cdd5de}body.pos #v-sales .kpi.hi{background:#1e4fb8}
+#v-sales .f{background:#262d35;color:#fff;border-color:#3a444f;color-scheme:dark}#v-sales .l{color:#cdd5de}
+#v-sales .btn.ghost{background:#262d35;color:#fff}
+#v-sales .bar span,#v-sales .bar b,#v-sales td,#v-sales .rcinfo dd{color:#fff}#v-sales .mut,#v-sales .note,#v-sales th,#v-sales .rcinfo dt{color:#b9c3ce}
+#v-sales .bar i,#v-sales .hrs i{background:#4c8dff}#v-sales .bar i.s{background:var(--sun)}#v-sales .hrs{color:#b9c3ce}
+#v-sales td,#v-sales th,#v-sales .rcinfo dt,#v-sales .rcinfo dd,#v-sales .dept td,#v-sales .dept th{border-color:#2c353f}#v-sales tr[data-act]:hover td{background:#262d35}
+#v-sales .depn{color:#4fdc8c}#v-sales .dept .on td{background:#17382a}#v-sales .rcinfo dd.cut{color:#ff9d94}
 #v-orders{--mut:#aeb8c4;color:#fff}
 body.pos #v-orders .bhead h1{color:#fff}
 #v-orders #doneN{color:#ffb4ac;font-weight:800;font-size:18px}
@@ -1335,7 +1347,7 @@ const PES = {
   'Kitchen orders': 'Pedidos de cocina', 'Menu & settings': 'Menú y ajustes', 'Online ordering': 'Pedidos en línea', 'Pickup time (minutes)': 'Tiempo para recoger (minutos)', 'Sales tax %': 'Impuesto %', 'Items': 'Artículos', 'Search items': 'Buscar artículos', 'New order': 'Nueva orden',
   'MGRHELP': 'Toca el estado de un artículo para marcarlo agotado, ocultarlo en la tienda en línea o apagarlo. Los cambios se ven al instante en todas las cajas y en la tienda en línea. También puedes hacerlo desde la Caja con “Administrar artículos”, o manteniendo presionado cualquier artículo.',
   'You can look around, but saving needs edit access to this demo.': 'Puedes ver todo, pero para guardar necesitas acceso de edición a este demo.', 'Could not save. Try again.': 'No se pudo guardar. Intenta de nuevo.',
-  'Net sales': 'Venta neta', 'Last 7 days': 'Últimos 7 días', 'Could not reach Square. It will try again.': 'No se pudo conectar con Square. Lo intentará de nuevo.', 'Asking Square…': 'Consultando a Square…', 'from cards on': 'de tarjetas el', "after Square's fee": 'después de la comisión de Square', 'Card payments': 'Pagos con tarjeta', "Square's fee": 'Comisión de Square', 'Refunds': 'Reembolsos', 'Cash taken (stays in the drawer)': 'Efectivo (se queda en la caja)', 'The deposit includes tips and sales tax. DoorDash pays you on its own, so it is not in here.': 'El depósito incluye propinas e impuestos. DoorDash paga aparte, así que no está aquí.', '≈ means Square has not posted some fees yet.': '≈ significa que Square aún no registra algunas comisiones.', 'Cards': 'Tarjetas', 'Fee': 'Comisión', 'Net': 'Neto', 'Deposits Square sent': 'Depósitos que envió Square', 'arrives': 'llega', 'Square closes each deposit before the day ends, so evening sales go in the next one.': 'Square cierra cada depósito antes de que termine el día, así que las ventas de la noche van en el siguiente.',
+  'Net sales': 'Venta neta', 'Last 7 days': 'Últimos 7 días', 'Could not reach Square. It will try again.': 'No se pudo conectar con Square. Lo intentará de nuevo.', 'Asking Square…': 'Consultando a Square…', 'Ours to keep from cards on': 'Lo que nos queda de tarjetas el', 'Card payments': 'Pagos con tarjeta', 'Square takes': 'Square se queda con', 'Taxes take': 'Impuestos', 'Taxes': 'Impuesto', 'Includes tips:': 'Incluye propinas:', '* Some card sales that day were not rung up on this POS, so their tax is still in the net.': '* Algunas ventas con tarjeta de ese día no se cobraron en esta caja, así que su impuesto sigue en el neto.', 'Refunds': 'Reembolsos', 'Cash taken (stays in the drawer)': 'Efectivo (se queda en la caja)', 'The tax still lands in the bank with the deposit, so set it aside. DoorDash pays you on its own, so it is not in here.': 'El impuesto igual llega al banco con el depósito, así que apártalo. DoorDash paga aparte, así que no está aquí.', '≈ means Square has not posted some fees yet.': '≈ significa que Square aún no registra algunas comisiones.', 'Cards': 'Tarjetas', 'Fee': 'Comisión', 'Net': 'Neto', 'Deposits Square sent': 'Depósitos que envió Square', 'arrives': 'llega', 'Square closes each deposit before the day ends, so evening sales go in the next one.': 'Square cierra cada depósito antes de que termine el día, así que las ventas de la noche van en el siguiente.',
   'Before tax and tips.': 'Sin impuesto ni propinas.', 'tax': 'impuesto', 'tips': 'propinas', 'certificates sold': 'en certificados', 'collected': 'cobrado', 'Discounts': 'Descuentos', 'Gift certificate ': 'Certificado', 'Gift certificate': 'Certificado de regalo', '2 Dollars Off Certificate': 'Certificado de $2', 'Certificate $5.00': 'Certificado de $5.00', 'Discount': 'Descuento', '2 Pupusas Free': '2 pupusas gratis', 'Free Cookie': 'Galleta gratis', 'Free Drink': 'Bebida gratis', 'Buy One Get One Free': 'Compra uno y llévate otro gratis', 'Employee Meal': 'Comida de empleado', 'Promo': 'Promoción',
   'Add food first: discounts do not apply to gift certificates': 'Agrega comida primero: los descuentos no aplican a los certificados', 'To take one off, tap its line on the order.': 'Para quitar uno, toca su línea en la orden.', 'Already on this order': 'Ya está en esta orden', 'This order is already $0.00': 'Esta orden ya está en $0.00',
   'Sell a gift certificate': 'Vender un certificado', 'Redeem a gift certificate': 'Usar un certificado', 'Remove gift certificate': 'Quitar el certificado', 'Sell': 'Vender', 'Redeem': 'Usar', 'No tax. Hand them the paper certificate.': 'Sin impuesto. Entrega el certificado de papel.', 'Keep the paper certificate.': 'Quédate con el certificado de papel.',
@@ -1633,8 +1645,8 @@ async function archiveOld() {
 }
 
 /* ---------- a month of orders as a spreadsheet file ---------- */
-async function monthOrders(ym) {
-  const first = ym + '-01', last = ym + '-31';
+const monthOrders = ym => rangeOrders(ym + '-01', ym + '-31', ym);
+async function rangeOrders(first, last, ym) {
   if (!db) { const out = []; for (let d = 1; d <= 31; d++) out.push(...localDay(ym + '-' + String(d).padStart(2, '0'))); return out; }
   const [a, b] = await Promise.all([
     db.collection('orders').where('day', '>=', first).where('day', '<=', last).get(),
@@ -2121,7 +2133,7 @@ let P = null;
    3. Square always answers in Safari, even when the register runs from the home screen icon, and those two share nothing.
       So this app does not wait for that answer: it asks our server, which looks the payment up at Square. The server also
       checks by itself every minute, so a charged card always ends up in the kitchen. */
-const VER = '9e72223f';   // stamped by tools/make_store_page.py
+const VER = '78502a87';   // stamped by tools/make_store_page.py
 const SQ = {
   mine: new Set(),   // orders sent from this screen: they beep once, when the "sent to the kitchen" pop-up shows
   KEY: 'sabor-sq-pending', busy: false, timer: 0,
@@ -2592,7 +2604,7 @@ function renderSales() {
       <div class="kpi"><b>${money(tips)}</b><span>${p('Tips')}</span></div>
       <div class="kpi"><b>${money(tax)}</b><span>${p('Sales tax collected')}</span></div>
     </div>
-    <div id="depBox">${depHTML(sum(o => o.pay === 'cash' ? o.total : o.cashPart || 0))}</div>
+    <div id="depBox">${depHTML(sum(o => o.pay === 'cash' ? o.total : o.cashPart || 0), list)}</div>
     <div class="two">
       <div class="panel"><h3>${p('How people paid')}</h3>${byPay.map(([l, v, c]) => `<div class="bar"><span>${l} <span class="mut">(${c})</span></span><i class="${l === p('Online') ? 's' : ''}" style="width:${v / maxPay * 100}%"></i><b>${money(v)}</b></div>`).join('')}</div>
       <div class="panel"><h3>${p('Sales by hour')}</h3><div class="hrs">${hrs.map(([h, v]) => `<div><i style="height:${v / maxH * 100}%" title="${money(v)}"></i>${h % 12 || 12}</div>`).join('')}</div></div>
@@ -2602,32 +2614,52 @@ function renderSales() {
     <div class="panel"><h3>${p('Orders')}</h3><div class="scroll"><table class="stack"><thead><tr><th>#</th><th>${p('Time')}</th><th>${p('From')}</th><th>${p('Name')}</th><th>${p('Items')}</th><th>${p('Total')}</th><th>${p('Paid')}</th><th>${p('Status')}</th><th></th></tr></thead><tbody>${rows || `<tr><td colspan="9" class="mut">${p('No orders.')}</td></tr>`}</tbody></table></div></div>`;
 }
 /* What reaches the bank: card money minus Square's fee, from Square's own records by way of the payment server */
-async function loadDep(day) {
+// The card part of a day's orders on this POS: what the cards paid, and the sales tax inside it (an order split with cash counts its card share)
+function cardTax(list) {
+  let tax = 0, paid = 0, tips = 0;
+  list.filter(o => (o.pay === 'card' || o.pay === 'online') && o.status !== 'void' && o.status !== 'paying').forEach(o => {
+    const base = o.total - (o.tip || 0), card = base - (o.cashPart || 0);
+    tips += o.tip || 0; paid += o.total - (o.cashPart || 0); tax += base > 0 ? Math.round((o.tax || 0) * card / base) : 0;
+  });
+  return {tax, paid, tips};
+}
+async function loadDep(day, paid) {
   if (!db || !SQ.live() || !SQUARE.workerUrl) return;
   const c = S.dep || (S.dep = {}), x = c[day];
-  if (x && (x.busy || Date.now() - x.at < 60e3)) return;
-  c[day] = {...x, busy: true, at: Date.now()};
-  let r = null;
+  // every minute at most, or a few seconds after a new card sale on this day
+  if (x && (x.busy || Date.now() - x.at < (x.paid !== paid ? 4e3 : 60e3))) return;
+  c[day] = {...x, busy: true, at: Date.now(), paid};
+  let r = null, wk = x && x.wk;
+  try {
+    const f = new Date(day + 'T12:00'); f.setDate(f.getDate() - 6);
+    const by = {}; (await rangeOrders(f.toLocaleDateString('en-CA'), day)).forEach(o => (by[o.day] = by[o.day] || []).push(o));
+    wk = Object.fromEntries(Object.entries(by).map(([k, l]) => [k, cardTax(l)]));
+  } catch (e) { report('error', 'week tax ' + (e && e.message)); }
   try {
     const u = firebase.auth().currentUser, res = await fetch(SQUARE.workerUrl.replace(/\/$/, '') + '/deposits?day=' + day, {cache: 'no-store', headers: {authorization: 'Bearer ' + await u.getIdToken()}});
     r = await res.json(); if (!r.ok) { report('error', 'deposits ' + (r.message || r.error)); r = null; }
   } catch (e) { report('error', 'deposits ' + (e && e.message)); }
-  c[day] = {at: Date.now(), r: r || (x && x.r) || null, bad: !r};
+  c[day] = {at: Date.now(), r: r || (x && x.r) || null, bad: !r, wk, paid};
   if (S.view === 'sales' && S.salesDay === day) renderSales();
 }
-function depHTML(cash) {
+function depHTML(cash, list) {
   if (!db || !SQ.live() || !SQUARE.workerUrl) return '';
-  const day = S.salesDay, c = (S.dep || {})[day], wd = d => new Date(d + 'T12:00').toLocaleDateString(SL === 'es' ? 'es' : 'en-US', {weekday: 'short', month: 'short', day: 'numeric'});
-  setTimeout(() => loadDep(day), 0);
+  const day = S.salesDay, c = (S.dep || {})[day], mine = cardTax(list), wd = d => new Date(d + 'T12:00').toLocaleDateString(SL === 'es' ? 'es' : 'en-US', {weekday: 'short', month: 'short', day: 'numeric'});
+  setTimeout(() => loadDep(day, mine.paid), 0);
+  if (c && c.paid !== mine.paid) { clearTimeout(S.depT); S.depT = setTimeout(() => { if (S.view === 'sales' && S.salesDay === day) renderSales(); }, 5e3); }
   const top = `<h3>${p('Net sales')}</h3>`;
   if (!c || !c.r) return `<div class="panel dep">${top}<p class="mut">${p(c && c.bad ? 'Could not reach Square. It will try again.' : 'Asking Square…')}</p></div>`;
-  const d = c.r.days[day], row = (a, b, k = '') => `<dt class="${k}">${a}</dt><dd class="${k}">${b}</dd>`, about = d.est ? '≈ ' : '';
-  const wk = Object.entries(c.r.days).reverse().map(([k, x]) => `<tr class="${k === day ? 'on' : ''}"><td>${wd(k)}</td><td>${money(x.cards)}</td><td>${neg(x.fee)}</td><td>${x.refunds ? neg(x.refunds) : ''}</td><td><b>${x.est ? '≈ ' : ''}${money(x.net)}</b></td></tr>`).join('');
+  const amt = v => v < 0 ? neg(-v) : money(v), row = (a, b, k = '') => `<dt class="${k}">${a}</dt><dd class="${k}">${b}</dd>`;
+  // off = card money Square has that this POS did not ring up: its tax is unknown, so it is still inside the number
+  const calc = (k, x) => { const m = k === day ? mine : (c.wk || {})[k] || {tax: 0, paid: 0}; return {tax: m.tax, net: x.net - m.tax, off: Math.min(x.cards, x.cards - x.refunds) - m.paid > 0 ? x.cards - m.paid : 0}; };
+  const d = c.r.days[day], me = calc(day, d), about = d.est ? '≈ ' : '', days = Object.entries(c.r.days).reverse().map(([k, x]) => [k, x, calc(k, x)]);
+  const wk = days.map(([k, x, y]) => `<tr class="${k === day ? 'on' : ''}"><td>${wd(k)}</td><td>${money(x.cards)}</td><td>${neg(x.fee)}</td><td>${x.refunds ? neg(x.refunds) : ''}</td><td>${y.tax ? neg(y.tax) : ''}${y.off ? '*' : ''}</td><td><b>${x.est ? '≈ ' : ''}${amt(y.net)}</b></td></tr>`).join('');
   return `<div class="panel dep">${top}<div class="depg">
-    <div><div class="depn">${about}${d.net < 0 ? neg(-d.net) : money(d.net)}</div><p class="mut" style="margin:0 0 8px">${p('from cards on')} ${wd(day)}, ${p("after Square's fee")}</p>
-      <dl class="rcinfo">${row(p('Card payments') + ` (${d.n})`, money(d.cards))}${row(p("Square's fee"), about + neg(d.fee))}${d.refunds ? row(p('Refunds'), neg(d.refunds)) : ''}${row(p('Cash taken (stays in the drawer)'), money(cash))}</dl>
-      <p class="note">${p('The deposit includes tips and sales tax. DoorDash pays you on its own, so it is not in here.')}${d.est ? ' ' + p('≈ means Square has not posted some fees yet.') : ''}</p></div>
-    <div><h4>${p('Last 7 days')}</h4><div class="scroll"><table class="dept"><thead><tr><th></th><th>${p('Cards')}</th><th>${p('Fee')}</th><th>${p('Refunds')}</th><th>${p('Net')}</th></tr></thead><tbody>${wk}</tbody></table></div>
+    <div><div class="depn">${about}${amt(me.net)}</div><p class="mut" style="margin:0 0 8px">${p('Ours to keep from cards on')} ${wd(day)}</p>
+      <dl class="rcinfo">${row(p('Card payments') + ` (${d.n})`, money(d.cards))}${row(p('Square takes'), about + neg(d.fee), 'cut')}${row(p('Taxes take'), neg(me.tax) + (me.off ? '*' : ''), 'cut')}${d.refunds ? row(p('Refunds'), neg(d.refunds), 'cut') : ''}${row(p('Cash taken (stays in the drawer)'), money(cash))}</dl>
+      <p class="note">${mine.tips ? p('Includes tips:') + ' ' + money(mine.tips) + '. ' : ''}${p('The tax still lands in the bank with the deposit, so set it aside. DoorDash pays you on its own, so it is not in here.')}${d.est ? ' ' + p('≈ means Square has not posted some fees yet.') : ''}</p></div>
+    <div><h4>${p('Last 7 days')}</h4><div class="scroll"><table class="dept"><thead><tr><th></th><th>${p('Cards')}</th><th>${p('Fee')}</th><th>${p('Refunds')}</th><th>${p('Taxes')}</th><th>${p('Net')}</th></tr></thead><tbody>${wk}</tbody></table></div>
+      ${days.some(x => x[2].off) ? `<p class="note" style="margin-top:0">${p('* Some card sales that day were not rung up on this POS, so their tax is still in the net.')}</p>` : ''}
       ${c.r.sent && c.r.sent.length ? `<h4>${p('Deposits Square sent')}</h4><dl class="rcinfo">${c.r.sent.slice(0, 7).map(x => row(wd(x.day) + (x.arrives ? ` <span class="mut">· ${p('arrives')} ${wd(x.arrives)}</span>` : ''), money(x.amt))).join('')}</dl><p class="note">${p('Square closes each deposit before the day ends, so evening sales go in the next one.')}</p>` : ''}</div></div></div>`;
 }
 const payName = o => (o.gift ? p('Gift certificate') + ' ' + money(o.gift) + (o.pay === 'gift' ? '' : ' + ') : '') + (o.pay === 'gift' ? '' : payName1(o));
