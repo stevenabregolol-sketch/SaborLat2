@@ -317,7 +317,7 @@ pre.rc{background:#fffdf5;border:1px dashed #e6dcb8;border-radius:12px;padding:1
 .lhead{position:relative;height:200px;background:#1784f2;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:0 6px;padding:0 18px 0 22px;overflow:hidden}
 .lhead::before{content:"";position:absolute;inset:0;background:linear-gradient(#1784f2 0 22%,#3a95f4 22% 40%,#62abf6 40% 56%,#8cc4f8 56% 70%,#b9dcfb 70% 82%,#ebf8ff 82%)}
 .lhead::after{content:"";position:absolute;left:0;right:0;bottom:0;height:10px;background:linear-gradient(var(--sv) 0 33.4%,#fff 33.4% 66.6%,var(--sv) 66.6%)}
-.lhead .wm{position:relative;width:100%;max-width:250px;align-self:center;margin-bottom:10px}
+.lhead .wm{position:relative;width:100%;max-width:280px;align-self:center;margin-bottom:10px}
 .lsun{position:relative;width:138px;height:162px;background:url("img/sun-spin.png") 0 0/1656px 162px;image-rendering:pixelated;animation:lspin 1.1s steps(12) 1 both}
 @keyframes lspin{from{background-position:0 0}to{background-position:-1656px 0}}
 .lbody{padding:22px 22px 24px;text-align:center}
@@ -430,7 +430,7 @@ th{font-size:13px;color:var(--mut)}
 /* ---------- online store ---------- */
 body[data-view=order] .top{display:none}
 .shead{position:sticky;top:0;z-index:12;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:14px;padding-block:calc(8px + env(safe-area-inset-top,0px)) 8px}
-.shead .wm{height:52px;width:auto}
+.shead .wm{height:84px;width:auto}
 /* languages left, logo dead center, cart right */
 .shead{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px}
 .shead .lt{justify-self:start;gap:4px}.shead .wm{justify-self:center}.shead .cartbtn{justify-self:end}
@@ -443,7 +443,7 @@ body[data-view=order] .top{display:none}
   .shead .cartbtn .ct{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
   .shead .cartbtn{padding:0 12px}
 }
-@media(max-width:380px){.shead .wm{height:46px}}
+@media(max-width:760px){.shead .wm{height:auto;width:min(210px,calc(100vw - 222px))}}
 .lt{display:flex;align-items:center}
 .lt button{min-height:44px;min-width:40px;padding:0 8px;font-weight:900;color:var(--mut);border-bottom:3px solid transparent}
 .lt button.on{color:var(--blue);border-bottom-color:var(--blue)}
@@ -1212,7 +1212,7 @@ body.edcall #edHead .f{width:100%}
 <section id="v-order" hidden>
   <header class="shead pad" id="shead">
     <div class="lt" role="group" aria-label="Language / Idioma"><button data-act="lang" data-l="en" aria-label="English"><svg class="fl" viewBox="0 0 30 20" aria-hidden="true"><path fill="#fff" d="M0 0h30v20H0z"/><path stroke="#c8202f" stroke-width="1.54" d="M0 .77h30M0 3.85h30M0 6.92h30M0 10h30M0 13.08h30M0 16.15h30M0 19.23h30"/><path fill="#21468b" d="M0 0h13v10.77H0z"/><g fill="#fff"><circle cx="2.6" cy="2.4" r=".8"/><circle cx="6.5" cy="2.4" r=".8"/><circle cx="10.4" cy="2.4" r=".8"/><circle cx="4.5" cy="5.4" r=".8"/><circle cx="8.5" cy="5.4" r=".8"/><circle cx="2.6" cy="8.4" r=".8"/><circle cx="6.5" cy="8.4" r=".8"/><circle cx="10.4" cy="8.4" r=".8"/></g></svg><b>EN</b></button><button data-act="lang" data-l="es" aria-label="Español"><svg class="fl" viewBox="0 0 30 20" aria-hidden="true"><path fill="#fff" d="M0 0h30v20H0z"/><path fill="#0f47af" d="M0 0h30v6.67H0zM0 13.33h30V20H0z"/><circle cx="15" cy="10" r="2.3" fill="none" stroke="#2e8b45" stroke-width=".8"/><path fill="#e8b400" d="M15 8.3l1.5 2.7h-3z"/></svg><b>ES</b></button></div>
-    <img class="wm" src="img/wordmark.png" alt="Sabor Latino">
+    <img class="wm" src="img/logo.png" alt="Sabor Latino Cafe &amp; Pupuseria">
     <button class="btn pri sm cartbtn" data-act="cart"><svg class="ci" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h2.6l2.5 12.2h11.3L21 6.6H5.4"/><circle cx="9" cy="20" r="1.4" fill="currentColor"/><circle cx="17" cy="20" r="1.4" fill="currentColor"/></svg><span class="ct" data-i18n="cart">Cart</span> <span class="n" id="oCartN">0</span></button>
   </header>
   <div class="hero">
@@ -1253,7 +1253,7 @@ body.edcall #edHead .f{width:100%}
 
 <!-- language picker -->
 <dialog id="langDlg" aria-label="Choose your language">
-  <div class="lhead"><img class="wm" src="img/wordmark.png" alt="Sabor Latino"><span class="lsun" aria-hidden="true"></span></div>
+  <div class="lhead"><img class="wm" src="img/logo.png" alt="Sabor Latino Cafe &amp; Pupuseria"><span class="lsun" aria-hidden="true"></span></div>
   <div class="lbody">
     <h2 class="dsp">¡Bienvenidos! Welcome!</h2>
     <p>Elige tu idioma · Choose your language</p>
@@ -1307,7 +1307,7 @@ body.edcall #edHead .f{width:100%}
 <dialog id="payScr" aria-label="Pay">
   <canvas id="custSky" aria-hidden="true"></canvas>
   <div class="cu">
-    <div class="cu-top"><img src="img/wordmark.png" alt="Sabor Latino"><span class="sp"></span><div class="cu-lang" role="group" aria-label="Language"><button data-act="culang" data-l="en">EN</button><button data-act="culang" data-l="es">ES</button></div></div>
+    <div class="cu-top"><img src="img/logo.png" alt="Sabor Latino Cafe &amp; Pupuseria"><span class="sp"></span><div class="cu-lang" role="group" aria-label="Language"><button data-act="culang" data-l="en">EN</button><button data-act="culang" data-l="es">ES</button></div></div>
     <aside class="cu-rc" id="custRc" aria-label="Your order"></aside>
     <div class="cu-main" id="custMain" aria-live="polite"></div>
   </div>
@@ -1320,7 +1320,7 @@ body.edcall #edHead .f{width:100%}
   <div class="db"><p class="mut" id="sndNote" style="margin:0 0 12px"></p><div id="sndList" class="snds"></div></div>
 </dialog>
 <div id="login" hidden><form id="loginF" autocomplete="on">
-  <img src="img/wordmark.png" alt="Sabor Latino"><h1>Staff sign in</h1>
+  <img src="img/logo.png" alt="Sabor Latino Cafe &amp; Pupuseria"><h1>Staff sign in</h1>
   <label for="lgE">Email</label><input id="lgE" type="email" autocomplete="username" required>
   <label for="lgP">Password</label><input id="lgP" type="password" autocomplete="current-password" required>
   <button type="submit">Sign in</button><p class="err" id="lgErr"></p>
@@ -2237,7 +2237,7 @@ let P = null;
       checks by itself every minute, so a charged card always ends up in the kitchen. */
 // sales.html (made by tools/make_store_page.py) is this same file with this switch on: the phone app that only has Sales
 const SALES_APP = false;
-const VER = 'bf5c571e';   // stamped by tools/make_store_page.py
+const VER = '3c95ed35';   // stamped by tools/make_store_page.py
 const SQ = {
   mine: new Set(),   // orders sent from this screen: they beep once, when the "sent to the kitchen" pop-up shows
   KEY: 'sabor-sq-pending', busy: false, timer: 0,
