@@ -1113,6 +1113,20 @@ body.edcall #edHead .f{width:100%}
 .ecart .pick span{font-size:13px;font-weight:800;color:var(--blue)}
 .ecart .pick:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
 .ecart small{position:relative;display:block;margin-top:10px;font-weight:800;color:#7a6526;font-size:12px;text-transform:uppercase;letter-spacing:.08em}
+/* store: add-to-cart animation. The food flies into the cart; the first add of a visit, the sun mascot catches it */
+.flyfood{position:fixed;left:0;top:0;width:76px;height:76px;margin:-38px 0 0 -38px;border-radius:50%;background:#fff center/cover no-repeat;border:4px solid #fff;box-shadow:0 10px 24px rgba(12,58,150,.35);z-index:2147483000;pointer-events:none;will-change:transform}
+.flyspark{position:fixed;left:0;top:0;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;z-index:2147483000;pointer-events:none}
+.cartbtn.bump,.cartbar.bump{animation:cbump .5s cubic-bezier(.3,1.6,.5,1)}
+@keyframes cbump{0%{transform:scale(1)}35%{transform:scale(1.18) rotate(-4deg)}70%{transform:scale(.96)}100%{transform:scale(1)}}
+.cartbtn .n.pop,#oBarN.pop{animation:npop .45s cubic-bezier(.3,1.8,.5,1)}
+@keyframes npop{0%{transform:scale(.4)}60%{transform:scale(1.35)}100%{transform:scale(1)}}
+.catcher{position:fixed;right:max(14px,env(safe-area-inset-right));bottom:-190px;width:150px;z-index:2147482999;pointer-events:none;text-align:center}
+.catcher img{width:150px;height:auto;display:block;filter:drop-shadow(0 10px 14px rgba(12,58,150,.3))}
+.catcher b{position:absolute;z-index:2;right:104px;top:-14px;white-space:nowrap;background:#fff;color:#0c3a96;font:900 17px/1 "Nunito Sans",system-ui,sans-serif;padding:11px 15px;border:2.5px solid #0c3a96;border-radius:18px;box-shadow:0 6px 16px rgba(12,58,150,.25);opacity:0;transform:scale(.6);transform-origin:100% 100%;transition:opacity .2s,transform .25s cubic-bezier(.3,1.6,.5,1)}
+.catcher b::after{content:"";position:absolute;right:-11px;bottom:8px;width:14px;height:14px;background:#fff;border:2.5px solid #0c3a96;border-left:0;border-top:0;transform:rotate(-45deg);border-radius:0 0 4px 0}
+.catcher img{position:relative;z-index:1}
+@media(min-width:900px){.catcher{right:max(48px,4vw);width:200px}.catcher img{width:200px}.catcher b{right:150px;top:-4px;font-size:19px}}
+.catcher.talk b{opacity:1;transform:scale(1)}
 </style>
 
 <header class="top pad">
@@ -1879,6 +1893,67 @@ function priceLoose(raw) {
   return {id: it.id, name: it.name, qty, unit, total: unit * qty, mods, note: String(raw.note || '').slice(0, 140), picks, missing};
 }
 const missingOf = l => l.missing && l.missing.length ? l.missing : [];
+// ---------- store: add-to-cart animation ----------
+// Every add: the food's photo arcs from where it was tapped into the cart, the cart bounces and its count pops.
+// First add of a visit: the sun mascot pops up, catches it, says something, then tosses it into the cart.
+const FX = {
+  calm: () => matchMedia('(prefers-reduced-motion: reduce)').matches,
+  cart() { return [...document.querySelectorAll('[data-act="cart"]')].find(e => { const r = e.getBoundingClientRect(); return r.width && r.height && !e.hidden; }); },
+  center(r) { return {x: r.left + r.width / 2, y: r.top + r.height / 2}; },
+  bump() {
+    const c = FX.cart(); if (!c) return;
+    c.classList.remove('bump'); void c.offsetWidth; c.classList.add('bump');
+    const n = c.querySelector('.n') || c.querySelector('#oBarN'); if (n) { n.classList.remove('pop'); void n.offsetWidth; n.classList.add('pop'); }
+  },
+  // arc from a to b; returns a promise that resolves when it lands
+  arc(el, a, b, ms, s0 = 1, s1 = .3, lift = 140) {
+    const mid = {x: (a.x + b.x) / 2, y: Math.min(a.y, b.y) - lift};
+    const frames = [];
+    for (let i = 0; i <= 12; i++) { const t = i / 12, u = 1 - t;
+      const x = u * u * a.x + 2 * u * t * mid.x + t * t * b.x, y = u * u * a.y + 2 * u * t * mid.y + t * t * b.y;
+      frames.push({transform: `translate(${x}px,${y}px) scale(${s0 + (s1 - s0) * t}) rotate(${t * 300}deg)`, offset: t}); }
+    return el.animate(frames, {duration: ms, easing: 'cubic-bezier(.45,.05,.55,.95)', fill: 'forwards'}).finished;
+  },
+  sparks(p) {
+    ['#1450c4', '#ffffff', '#ffcf33', '#1450c4', '#ffcf33', '#ffffff', '#1450c4', '#ffcf33'].forEach((col, i) => {
+      const d = document.createElement('i'); d.className = 'flyspark'; d.style.background = col; d.style.boxShadow = col === '#ffffff' ? '0 0 0 1px #9cc0ff' : 'none';
+      document.body.appendChild(d);
+      const ang = i / 8 * Math.PI * 2, r = 34 + (i % 3) * 10;
+      d.animate([{transform: `translate(${p.x}px,${p.y}px) scale(1)`, opacity: 1}, {transform: `translate(${p.x + Math.cos(ang) * r}px,${p.y + Math.sin(ang) * r}px) scale(.2)`, opacity: 0}], {duration: 520, easing: 'cubic-bezier(.2,.8,.3,1)'}).finished.then(() => d.remove());
+    });
+  },
+  async go(srcRect, img) {
+    if (FX.calm() || !srcRect) { FX.bump(); return; }
+    const c = FX.cart(); if (!c) return;
+    const from = FX.center(srcRect), to = FX.center(c.getBoundingClientRect());
+    const f = document.createElement('div'); f.className = 'flyfood';
+    if (img) f.style.backgroundImage = `url("${img}")`; else { f.style.background = '#ffcf33'; }
+    f.style.transform = `translate(${from.x}px,${from.y}px)`;
+    document.body.appendChild(f);
+    let first = false; try { first = !sessionStorage.getItem('sabor-caught'); sessionStorage.setItem('sabor-caught', '1'); } catch {}
+    if (first) {
+      const m = document.createElement('div'); m.className = 'catcher';
+      const lines = LANG === 'es' ? ['¡Buena elección!', '¡Qué rico!', '¡Atrapado!'] : ['Great pick!', 'Ooh, tasty!', 'Got it!'];
+      m.innerHTML = `<b></b><img src="img/mascot.webp" alt="">`; m.querySelector('b').textContent = lines[Math.floor(Math.random() * lines.length)];
+      document.body.appendChild(m);
+      await m.animate([{transform: 'translateY(0)'}, {transform: 'translateY(-215px)'}], {duration: 380, easing: 'cubic-bezier(.3,1.5,.5,1)', fill: 'forwards'}).finished;
+      const mr = m.querySelector('img').getBoundingClientRect(), glove = {x: mr.left + mr.width * .84, y: mr.top + mr.height * .1};   // his raised glove
+      await FX.arc(f, from, glove, 620, 1, .55, 120);
+      m.classList.add('talk'); FX.sparks(glove);
+      m.animate([{transform: 'translateY(-215px) rotate(0)'}, {transform: 'translateY(-235px) rotate(-6deg)'}, {transform: 'translateY(-215px) rotate(4deg)'}, {transform: 'translateY(-215px) rotate(0)'}], {duration: 520, easing: 'ease-out', fill: 'forwards'});
+      await new Promise(r => setTimeout(r, 900));
+      const g2 = {x: glove.x, y: glove.y};
+      FX.arc(f, g2, to, 560, .55, .25, 200).then(() => { f.remove(); FX.bump(); FX.sparks(to); });
+      m.classList.remove('talk');
+      await new Promise(r => setTimeout(r, 250));
+      await m.animate([{transform: 'translateY(-215px)'}, {transform: 'translateY(0)'}], {duration: 360, easing: 'cubic-bezier(.5,0,.8,.4)', fill: 'forwards'}).finished;
+      m.remove();
+      return;
+    }
+    await FX.arc(f, from, to, 650);
+    f.remove(); FX.bump(); FX.sparks(to);
+  }
+};
 function addLine(target, raw, replaceKey) {
   const cart = target === 'pos' ? S.cart : S.ocart;
   if (raw.qty > roomFor(cart, raw.id, replaceKey)) { lowMsg(target, raw.id); return false; }
@@ -2009,7 +2084,7 @@ function openItem(id, target, editKey) {
     renderCarts();
     return openItem(id, 'pos', key);
   }
-  if (!ex && web(target) && !needsChoice(it) && !webIngs(it).length) { if (addLine('web', {id, qty: 1, picks: {}, note: ''}) !== false) toast(t('added', iName(it, 'web'))); return; }
+  if (!ex && web(target) && !needsChoice(it) && !webIngs(it).length) { if (addLine('web', {id, qty: 1, picks: {}, note: ''}) !== false) { toast(t('added', iName(it, 'web'))); FX.go(S.flySrc && S.flySrc.isConnected ? S.flySrc.getBoundingClientRect() : null, it.img); } return; }
   D = {it, target, editKey: ex ? editKey : null, qty: ex ? ex.qty : 1, picks: ex ? JSON.parse(JSON.stringify(ex.picks || {})) : {}, tab: 0, ing: ex ? {...(ex.ing || {})} : {}, ings: web(target) ? webIngs(it) : ingList(it)};
   if (target === 'pos' && ex && !needsChoice(it) && D.ings.length) D.tab = it.groups.length;
   else if (target === 'pos') { const m = it.groups.findIndex(g => M.groups[g].n && dlgCountP(D.picks, g) < M.groups[g].n); D.tab = m > -1 ? m : 0; }
@@ -2240,7 +2315,7 @@ let P = null;
       checks by itself every minute, so a charged card always ends up in the kitchen. */
 // sales.html (made by tools/make_store_page.py) is this same file with this switch on: the phone app that only has Sales
 const SALES_APP = false;
-const VER = '7c281f0a';   // stamped by tools/make_store_page.py
+const VER = '11b79698';   // stamped by tools/make_store_page.py
 const SQ = {
   mine: new Set(),   // orders sent from this screen: they beep once, when the "sent to the kitchen" pop-up shows
   KEY: 'sabor-sq-pending', busy: false, timer: 0,
@@ -3607,7 +3682,7 @@ document.addEventListener('click', e => {
   if (!b || b.disabled) return;
   const a = b.dataset.act, ds = b.dataset;
   if (a === 'sec') { S.sec = Number(ds.i); S.q = ''; $('#rSearch').value = ''; renderRegister(); $('.items').scrollTop = 0; }
-  else if (a === 'add') { if (lpFired) { lpFired = false; return; } if (ds.t === 'pos' && S.manage) openState(ds.id); else openItem(ds.id, ds.t); }
+  else if (a === 'add') { S.flySrc = b.querySelector('img') || b; if (lpFired) { lpFired = false; return; } if (ds.t === 'pos' && S.manage) openState(ds.id); else openItem(ds.id, ds.t); }
   else if (a === 'plang') { SL = ds.l; try { localStorage.setItem('sabor-pos-lang', SL); } catch {} render(); }
   else if (a === 'manage') { S.manage = !S.manage; S.resetArm = false; renderRegister(); }
   else if (a === 'stopen') openState(ds.id);
@@ -3682,9 +3757,10 @@ document.addEventListener('click', e => {
   }
   else if (a === 'iq') { if (Number(ds.d) > 0 && D.qty >= roomFor(D.target === 'pos' ? S.cart : S.ocart, D.it.id, D.editKey)) { lowMsg(D.target, D.it.id); return; } D.qty = Math.max(1, Math.min(99, D.qty + Number(ds.d))); if (D.target === 'pos') posSync(); renderItemDlg(); }
   else if (a === 'iadd') {
+    const fxRect = web(D.target) && !D.editKey ? ($('#iImg').getBoundingClientRect().height ? $('#iImg').getBoundingClientRect() : $('#iFoot').getBoundingClientRect()) : null;
     if (addLine(D.target, {id: D.it.id, qty: D.qty, picks: D.picks, note: $('#iNote').value.trim()}, D.editKey) === false) return;
     $('#itemDlg').close();
-    if (web(D.target)) toast(t('added', iName(D.it, 'web')));
+    if (web(D.target)) { toast(t('added', iName(D.it, 'web'))); if (fxRect) FX.go(fxRect, D.it.img); }
   }
   else if (a === 'clear') { S.cart = []; renderCarts(); }
   else if (a === 'toticket') $('#ticket').scrollIntoView({behavior: 'smooth'});
