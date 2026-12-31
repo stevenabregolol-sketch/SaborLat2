@@ -292,7 +292,7 @@
 })(globalThis);
 
 const MENU = globalThis.MENU;
-const BUILD = 'dfee5047';   // changes with every build, so GET / shows which version is live
+const BUILD = 'cab19485';   // changes with every build, so GET / shows which version is live
 
 const TZ = 'America/Denver';
 const json = (o, status, cors) => new Response(JSON.stringify(o), {status: status || 200, headers: {'content-type': 'application/json', ...cors}});
@@ -414,12 +414,13 @@ async function deposits(env, day) {
   if (!/^20\d\d-\d\d-\d\d$/.test(day)) throw bad('Bad day', 'bad_day', 400);
   const first = addDay(day, -6), q = {begin_time: new Date(dayStart(first)).toISOString(), end_time: new Date(dayStart(addDay(day, 1)) - 1).toISOString()};
   const [taxed, pays, refs, outs] = await Promise.all([taxedOrders(env, q).catch(e => { console.error('square tax', e); return null; }), sqAll(env, '/v2/payments', 'payments', q), sqAll(env, '/v2/refunds', 'refunds', q), sqAll(env, '/v2/payouts', 'payouts', q).catch(e => { console.error('payouts', e); return null; })]);
-  const days = {}; for (let i = 0; i < 7; i++) days[addDay(first, i)] = {n: 0, cards: 0, tips: 0, fee: 0, est: 0, refunds: 0, net: 0, ...(taxed ? {tax: 0, taxCash: 0} : {})};
+  const days = {}; for (let i = 0; i < 7; i++) days[addDay(first, i)] = {n: 0, cards: 0, tips: 0, fee: 0, est: 0, refunds: 0, net: 0, tipsSq: 0, ...(taxed ? {tax: 0, taxCash: 0} : {})};
   const cashy = t => t === 'CASH' || t === 'EXTERNAL';
   for (const p of pays) {
     const d = days[localDay(Date.parse(p.created_at))]; if (!d || p.status !== 'COMPLETED' || cashy(p.source_type)) continue;
     const all = cents(p.total_money), fees = p.processing_fee || [], online = p.card_details && p.card_details.entry_method === 'ON_FILE' || /ECOMMERCE|ONLINE/.test((p.application_details && p.application_details.square_product) || '');
     d.n++; d.cards += all; d.tips += cents(p.tip_money);
+    if (!/SLP:|^Online order/.test(p.note || '')) d.tipsSq += cents(p.tip_money);   // ours already carry their tip on the POS order
     if (fees.length) d.fee += fees.reduce((a, f) => a + cents(f.amount_money), 0);
     else { d.est++; d.fee += online ? Math.round(all * 0.029) + 30 : Math.round(all * 0.026) + 15; }   // Square fills in the fee a little after the sale
   }
