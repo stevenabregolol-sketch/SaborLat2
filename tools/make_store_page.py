@@ -30,6 +30,7 @@ R('<meta name="claude:viewport-fit-sides"', '''<meta name="description" content=
 import re
 s = re.sub(r'<meta name="claude:search"[^>]*>\n', '', s, count=1)
 # Google: the store is the public page (the POS keeps "noindex"); one official address plus the restaurant's details
+R('<link rel="manifest" href="pos.webmanifest">\n', '')   # the install-as-app file is for the staff POS only
 R('<meta name="robots" content="noindex, nofollow">\n', '<link rel="canonical" href="https://saborlatinocafe.com/">\n<meta property="og:url" content="https://saborlatinocafe.com/">\n')
 s = s.replace('content="https://stevenabregolol-sketch.github.io/SaborLat2/img/share.jpg"', 'content="https://saborlatinocafe.com/img/share.jpg"')
 import json
