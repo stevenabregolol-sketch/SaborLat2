@@ -1046,8 +1046,20 @@ body.pos .charge{grid-template-columns:1.4fr 1fr!important}
 .quote{min-height:48px;font:800 20px/1 "Barlow Condensed",system-ui,sans-serif;text-transform:uppercase;letter-spacing:.04em;background:#fff;border:2px solid #c9d2e0;color:var(--ink)}
 .quote:not(:disabled):hover{border-color:var(--blue)}
 /* hold an order: small action sheet */
-#holdDlg{width:min(380px,calc(100vw - 24px))}
+#holdDlg{width:min(460px,calc(100vw - 24px))}
 #holdDlg .db{display:grid;gap:10px}
+#holdDlg .hrow{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:10px}
+#edHead,#edFoot{display:none}
+body.editing #ticket .thead{background:#7a4a00}
+body.editing #edFoot{display:grid;grid-template-columns:1fr 1.6fr;gap:8px}
+body.editing #edFoot .btn{min-height:58px;font-size:19px;padding:0 8px;line-height:1.1}
+body.editing #edFoot #edPay{grid-column:1/-1}
+body.editing .charge,body.editing .qrow,body.editing #tGift,body.editing #tClear{display:none!important}
+body.editing .arow{grid-template-columns:1fr}
+body.edcall #tType{display:none}
+body.edcall #edHead{display:block}
+body.edcall #edHead .f{width:100%}
+.ktk li .kadd{display:table;background:var(--sun);color:#14181d;border-radius:4px;padding:2px 8px;margin-top:4px;font:800 18px/1.25 "Barlow Condensed",system-ui,sans-serif;text-transform:uppercase}
 #holdDlg .btn{min-height:58px;font-size:19px}
 /* kitchen: clear / undo on the ready rail */
 .krail .kclr{margin-left:auto;display:flex;gap:8px}
@@ -1104,6 +1116,7 @@ body{background:#14181d}#nav,#fsBtn,#rcPrint,#v-sales [data-act=sprint]{display:
         <div class="row"><h3 class="dsp" id="tNum">Order #101</h3><button class="clr" data-act="clear" id="tClear" data-p="Clear">Clear</button></div>
         <div class="seg" id="tType"><button data-act="type" data-type="To go" data-p="To go">To go</button><button data-act="type" data-type="For here" data-p="For here">For here</button></div>
         <input class="f" id="tName" placeholder="Customer name (optional)" data-pph="Customer name (optional)" autocomplete="off" aria-label="Customer name">
+        <div id="edHead"><input class="f" id="edPhone" type="tel" inputmode="tel" maxlength="20" placeholder="Phone (optional)" data-pph="Phone (optional)" autocomplete="off" aria-label="Phone number"></div>
         <div id="phHead">
           <div class="phr"><input class="f" id="phName" maxlength="40" placeholder="Name (optional)" data-pph="Name (optional)" autocomplete="off" aria-label="Caller name"><input class="f" id="phPhone" type="tel" inputmode="tel" maxlength="20" placeholder="Phone (optional)" data-pph="Phone (optional)" autocomplete="off" aria-label="Phone number"></div>
           <div class="phl" data-p="Ready for pickup in">Ready for pickup in</div>
@@ -1120,6 +1133,7 @@ body{background:#14181d}#nav,#fsBtn,#rcPrint,#v-sales [data-act=sprint]{display:
           <button class="btn ghost callin" data-act="pay" data-m="later" id="tLater" data-p="Call-in (no charge)">Call-in (no charge)</button>
         </div>
         <div class="qrow"><button class="btn quote" data-act="quote" id="tQuote" data-p="Print quote">Print quote</button><button class="btn quote" data-act="split" id="tSplit" data-p="Split" aria-label="Split cash and card">Split</button></div>
+        <div id="edFoot"><button class="btn ghost" data-act="edcancel" data-p="Cancel">Cancel</button><button class="btn pri" data-act="edsave" id="edSave" data-p="Save changes">Save changes</button><button class="btn ok" data-act="edpay" id="edPay">Save + take payment</button></div>
         <button class="phsend" id="phSend" data-act="phsend" disabled><span data-p="Send to kitchen">Send to kitchen</span><span id="phTot">$0.00</span></button>
         <p class="phnote" data-p="The customer pays when they pick up.">The customer pays when they pick up.</p>
       </div>
@@ -1306,7 +1320,7 @@ if ('serviceWorker' in navigator) navigator.serviceWorker.register('sales-sw.js'
 </dialog>
 <dialog id="holdDlg">
   <div class="dh"><h2 class="dsp" id="holdT">Order</h2><button class="x" data-close="holdDlg" aria-label="Close">×</button></div>
-  <div class="db"><button class="btn sun" data-act="holdprint" id="holdPrint">Print ticket</button><button class="btn ghost" data-close="holdDlg" data-p="Cancel">Cancel</button></div>
+  <div class="db"><div class="hrow"><button class="btn sun" data-act="holdprint" id="holdPrint">Print ticket</button><button class="btn pri" data-act="holdedit" id="holdEdit" data-p="Edit" hidden>Edit</button></div><button class="btn ghost" data-close="holdDlg" data-p="Cancel">Cancel</button></div>
 </dialog>
 <div id="printArea" aria-hidden="true"></div>
 <dialog id="cartDlg">
@@ -1422,6 +1436,7 @@ const PES = {
   'In progress': 'En proceso', 'Completed': 'Completada', 'Active': 'Activas', 'All': 'Todas', 'Order status': 'Estado de la orden', 'order not paid': 'orden sin pagar', 'orders not paid': 'órdenes sin pagar', 'Orders': 'Órdenes',
   'New': 'Nueva', 'Cooking': 'Cocinando', 'Ready for pickup': 'Listas para recoger', 'picked up today': 'recogidas hoy', 'Received': 'Recibida', 'Ready': 'Lista',
   'HINT': '<b>No hay órdenes activas.</b> Las nuevas aparecen aquí con un sonido.',
+  'Save changes': 'Guardar cambios', 'Save + take payment': 'Guardar y cobrar', 'Editing order #': 'Editando orden #', 'Finish this order first': 'Primero termina esta orden', 'This order is already paid': 'Esta orden ya está pagada', 'A card payment is in progress for this order': 'Hay un pago con tarjeta en proceso para esta orden', 'updated': 'actualizada', 'updated. The added food went to the kitchen.': 'actualizada. Lo agregado se mandó a la cocina.', 'was changed': 'cambió', 'Changed': 'Cambiado', 'Added': 'Agregado', 'Add-on': 'Agregado',
   'Ordered': 'Pedida', 'View': 'Ver', 'View receipt': 'Ver recibo', 'Date': 'Fecha', 'Order time': 'Hora de la orden', 'Paid at': 'Pagada a las', 'Ready at': 'Lista a las', 'Completed at': 'Completada a las', 'Phone': 'Teléfono', 'Paid with': 'Pagó con', 'Close': 'Cerrar',
   'in sales': 'en ventas', 'today': 'hoy', 'on': 'el', 'No sales yet': 'Sin ventas', 'Day': 'Día', 'Average order': 'Orden promedio', 'Tips': 'Propinas', 'Sales tax collected': 'Impuesto cobrado', 'How people paid': 'Cómo pagaron', 'Card (in store)': 'Tarjeta (en tienda)',
   'Sales by hour': 'Ventas por hora', 'Top sellers': 'Más vendidos', 'Nothing sold yet.': 'Nada vendido todavía.', 'Time': 'Hora', 'From': 'Origen', 'Name': 'Nombre', 'Paid': 'Pago', 'Status': 'Estado', 'No orders.': 'Sin órdenes.', 'Card': 'Tarjeta',
@@ -1448,7 +1463,7 @@ let stock = {};
 const lowN = id => stock[id] > 0 ? stock[id] : 0;
 const leftTxt = n => SL === 'es' ? (n === 1 ? 'Queda 1' : 'Quedan ' + n) : n + ' left';
 // how many more of an item this cart can hold (not counting the line being edited)
-const roomFor = (cart, id, key) => id in stock ? stock[id] - cart.reduce((a, l) => a + (l.id === id && l.key !== key ? l.qty : 0), 0) : 99;
+const roomFor = (cart, id, key) => id in stock ? stock[id] + (cart === S.cart && editing() ? S.edit.o.lines.reduce((a, l) => a + (l.id === id ? l.qty : 0), 0) : 0) - cart.reduce((a, l) => a + (l.id === id && l.key !== key ? l.qty : 0), 0) : 99;
 const lowMsg = (target, id) => toast(target === 'pos' ? M.items[id].name + ': ' + (stock[id] ? leftTxt(stock[id]) : p('Sold out')) : stock[id] ? t('lowMax', iName(M.items[id], 'web'), stock[id]) : t('soldOut', iName(M.items[id], 'web')));
 const isSold = id => { const k = stKey(id); return k === 'sold' || k === 'today' || stock[id] === 0; };
 const onReg = id => stKey(id) !== 'off';
@@ -1587,6 +1602,24 @@ async function stkTake(id, lines) {
 async function stkGive(id) {
   if (!Object.keys(stock).length) return;
   try { await stkTx(d => { const h = d.holds[id]; if (!h) return false; Object.keys(h.take).forEach(x => { if (x in d.left) d.left[x] += h.take[x]; }); delete d.holds[id]; }); } catch {}
+}
+// an edited order: puts back what it had and takes what it needs now, in one step. Same error as stkTake.
+async function stkSwap(id, lines) {
+  if (!Object.keys(stock).length) return;
+  let short = null;
+  try {
+    await stkTx(d => {
+      short = null;
+      const h = d.holds[id], take = {};
+      if (h) { Object.keys(h.take).forEach(x => { if (x in d.left) d.left[x] += h.take[x]; }); delete d.holds[id]; }
+      lines.forEach(l => { if (l.id in d.left && (h || !S.edit || !S.edit.o.lines.some(x => x.id === l.id))) take[l.id] = (take[l.id] || 0) + l.qty; });
+      short = Object.keys(take).find(x => d.left[x] < take[x]) || null; if (short) return false;
+      if (!h && !Object.keys(take).length) return false;
+      Object.keys(take).forEach(x => { d.left[x] -= take[x]; });
+      if (Object.keys(take).length) d.holds[id] = {at: Date.now(), take};
+    });
+  } catch { return; }
+  if (short) { render(); throw {stock: short}; }
 }
 const stkSet = (id, n) => stkTx(d => { if (n == null) { if (!(id in d.left)) return false; delete d.left[id]; } else d.left[id] = n; });
 async function saveCfg(p) {
@@ -1944,7 +1977,7 @@ async function claimNum(id) {
 let D = null;
 function openItem(id, target, editKey) {
   const it = M.items[id];
-  if (isSold(id)) { toast(web(target) ? t('soldOut', iName(it, target)) : it.name + p(' is sold out')); return; }
+  if (isSold(id) && !(target === 'pos' && editKey && editing())) { toast(web(target) ? t('soldOut', iName(it, target)) : it.name + p(' is sold out')); return; }
   const cart = target === 'pos' ? S.cart : S.ocart;
   const ex = editKey && cart.find(l => l.key === editKey);
   if (!ex && roomFor(cart, id) < 1) { lowMsg(target, id); return; }
@@ -2135,7 +2168,8 @@ function totHTML(tt, showTip, w) {
 }
 function renderCarts() {
   // register ticket
-  $('#tNum').textContent = p(S.view === 'phone' ? 'Phone order #' : 'Order #') + nextNum();
+  document.body.classList.toggle('editing', editing()); document.body.classList.toggle('edcall', editing() && !!S.edit.o.callin);
+  $('#tNum').textContent = tkTitle();
   if (!S.cart.length) { S.disc = []; S.red = []; }   // an empty order has nothing to discount
   $('#tLines').innerHTML = S.cart.length ? S.cart.map(l => lineHTML(l, 'pos')).join('') + adjHTML(totals(S.cart)) : `<div class="empty"><span class="spr" aria-hidden="true"></span><b>${p('No items yet')}</b>${p('Tap a photo to add it to the order')}</div>`;
   const tt = totals(S.cart);
@@ -2147,6 +2181,7 @@ function renderCarts() {
   renderPhone(tt);
   $('#tBarN').textContent = p('View ticket') + ' · ' + pn + ' ' + p(pn === 1 ? 'item' : 'items');
   $('#tBarT').textContent = money(tt.total);
+  if (editing()) { $('#edPay').textContent = p('Save + take payment') + ' · ' + money(tt.total); $('#edSave').disabled = $('#edPay').disabled = none || !!S.edit.busy; }
   // store cart
   const n = S.ocart.reduce((a, l) => a + l.qty, 0);
   $('#oBar').hidden = !n || S.view !== 'order';
@@ -2181,7 +2216,7 @@ let P = null;
       checks by itself every minute, so a charged card always ends up in the kitchen. */
 // sales.html (made by tools/make_store_page.py) is this same file with this switch on: the phone app that only has Sales
 const SALES_APP = true;
-const VER = '46fa035e';   // stamped by tools/make_store_page.py
+const VER = '66a2f6c1';   // stamped by tools/make_store_page.py
 const SQ = {
   mine: new Set(),   // orders sent from this screen: they beep once, when the "sent to the kitchen" pop-up shows
   KEY: 'sabor-sq-pending', busy: false, timer: 0,
@@ -2200,7 +2235,7 @@ const SQ = {
     const cash = cashPart(), amt = total - cash;
     const sq = {state: id + '.' + rnd, amt, tip, at: Date.now(), ord: !!was, ...(cash ? {cash} : {})};
     try {
-      if (was) await SQ.write(id, {sq, sqFail: null});
+      if (was) await SQ.write(id, {sq, sqFail: null, sqCancel: false});
       else await addOrder({...saleOrder('card'), id, num, status: 'paying', sq});
     } catch (e) { SQ.busy = false; CUST.cancel(); if (e && e.stock) fail(e); else toast(p('Could not save. Nothing was charged. Try again.')); return; }
     if (!P) { SQ.busy = false; return; }
@@ -2323,7 +2358,7 @@ function askDoorDash() {
 setInterval(askDoorDash, 20e3);
 document.addEventListener('visibilitychange', askDoorDash);
 async function newVersion() {
-  const idle = () => S.view === (SALES_APP ? 'sales' : 'register') && !P && !S.cart.length && !SQ.pend() && !SQ.busy && !$('#tName').value && !document.querySelector('dialog[open]');
+  const idle = () => S.view === (SALES_APP ? 'sales' : 'register') && !S.edit && !P && !S.cart.length && !SQ.pend() && !SQ.busy && !$('#tName').value && !document.querySelector('dialog[open]');
   if (document.hidden || !idle() || Date.now() - verAt < 60e3) return;
   verAt = Date.now();
   try {
@@ -3093,6 +3128,11 @@ function onOrders() {
   for (const o of orders) {
     if (!seen.has(o.id)) { seen.add(o.id); if (primed && o.status !== 'void') { newWeb = o; if (!SQ.mine.has(o.id)) ring = true; S.fresh.add(o.id); setTimeout(() => S.fresh.delete(o.id), 6000); } }
   }
+  // an order that was edited rings again in the kitchen, only when its food changed
+  for (const o of orders) {
+    const k = o.id + '@' + o.editedAt; if (!o.editedAt || seen.has(k)) continue; seen.add(k);
+    if (primed && o.status === 'cooking' && !newWeb && !SQ.mine.has(k) && S.view !== 'order' && !SALES_APP) { chime(); S.fresh.add(o.id); setTimeout(() => S.fresh.delete(o.id), 6000); toast(p('Order #') + o.num + ' ' + p('was changed')); }
+  }
   primed = true;
   // ring on every staff screen for every new order (online, register or call-in); customer pages stay quiet
   if (newWeb && S.view !== 'order' && !SALES_APP) { if (ring) chime(); toast(p(newWeb.source === 'online' ? 'New online order #' : 'New order #') + newWeb.num + (newWeb.name ? ' · ' + newWeb.name : '')); }
@@ -3100,7 +3140,7 @@ function onOrders() {
   $('#bdg').hidden = !open; $('#bdg').textContent = open;
   if (S.view === 'orders') renderBoard();
   if (S.view === 'sales' && S.salesDay === today()) renderSales();
-  if (S.view === 'register' || S.view === 'phone') $('#tNum').textContent = p(S.view === 'phone' ? 'Phone order #' : 'Order #') + nextNum();
+  if (S.view === 'register' || S.view === 'phone') $('#tNum').textContent = tkTitle();
   if (S.view === 'kitchen') renderKitchen();
   if (S.view === 'order') renderTrack();
 }
@@ -3123,7 +3163,8 @@ S.kx = new Set(); S.phWhen = 'ASAP';
 const kMod = n => /^(NO|SIN)\b/i.test(n) ? 'no' : /^(ONLY|SOLO)\b/i.test(n) ? 'only' : /^EXTRA\b/i.test(n) ? 'extra' : /^(LITE|POCO)\b/i.test(n) ? 'lite' : /^(SIDE|APARTE)\b/i.test(n) ? 'side' : /^(PLAIN|SENCILL)/i.test(n) ? 'plain' : '';
 // picks you can count (pupusas, drinks, sides) get a number on the kitchen ticket; how to cook it and special requests do not
 const kCounts = n => !/^(fried|scrambled|over (easy|medium|hard)|sunny.*|salsa on the side)$/i.test(n.trim());
-const kAge = o => Date.now() - (o.at || Date.now());
+const kFrom = o => o.addOnly && o.editedAt ? o.editedAt : o.at;   // food added to a finished order starts its own wait
+const kAge = o => Date.now() - (kFrom(o) || Date.now());
 const kCls = ms => ms < 10 * 60e3 ? 'kg' : ms < 15 * 60e3 ? 'ky' : 'kr';
 const kClock = ms => { const t = Math.max(0, Math.floor(ms / 1000)); return Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'); };
 // DoorDash orders: when Square says the food is due, and how long is left
@@ -3153,9 +3194,13 @@ function kSide(l) {
 function kTicket(o) {
   const ms = kAge(o), src = isDD(o) ? '' : o.source === 'online' ? 'ONLINE' : o.callin ? 'PHONE' : 'IN STORE';
   const when = o.pickup && o.pickup !== 'ASAP' && !kDue(o) ? o.pickup : '';
-  const items = o.lines.map((l, i) => {
-    if (l.gift || isDrink(l)) return '';
-    const k = o.id + ':' + i, x = S.kx.has(k);
+  const nth = {};
+  const items = o.lines.map(l => {
+    if (l.gift || isDrink(l) || (o.addOnly && !l.added)) return '';
+    // crossed-off marks follow the food, not its place on the ticket, so editing the order does not move them
+    let k = o.id + ':' + lineSig(l) + '|' + l.name + 'x' + l.qty; nth[k] = (nth[k] || 0) + 1; k += '#' + nth[k];
+    const x = S.kx.has(k), tag = !l.added ? '' : `<span class="kadd">${p(l.chg ? 'Changed' : 'Added')}${!o.addOnly && l.added < l.qty ? ' +' + l.added : ''}</span>`;
+    if (o.addOnly) l = {...l, qty: l.added};
     const side = kSide(l), picks = l.mods.filter(m => !m.fee && !drinkMod(m.name) && !/^onion rings instead/i.test(m.name)).map(m => {
       const [, c, n] = m.name.match(/^(?:(\d+)× )?(.*)$/), t = modName(n, 'pos'), k2 = kMod(n) || kMod(t);
       return kCounts(n) && !k2 ? {n: Number(c || 1) * l.qty, t} : {t: (c ? c + '× ' : '') + t, k: k2};
@@ -3164,13 +3209,13 @@ function kTicket(o) {
       + picks.map(x => x.n ? `<span class="ch kpk"><b>${x.n}×</b>${esc(x.t)}</span>` : `<span class="ch ${x.k}">${esc(x.t)}</span>`).join('')
       + ingText(l).map(n => `<span class="ch ${kMod(n)}">${esc(n)}</span>`).join('')
       + (side ? `<span class="ch kside">${l.qty > 1 ? l.qty + '× ' : ''}${esc(side === 'Onion rings' && SL === 'es' ? 'Aros de cebolla' : modName(side, 'pos'))}</span>` : '');
-    return `<li class="${x ? 'kdone' : ''}" data-act="kx" data-k="${esc(k)}" role="button" tabindex="0" aria-pressed="${x}"><b class="q">${l.qty}</b><div><span class="kn">${esc(kName(l))}</span>${mods}${l.note ? `<span class="kno">${esc(l.note)}</span>` : ''}</div></li>`;
+    return `<li class="${x ? 'kdone' : ''}" data-act="kx" data-k="${esc(k)}" role="button" tabindex="0" aria-pressed="${x}"><b class="q">${l.qty}</b><div><span class="kn">${esc(kName(l))}</span>${tag}${mods}${l.note ? `<span class="kno">${esc(l.note)}</span>` : ''}</div></li>`;
   }).join('');
   const go = o.status === 'new' ? `<button class="kgo" data-act="kgo" data-id="${esc(o.id)}" data-s="cooking">${p('START')}</button>`
     : `<button class="kgo bump" data-act="kgo" data-id="${esc(o.id)}" data-s="ready">${p('BUMP · READY')}</button>`;
-  return `<article class="ktk k-${kKind(o)} ${kCls(ms)} ${o.status === 'new' ? 'knew' : ''} ${S.fresh.has(o.id) ? 'fresh' : ''}" data-at="${o.at}" data-hold="${esc(o.id)}" aria-label="${p('Order #')}${o.num}">
+  return `<article class="ktk k-${kKind(o)} ${kCls(ms)} ${o.status === 'new' ? 'knew' : ''} ${S.fresh.has(o.id) ? 'fresh' : ''}" data-at="${kFrom(o)}" data-hold="${esc(o.id)}" aria-label="${p('Order #')}${o.num}">
     <div class="kh"><span class="kn1">#${o.num}${kType(o) ? ' · ' + p(kType(o)) : ''}</span><span class="kt">${kClock(ms)}</span>
-      <span class="kmeta">${o.status === 'new' ? `<span class="ktag newt">${p('NEW')}</span>` : ''}<span class="ktag">${p('Ordered')} ${tfmt(o.at)}</span>${src ? `<span class="ktag">${p(src)}</span>` : ''}${o.name ? `<span>${esc(o.name)}</span>` : ''}${when ? `<span>· ${esc(p(when))}</span>` : ''}</span>${kDue(o)}</div>
+      <span class="kmeta">${o.status === 'new' ? `<span class="ktag newt">${p('NEW')}</span>` : ''}${o.editedAt ? `<span class="ktag newt">${p(o.addOnly ? 'Add-on' : 'Changed')} ${tfmt(o.editedAt)}</span>` : ''}${o.addOnly ? '' : `<span class="ktag">${p('Ordered')} ${tfmt(o.at)}</span>`}${src ? `<span class="ktag">${p(src)}</span>` : ''}${o.name ? `<span>${esc(o.name)}</span>` : ''}${when ? `<span>· ${esc(p(when))}</span>` : ''}</span>${kDue(o)}</div>
     <ul>${items}</ul>${go}</article>`;
 }
 // "Clear" hides everything on the ready rail up to now. It is saved in the settings so every kitchen screen agrees.
@@ -3183,7 +3228,7 @@ function kUndo() { const hist = [...(cfg.kClearHist || [])]; if (!hist.length) r
 const kNow = () => { const t = tfmt(Date.now()), el = $('#kNow'); if (el.textContent !== t) el.textContent = t; };
 function renderKitchen() {
   kNow();
-  const line = orders.filter(o => (o.status === 'new' || o.status === 'cooking') && kFood(o)).sort((a, b) => a.at - b.at);
+  const line = orders.filter(o => (o.status === 'new' || o.status === 'cooking') && kFood(o)).sort((a, b) => kFrom(a) - kFrom(b));
   const cut = kClearCut();
   const allReady = orders.filter(o => o.status === 'ready' && kFood(o));
   const ready = allReady.filter(o => (o.at_ready || o.at) > cut).sort((a, b) => (a.at_ready || a.at) - (b.at_ready || b.at));
@@ -3248,6 +3293,7 @@ $('#phPhone').addEventListener('input', e => {
   if (d.length === 10) e.target.value = `(${d.slice(0, 3)}) ${d.slice(3, 6)}-${d.slice(6)}`;
   e.target.classList.remove('miss');
 });
+$('#edPhone').addEventListener('input', e => { const d = e.target.value.replace(/\D/g, '').slice(0, 10); if (d.length === 10) e.target.value = `(${d.slice(0, 3)}) ${d.slice(3, 6)}-${d.slice(6)}`; });
 $('#phName').addEventListener('input', e => e.target.classList.remove('miss'));
 const toLines = cart => cart.map(({key, missing, ...l}) => l.custom ? {id: 'custom', name: l.name, qty: l.qty, unit: l.unit, total: l.unit * l.qty, mods: [], note: '', custom: true, ...(l.gift ? {gift: true, id: 'gift'} : {})} : Object.keys(l.ing || {}).length ? {...M.priceLine(l), ing: l.ing} : M.priceLine(l));
 async function sendPhone() {
@@ -3277,6 +3323,89 @@ $('#itemDlg').addEventListener('close', () => {
   Object.assign(twin, M.priceLine({...twin, qty: twin.qty + l.qty}));
   S.cart.splice(S.cart.indexOf(l), 1); renderCarts();
 });
+
+/* ---------- edit an order that is not paid yet (hold it in Orders, then Edit) ----------
+   The order's lines are loaded into the register ticket. A half-rung sale waits in S.edit.keep and comes back afterwards.
+   Food added or changed is marked on its line (added = how many, chg = changed, not new) so the kitchen can see it.
+   If the order was already made, it returns to the kitchen with addOnly: that ticket shows only what still has to be made. */
+const editing = () => !!S.edit && S.view !== 'phone';
+const tkTitle = () => editing() ? p('Editing order #') + S.edit.o.num : p(S.view === 'phone' ? 'Phone order #' : 'Order #') + nextNum();
+// the card may be going through at Square right now, for the old total
+const cardOpen = o => !!o.sq && !o.sqTxn && !o.sqFail && !o.sqCancel && Date.now() - o.sq.at < 10 * 60e3;
+const canEdit = o => o.pay === 'unpaid' && !isDD(o) && o.status !== 'void' && o.status !== 'paying';
+const canon = v => v && typeof v === 'object' ? '{' + Object.keys(v).sort().map(k => k + ':' + canon(v[k])).join() + '}' : String(v);
+const lineSig = l => l.custom ? 'custom|' + l.name + '|' + l.unit : [l.id, canon(l.picks || {}), l.note || '', canon(l.ing || {})].join('|');
+function editStart(o) {
+  if (S.edit) { toast(p('Finish this order first') + ': #' + S.edit.o.num); location.hash = '#register'; return; }
+  if (!canEdit(o)) { toast(p('This order is already paid')); return; }
+  if (cardOpen(o)) { toast(p('A card payment is in progress for this order')); return; }
+  S.edit = {o: JSON.parse(JSON.stringify(o)), keep: {cart: S.cart, disc: S.disc, red: S.red, type: S.type, name: $('#tName').value}};
+  // an item that left the menu since stays on the order at its price
+  S.cart = S.edit.o.lines.map(({added, chg, ...l}) => l.custom || M.items[l.id] ? {...l, key: uid()} : {id: 'custom', custom: true, name: l.name, qty: l.qty, unit: l.unit, total: l.total, mods: [], note: '', key: uid()});
+  S.disc = (o.disc || []).filter(d => DISCS.some(x => x.id === d.id)).map(d => ({key: uid(), id: d.id}));
+  S.red = o.giftFace ? [{key: uid(), amt: o.giftFace}] : [];
+  S.type = o.callin ? null : o.type; S.q = ''; $('#rSearch').value = '';
+  $('#tName').value = o.name || ''; $('#edPhone').value = o.phone || '';
+  location.hash = '#register';
+}
+function editEnd() {
+  if (!S.edit || S.edit.busy) return;
+  const k = S.edit.keep; S.edit = null;
+  if (S.view === 'phone') { S.regCart = k.cart; S.regDisc = k.disc; S.regRed = k.red; } else { S.cart = k.cart; S.disc = k.disc; S.red = k.red; }   // the phone screen has its own ticket
+  S.type = k.type; $('#tName').value = k.name; $('#edPhone').value = '';
+  renderCarts(); location.hash = '#orders';
+}
+// marks what was added or changed since the order was sent; again = it was already made, so older marks no longer count
+function editMarks(was, now, again) {
+  const pool = was.map(l => ({k: lineSig(l), id: l.id, qty: l.qty, added: again ? 0 : l.added || 0, chg: !again && !!l.chg}));
+  const take = f => { const i = pool.findIndex(f); return i < 0 ? null : pool.splice(i, 1)[0]; };
+  const same = now.map(l => take(x => x.k === lineSig(l)));
+  return now.map((l, i) => {
+    const x = same[i], near = !x && !l.custom && take(y => y.id === l.id);
+    const added = x ? Math.min(l.qty, Math.max(0, x.added + l.qty - x.qty)) : l.qty;
+    return added ? {...l, added, ...(near || (x && x.chg) ? {chg: true} : {})} : l;
+  });
+}
+async function editSave(pay) {
+  const E = S.edit; if (!E || E.busy || !S.cart.length || !ticketReady(!E.o.callin)) return;
+  const tt = totals(S.cart), now = Date.now(), lines0 = toLines(S.cart), name = $('#tName').value.trim().slice(0, 40), phone = $('#edPhone').value.trim().slice(0, 20), type = E.o.callin ? E.o.type : S.type;
+  const food = ls => ls.filter(l => !l.gift && !isDrink(l)).map(l => lineSig(l) + 'x' + l.qty).sort().join('\n');
+  // built from the order as it is at the moment of saving, since the kitchen may have moved it meanwhile
+  const build = o => {
+    const {disc, giftSold, gift, giftFace, giftLeft, ...rest} = o, made = o.status === 'ready' || o.status === 'done';
+    const lines = editMarks(o.lines, lines0, made), more = lines.some(l => l.added && !l.gift && !isDrink(l)), chg = food(o.lines) !== food(lines0);
+    const n = {...rest, lines, sub: tt.sub, tax: tt.tax, tip: 0, total: tt.total, ...adjOf(tt), name, type, ...(o.callin ? {phone} : {})};
+    if (chg) n.editedAt = now;
+    if (made && chg && more) Object.assign(n, {status: 'cooking', at_cooking: now, addOnly: true});
+    else if (made) n.addOnly = false;
+    else if (o.addOnly && !more) Object.assign(n, {status: 'ready', at_ready: now, addOnly: false});
+    return n;
+  };
+  const check = o => { if (!o || !canEdit(o)) throw {ed: 'This order is already paid'}; if (cardOpen(o)) throw {ed: 'A card payment is in progress for this order'}; };
+  E.busy = true; renderCarts();
+  let n = null, swapped = false;
+  try {
+    check(orders.find(x => x.id === E.o.id));
+    await stkSwap(E.o.id, lines0); swapped = true;
+    SQ.mine.add(E.o.id + '@' + now);
+    if (db && db.runTransaction) {
+      const ref = db.doc('orders/' + E.o.id);
+      n = await db.runTransaction(async tx => { const sn = await tx.get(ref), o = sn.exists ? sn.data() : null; check(o); const x = build(o); tx.set(ref, x); return x; });
+      orders = orders.map(x => x.id === n.id ? n : x);
+    } else {
+      const i = local.orders.findIndex(x => x.id === E.o.id); check(local.orders[i]);
+      n = local.orders[i] = build(local.orders[i]); saveLocal(); orders = localDay(today()); onOrders();
+    }
+  } catch (e) {
+    if (swapped) stkSwap(E.o.id, E.o.lines).catch(() => {});
+    E.busy = false; renderCarts();
+    if (e && e.ed) toast(p(e.ed)); else fail(e);
+    return;
+  }
+  E.busy = false; editEnd();
+  toast(p('Order #') + n.num + ' ' + p(n.addOnly && n.editedAt === now ? 'updated. The added food went to the kitchen.' : 'updated'));
+  if (pay) openPay('pick', n);
+}
 
 /* ---------- customer screen: the iPad turned around for a card payment ----------
    The customer sees their own receipt, the total in the store's pixel type over the store's sky,
@@ -3565,6 +3694,10 @@ document.addEventListener('click', e => {
   else if (a === 'kundo') kUndo();
   else if (a === 'sprint') { const o = orders.concat(S.salesOther || []).find(x => x.id === ds.id); if (o) printTicket(o); }
   else if (a === 'sview') { const o = orders.concat(S.salesOther || []).find(x => x.id === ds.id); if (o) showReceipt(o); }
+  else if (a === 'holdedit') { const o = orders.find(x => x.id === S.holdId); $('#holdDlg').close(); if (o) editStart(o); }
+  else if (a === 'edsave') editSave();
+  else if (a === 'edpay') editSave(true);
+  else if (a === 'edcancel') editEnd();
   else if (a === 'holdprint') { const o = orders.find(x => x.id === S.holdId); $('#holdDlg').close(); if (o) printTicket(o); }
   else if (a === 'sexport') exportMonth();
   else if (a === 'sndpick') { renderSnd(); $('#sndDlg').showModal(); }
@@ -3640,6 +3773,7 @@ function openHold(id) {
   S.holdId = id;
   $('#holdT').textContent = p('Order #') + o.num + (o.name ? ' · ' + o.name : '');
   $('#holdPrint').textContent = p('Print ticket');
+  $('#holdEdit').hidden = S.view !== 'orders' || !canEdit(o);
   $('#holdDlg').showModal();
 }
 // a hold must not also count as a tap on the buttons inside the order
