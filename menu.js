@@ -194,6 +194,7 @@
   // Paid extras from the register's Ingredients tab: line.ing = {ingredient: 'extra'}. Extras not listed here are free.
   function extraOf(id, name) {
     if (name === 'Bacon') return { name: 'EXTRA Bacon', price: 275 };
+    if (name === 'Chorizo') return { name: 'EXTRA Chorizo', price: 200 };
     if (name === 'Patty' || name === 'Patties' || name === 'Beef patty') return /^jalapeno/.test(id) ? { name: 'EXTRA Smashed patty', price: 500 } : { name: 'EXTRA Patty', price: 200 };
     return null;
   }

@@ -206,6 +206,7 @@
   // Paid extras from the register's Ingredients tab: line.ing = {ingredient: 'extra'}. Extras not listed here are free.
   function extraOf(id, name) {
     if (name === 'Bacon') return { name: 'EXTRA Bacon', price: 275 };
+    if (name === 'Chorizo') return { name: 'EXTRA Chorizo', price: 200 };
     if (name === 'Patty' || name === 'Patties' || name === 'Beef patty') return /^jalapeno/.test(id) ? { name: 'EXTRA Smashed patty', price: 500 } : { name: 'EXTRA Patty', price: 200 };
     return null;
   }
@@ -292,7 +293,7 @@
 })(globalThis);
 
 const MENU = globalThis.MENU;
-const BUILD = '49a53753';   // changes with every build, so GET / shows which version is live
+const BUILD = 'a29f1423';   // changes with every build, so GET / shows which version is live
 
 const TZ = 'America/Denver';
 const json = (o, status, cors) => new Response(JSON.stringify(o), {status: status || 200, headers: {'content-type': 'application/json', ...cors}});

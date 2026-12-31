@@ -5,6 +5,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="img/favicon.png">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
 <link rel="manifest" href="pos.webmanifest">
+<script>/* iPad: the app must cover the whole folder. Its icon can open /SaborLat2/ without index.html, and outside its scope iPadOS adds the Safari bar */if(/iPad|iPhone|iPod/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1)){var pm=document.querySelector('link[rel=manifest]');if(pm&&/pos\.webmanifest$/.test(pm.href))pm.href='pos-ipad.webmanifest'}</script>
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1327,7 +1328,7 @@ body.edcall #edHead .f{width:100%}
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
 <script src="firebase-config.js"></script>
 <script src="square-config.js?v=c6c21b9c"></script>
-<script src="menu.js?v=00a04c79"></script>
+<script src="menu.js?v=334dbe65"></script>
 <script src="es.js?v=7b213b57"></script>
 <script>
 /* report script errors to the shared database so problems on the iPad can be checked remotely */
@@ -2196,7 +2197,7 @@ let P = null;
       checks by itself every minute, so a charged card always ends up in the kitchen. */
 // sales.html (made by tools/make_store_page.py) is this same file with this switch on: the phone app that only has Sales
 const SALES_APP = false;
-const VER = '04a800f6';   // stamped by tools/make_store_page.py
+const VER = '5cbbc587';   // stamped by tools/make_store_page.py
 const SQ = {
   mine: new Set(),   // orders sent from this screen: they beep once, when the "sent to the kitchen" pop-up shows
   KEY: 'sabor-sq-pending', busy: false, timer: 0,

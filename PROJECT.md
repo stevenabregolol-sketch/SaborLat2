@@ -133,4 +133,6 @@ DoorDash status and due time: the server copies Square's due time to `order.due`
 
 ## Dec 30, 2026 (night): Chorizo Burrito replaces BagelMania
 - `chorizo` $5.75 and `chorizo-c` $10.30 (hash brown + drink) took the place of the two bagel items in menu.js, es.js, the ingredient lists in index.html and `img/`. Same swap in Square (4 items and their ingredient list), which feeds DoorDash.
-- Live payment server for this menu: BUILD = '49a53753'. The site and the worker must carry the same menu.
+- Live payment server for this menu: BUILD = 'a29f1423'. The site and the worker must carry the same menu.
+- Extra Chorizo is +$2 (`extraOf`), Stev, Dec 30.
+- iPad home screen app: uses `pos-ipad.webmanifest` (scope = the whole folder), picked by a small script in the head of index.html. The icon can open `/SaborLat2/` without `index.html`; with the Android scope (`./index.html`) that address is outside the app and iPadOS shows the Safari bar.
