@@ -139,5 +139,5 @@ DoorDash status and due time: the server copies Square's due time to `order.due`
 
 ## Dec 30, 2026 (night): website promo and hours
 - First Featured card is the Chorizo Burrito flyer (`img/feat-chorizo.jpg`). `flyer: true` in `M.featured` = a 5:7 poster that already says NEW, so the site leaves its own NEW tag off.
-- "Our Hours" section above the footer (`#hours`, `renderHours`): built from `M.hours`; days with the same hours share a sign and today's sign is yellow. The structured data hours in `tools/make_store_page.py` are typed separately.
+- "Our Hours" section above the footer (`#hours`, `renderHours`): built from `M.hours`; one box per day, today's box is yellow (Stev likes that). The structured data hours in `tools/make_store_page.py` are typed separately.
 - Only `featured` changed in menu.js, no prices, so the live worker (a29f1423) does not need a new paste.

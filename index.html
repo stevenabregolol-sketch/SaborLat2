@@ -797,25 +797,26 @@ body[data-view=kitchen] .pad#v-kitchen{padding-top:14px}
 /* ---------- online store: opening hours ---------- */
 .ohSec{position:relative;overflow:hidden;background:#0193fd url("img/hero-bg2.jpg") center 70%/cover no-repeat;padding-block:clamp(44px,6vw,84px)}
 .ohSec::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#0a359299 0%,#0a359233 60%,#0a359280 100%)}
-.ohIn{position:relative;display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.5fr);gap:28px clamp(24px,4vw,60px);align-items:center}
+.ohIn{position:relative;display:grid;gap:clamp(30px,4vw,48px)}
 .ohSec h2{font-size:clamp(46px,6vw,78px);line-height:1;color:#fff;text-shadow:3px 3px 0 var(--bd),-3px 3px 0 var(--bd),3px -3px 0 var(--bd),-3px -3px 0 var(--bd),0 4px 0 var(--bd),4px 0 0 var(--bd),-4px 0 0 var(--bd),0 -4px 0 var(--bd),0 9px 0 #071f5c}
-.ohSec .ohL{display:flex;flex-direction:column;align-items:flex-start;gap:18px}
-.ohSec .ohL .ms{width:clamp(150px,17vw,220px);filter:drop-shadow(0 14px 14px #00265f66)}
-.ohSec .pill{white-space:nowrap;font-size:18px;padding:10px 18px;background:#0a2f86e6}
-.ohSigns{display:grid;gap:34px}
-.ohSign{position:relative;border-radius:26px;background:#fff;color:var(--blue);padding:clamp(20px,2.6vw,32px) clamp(20px,3vw,38px);box-shadow:0 0 0 5px var(--bd),0 12px 0 5px #071f5c}
+.ohL{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:16px clamp(18px,3vw,36px)}
+.ohL .ms{width:clamp(120px,15vw,190px);grid-row:1/3;filter:drop-shadow(0 14px 14px #00265f66)}
+.ohL h2{align-self:end}
+.ohSec .pill{justify-self:start;align-self:start;white-space:nowrap;font-size:18px;padding:10px 18px;background:#0a2f86e6}
+.ohSigns{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:30px 18px}
+.ohSign{position:relative;border-radius:22px;background:#fff;color:var(--blue);padding:26px 8px 20px;text-align:center;box-shadow:0 0 0 4px var(--bd),0 10px 0 4px #071f5c}
 .ohSign.ohNow{background:var(--sun);color:#0c2f7d}
-.ohSign .ohDay{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 14px;font-size:clamp(20px,2.1vw,26px);font-weight:900;line-height:1.2}
-.ohSign .ohDay em{font-style:normal;font-size:16px;background:#0c2f7d;color:#fff;border-radius:99px;padding:5px 14px}
-.ohSign .ohTime{display:block;font-size:clamp(44px,6.4vw,84px);line-height:1;margin-top:10px;white-space:nowrap;word-spacing:-.14em}
+.ohDay{display:block;font-size:clamp(18px,1.6vw,21px);font-weight:900;line-height:1.2}
+.ohSign em{position:absolute;left:50%;top:-17px;transform:translateX(-50%);font-style:normal;font-size:16px;font-weight:900;line-height:1.2;background:#0c2f7d;color:#fff;border-radius:99px;padding:6px 16px}
+.ohTime{display:block;margin-top:12px;font-size:clamp(34px,3.5vw,46px);line-height:1;white-space:nowrap;word-spacing:-.14em}
+.ohTime i{display:block;width:26px;height:5px;border-radius:9px;background:currentColor;margin:9px auto 11px;opacity:.45}
 .ohSec .ohNote{margin:0;color:#fff;font-size:17px;font-weight:700;text-shadow:0 1px 4px #00265f}
-@media(max-width:760px){
-.ohIn{grid-template-columns:minmax(0,1fr)}
-.ohSec .ohL{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:14px 10px}
-.ohSec .ohL .ms{width:112px;grid-column:2;grid-row:1/3}
-.ohSec .pill{justify-self:start;font-size:16px;padding:9px 14px}
-.ohSec h2{align-self:end}
-.ohSign .ohTime{font-size:min(12.4vw,64px)}}
+@media(max-width:1000px){.ohSigns{grid-template-columns:repeat(4,minmax(0,1fr))}.ohTime{font-size:42px}.ohDay{font-size:20px}.ohSign:last-child{grid-column:span 2;display:grid;align-content:center}.ohSign:last-child .ohTime i{display:inline-block;vertical-align:middle;margin:0 14px}}
+@media(max-width:600px){
+.ohSigns{grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 18px}
+.ohSign:last-child{grid-column:1/-1}
+.ohSec .pill{font-size:16px;padding:9px 14px}}
+@media(max-width:360px){.ohL{gap:12px}.ohL .ms{width:88px}.ohSec h2{font-size:38px}.ohSec .pill{font-size:15px}}
 
 /* ---------- online store: footer links ---------- */
 #v-order:has(#oBar:not([hidden])) .sfoot{padding-bottom:110px}
@@ -1228,8 +1229,9 @@ body.edcall #edHead .f{width:100%}
   </div>
   <div class="flag"></div>
   <section class="ohSec pad" id="hours"><div class="ohIn">
-    <div class="ohL"><h2 class="dsp" data-i18n="hoursH"></h2><span class="pill" id="hStatus"><i></i><span></span></span><img class="ms" src="img/mascot.webp" alt="" loading="lazy"></div>
+    <div class="ohL"><img class="ms" src="img/mascot.webp" alt="" loading="lazy"><h2 class="dsp" data-i18n="hoursH"></h2><span class="pill" id="hStatus"><i></i><span></span></span></div>
     <div class="ohSigns" id="hSigns"></div>
+    <p class="ohNote" id="hNote"></p>
   </div></section>
   <footer class="sfoot pad">
     <div class="info"><b class="dsp">Sabor Latino Café & Pupusería</b>1075 W 200 N, Cedar City, Utah<div class="flinks"><a href="tel:+14357080215" id="fCall">(435) 708-0215</a><a href="https://www.google.com/maps/search/?api=1&amp;query=Sabor+Latino+Cafe+Pupuseria+1075+W+200+N+Cedar+City+UT" target="_blank" rel="noopener" data-i18n="dirs"></a></div></div>
@@ -2224,7 +2226,7 @@ let P = null;
       checks by itself every minute, so a charged card always ends up in the kitchen. */
 // sales.html (made by tools/make_store_page.py) is this same file with this switch on: the phone app that only has Sales
 const SALES_APP = false;
-const VER = '6ba0848d';   // stamped by tools/make_store_page.py
+const VER = 'fc74258e';   // stamped by tools/make_store_page.py
 const SQ = {
   mine: new Set(),   // orders sent from this screen: they beep once, when the "sent to the kitchen" pop-up shows
   KEY: 'sabor-sq-pending', busy: false, timer: 0,
@@ -2871,16 +2873,13 @@ function applyLang() {
   $('#cName').placeholder = LANG === 'es' ? 'Tu nombre' : 'Your name';
   document.querySelectorAll('#shead .lt button').forEach(b => b.classList.toggle('on', b.dataset.l === (LANG || 'en')));
 }
-// The hours section at the bottom, straight from M.hours: days in a row with the same hours share a sign, today's sign is yellow
+// The hours section at the bottom, straight from M.hours: one box per day, Monday first, today's box is yellow
 function renderHours(hn) {
-  const st = $('#hStatus'), now = storeNow().getDay(), days = t('days'), runs = [];
+  const st = $('#hStatus'), now = storeNow().getDay(), days = t('days');
   st.classList.toggle('closed', !hn.open);
   st.querySelector('span').textContent = hn.open ? t('open', hr12(hn.c)) : t('closed', hr12(hn.o));
-  [1, 2, 3, 4, 5, 6, 0].forEach(d => {
-    const h = M.hours[d], r = runs[runs.length - 1];
-    if (r && r.h[0] === h[0] && r.h[1] === h[1]) r.d.push(d); else runs.push({h, d: [d]});
-  });
-  $('#hSigns').innerHTML = runs.map(r => `<div class="ohSign ${r.d.includes(now) ? 'ohNow' : ''}"><div class="ohDay"><span>${esc(days[r.d[0]] + (r.d.length > 1 ? ' – ' + days[r.d[r.d.length - 1]] : ''))}</span>${r.d.includes(now) ? `<em>${esc(t('today'))}</em>` : ''}</div><span class="ohTime dsp">${hr12(r.h[0])} – ${hr12(r.h[1])}</span></div>`).join('') + `<p class="ohNote">${esc(t('cutN', M.cutoff))}</p>`;
+  $('#hSigns').innerHTML = [1, 2, 3, 4, 5, 6, 0].map(d => `<div class="ohSign ${d === now ? 'ohNow' : ''}">${d === now ? `<em>${esc(t('today'))}</em>` : ''}<span class="ohDay">${esc(days[d])}</span><span class="ohTime dsp">${hr12(M.hours[d][0])}<i></i>${hr12(M.hours[d][1])}</span></div>`).join('');
+  $('#hNote').textContent = t('cutN', M.cutoff);
 }
 function renderStoreHead() {
   const hn = hoursNow(), st = $('#oStatus');
