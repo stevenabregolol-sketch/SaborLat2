@@ -264,8 +264,8 @@
 
   // Top of the online store. Images are the restaurant's own flyers.
   const featured = [
-    { id: 'jalapeno-c', img: 'img/jalapeno-c.jpg', bg: '#fff' },
-    { id: 'jalapeno', img: 'img/feat-burger.jpg', bg: '#fdefe7' },
+    { id: 'chorizo', img: 'img/feat-chorizo.jpg', bg: '#fdeee6', flyer: true },   // flyer: a 5:7 poster that already says NEW
+    { id: 'jalapeno', img: 'img/feat-burger.jpg', bg: '#fdefe7', flyer: true },
     { id: 'cookie', img: 'img/cookie.jpg', bg: '#fff' }
   ];
 

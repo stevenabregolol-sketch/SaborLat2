@@ -495,8 +495,9 @@ body[data-view=order] .top{display:none}
 .osec>h3{font-size:17px;font-weight:900;margin:18px 0 12px;display:flex;align-items:center;gap:8px}
 .osec>h3::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--sun)}
 .fgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:16px}
-@media(max-width:960px){.fgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.fgrid .fc:first-child{grid-column:1/-1}.fgrid .fc:first-child .fi{aspect-ratio:16/9}}
-@media(max-width:600px){.fgrid{grid-template-columns:minmax(0,1fr)}.fgrid .fc:first-child .fi{aspect-ratio:5/4}}
+.fgrid .fc .fi{aspect-ratio:5/7}
+@media(max-width:960px){.fgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.fgrid .fc:last-child:nth-child(odd){grid-column:1/-1}.fgrid .fc:last-child:nth-child(odd) .fi{aspect-ratio:16/9}}
+@media(max-width:600px){.fgrid{grid-template-columns:minmax(0,1fr)}.fgrid .fc:not(:first-child) .fi,.fgrid .fc:last-child:nth-child(odd) .fi{aspect-ratio:5/4}}
 .fc{position:relative;background:#fff;border-radius:24px;overflow:hidden;border:1px solid var(--line);display:flex;flex-direction:column;text-align:left;width:100%;box-shadow:0 12px 34px #14316b14;transition:transform .15s,box-shadow .15s}
 .fc:hover{transform:translateY(-3px);box-shadow:0 18px 40px #14316b22}
 .fc .fi{display:block;aspect-ratio:5/4;min-height:0;overflow:hidden}
@@ -799,6 +800,29 @@ body[data-view=kitchen] .pad#v-kitchen{padding-top:14px}
 @media (prefers-reduced-motion:no-preference){.ktk.fresh{animation:kin .5s ease-out}@keyframes kin{from{transform:translateY(-10px);opacity:.3}to{transform:none;opacity:1}}}
 
 .tag.dd{background:#c62828;color:#fff}
+
+/* ---------- online store: opening hours ---------- */
+.ohSec{position:relative;overflow:hidden;background:#0193fd url("img/hero-bg2.jpg") center 70%/cover no-repeat;padding-block:clamp(44px,6vw,84px)}
+.ohSec::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#0a359299 0%,#0a359233 60%,#0a359280 100%)}
+.ohIn{position:relative;display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.5fr);gap:28px clamp(24px,4vw,60px);align-items:center}
+.ohSec h2{font-size:clamp(46px,6vw,78px);line-height:1;color:#fff;text-shadow:3px 3px 0 var(--bd),-3px 3px 0 var(--bd),3px -3px 0 var(--bd),-3px -3px 0 var(--bd),0 4px 0 var(--bd),4px 0 0 var(--bd),-4px 0 0 var(--bd),0 -4px 0 var(--bd),0 9px 0 #071f5c}
+.ohSec .ohL{display:flex;flex-direction:column;align-items:flex-start;gap:18px}
+.ohSec .ohL .ms{width:clamp(150px,17vw,220px);filter:drop-shadow(0 14px 14px #00265f66)}
+.ohSec .pill{white-space:nowrap;font-size:18px;padding:10px 18px;background:#0a2f86e6}
+.ohSigns{display:grid;gap:34px}
+.ohSign{position:relative;border-radius:26px;background:#fff;color:var(--blue);padding:clamp(20px,2.6vw,32px) clamp(20px,3vw,38px);box-shadow:0 0 0 5px var(--bd),0 12px 0 5px #071f5c}
+.ohSign.ohNow{background:var(--sun);color:#0c2f7d}
+.ohSign .ohDay{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 14px;font-size:clamp(20px,2.1vw,26px);font-weight:900;line-height:1.2}
+.ohSign .ohDay em{font-style:normal;font-size:16px;background:#0c2f7d;color:#fff;border-radius:99px;padding:5px 14px}
+.ohSign .ohTime{display:block;font-size:clamp(44px,6.4vw,84px);line-height:1;margin-top:10px;white-space:nowrap;word-spacing:-.14em}
+.ohSec .ohNote{margin:0;color:#fff;font-size:17px;font-weight:700;text-shadow:0 1px 4px #00265f}
+@media(max-width:760px){
+.ohIn{grid-template-columns:minmax(0,1fr)}
+.ohSec .ohL{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:14px 10px}
+.ohSec .ohL .ms{width:112px;grid-column:2;grid-row:1/3}
+.ohSec .pill{justify-self:start;font-size:16px;padding:9px 14px}
+.ohSec h2{align-self:end}
+.ohSign .ohTime{font-size:min(12.4vw,64px)}}
 
 /* ---------- online store: footer links ---------- */
 #v-order:has(#oBar:not([hidden])) .sfoot{padding-bottom:110px}
@@ -1210,9 +1234,12 @@ body.edcall #edHead .f{width:100%}
     <div id="oList"></div>
   </div>
   <div class="flag"></div>
+  <section class="ohSec pad" id="hours"><div class="ohIn">
+    <div class="ohL"><h2 class="dsp" data-i18n="hoursH"></h2><span class="pill" id="hStatus"><i></i><span></span></span><img class="ms" src="img/mascot.webp" alt="" loading="lazy"></div>
+    <div class="ohSigns" id="hSigns"></div>
+  </div></section>
   <footer class="sfoot pad">
-    <img class="ms" src="img/mascot.webp" alt="">
-    <div class="info"><b class="dsp">Sabor Latino Café & Pupusería</b><span data-i18n="hours"></span> · 1075 W 200 N, Cedar City, Utah<div class="flinks"><a href="tel:+14357080215" id="fCall">(435) 708-0215</a><a href="https://www.google.com/maps/search/?api=1&amp;query=Sabor+Latino+Cafe+Pupuseria+1075+W+200+N+Cedar+City+UT" target="_blank" rel="noopener" data-i18n="dirs"></a></div></div>
+    <div class="info"><b class="dsp">Sabor Latino Café & Pupusería</b>1075 W 200 N, Cedar City, Utah<div class="flinks"><a href="tel:+14357080215" id="fCall">(435) 708-0215</a><a href="https://www.google.com/maps/search/?api=1&amp;query=Sabor+Latino+Cafe+Pupuseria+1075+W+200+N+Cedar+City+UT" target="_blank" rel="noopener" data-i18n="dirs"></a></div></div>
   </footer>
   <button class="btn pri cartbar" id="oBar" data-act="cart" hidden><span id="oBarN"></span><span id="oBarT"></span></button>
 </section>
@@ -1334,7 +1361,7 @@ body.edcall #edHead .f{width:100%}
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
 <script src="firebase-config.js"></script>
 <script src="square-config.js?v=c6c21b9c"></script>
-<script src="menu.js?v=334dbe65"></script>
+<script src="menu.js?v=60f70352"></script>
 <script src="es.js?v=7b213b57"></script>
 <script>
 /* report script errors to the shared database so problems on the iPad can be checked remotely */
@@ -1473,7 +1500,7 @@ const TX = {
     noteL: 'Note for the kitchen', notePh: 'No onions, extra curtido, soda flavor…', addTo: 'Add to order', update: 'Update', more: n => 'Choose ' + n + ' more', done: 'Done', of: 'of', optional: 'Optional', ingH: 'What’s on it', ingS: 'Tap anything you don’t want.',
     lowTag: n => 'Only ' + n + ' left', lowMax: (x, n) => 'Only ' + n + ' left: ' + x, eStock: 'Something in your order just sold out. Please check your order and try again. You were not charged.', edit: 'Edit', addNote: 'Add note', noteW: 'Note:', added: x => 'Added ' + x, needName: 'Add a name for the order', placed: n => 'Order #' + n + ' placed!', soldOut: x => x + ' is sold out', soldTag: 'Sold out',
     msgs: ['We got your order!', 'It’s on the grill', 'Ready for pickup, come on in!', 'Picked up. ¡Gracias!'], steps: ['Received', 'Cooking', 'Ready', 'Picked up'], pickupW: 'Pickup', paid: 'paid', dismiss: 'Dismiss',
-    hours: 'Mon–Sat 8 AM–8 PM · Sun 8 AM–5 PM'},
+    hoursH: 'Our Hours', days: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'], today: 'Today', cutN: n => 'Online orders stop ' + n + ' minutes before we close.'},
   es: {cart: 'Carrito', cuisine: 'Salvadoreña + Americana', heroH: '¡Ordena y<br>recoge!', lead: 'Pupusas hechas a mano, desayunos todo el día, hamburguesas y platos de Sabor Latino Café & Pupusería en Cedar City.', see: 'Ver el menú',
     open: c => 'Abierto · cierra ' + c, closed: o => 'Cerrado · abre ' + o, ready: n => 'Listo en unos ' + n + ' min', featured: 'Destacados', newTag: 'NUEVO', add: 'Agregar',
     paused: 'Los pedidos en línea están pausados. Llámanos al (435) 708-0215 o visítanos y con gusto te atendemos.', lastB: 'Los pedidos en línea terminan 10 minutos antes de cerrar. Llama al (435) 708-0215 y vemos qué podemos hacer.', lastBtn: 'Ya no hay pedidos en línea hoy', nye: '¡Feliz Año Nuevo! Estamos abiertos el 31 de diciembre y el 1 de enero. Llámanos antes de venir: (435) 708-0215.', closedB: o => 'Estamos cerrados. Mira el menú y ordena cuando abramos a las ' + o + '.',
@@ -1487,7 +1514,7 @@ const TX = {
     noteL: 'Nota para la cocina', notePh: 'Sin cebolla, extra curtido, sabor de soda…', addTo: 'Agregar', update: 'Actualizar', more: n => 'Elige ' + n + ' más', done: 'Listo', of: 'de', optional: 'Opcional', ingH: 'Lo que lleva', ingS: 'Toca lo que no quieras.',
     lowTag: n => n === 1 ? 'Solo queda 1' : 'Solo quedan ' + n, lowMax: (x, n) => (n === 1 ? 'Solo queda 1: ' : 'Solo quedan ' + n + ': ') + x, eStock: 'Algo de tu orden se acaba de agotar. Revisa tu orden e intenta de nuevo. No se te cobró.', edit: 'Editar', addNote: 'Agregar nota', noteW: 'Nota:', added: x => 'Agregado: ' + x, needName: 'Escribe un nombre para la orden', placed: n => '¡Orden #' + n + ' recibida!', soldOut: x => x + ' está agotado', soldTag: 'Agotado',
     msgs: ['¡Recibimos tu orden!', 'Está en la plancha', '¡Lista para recoger, pásale!', 'Recogida. ¡Gracias!'], steps: ['Recibida', 'Cocinando', 'Lista', 'Recogida'], pickupW: 'Recoger:', paid: 'pagado', dismiss: 'Cerrar',
-    hours: 'Lun–Sáb 8 AM–8 PM · Dom 8 AM–5 PM'}
+    hoursH: 'Nuestro Horario', days: ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'], today: 'Hoy', cutN: n => 'Los pedidos en línea terminan ' + n + ' minutos antes de cerrar.'}
 };
 const t = (k, ...a) => { const v = TX[LANG || 'en'][k]; return typeof v === 'function' ? v(...a) : v; };
 const web = tgt => tgt === 'web';
@@ -2203,7 +2230,7 @@ let P = null;
       checks by itself every minute, so a charged card always ends up in the kitchen. */
 // sales.html (made by tools/make_store_page.py) is this same file with this switch on: the phone app that only has Sales
 const SALES_APP = false;
-const VER = '5cbbc587';   // stamped by tools/make_store_page.py
+const VER = '6ba0848d';   // stamped by tools/make_store_page.py
 const SQ = {
   mine: new Set(),   // orders sent from this screen: they beep once, when the "sent to the kitchen" pop-up shows
   KEY: 'sabor-sq-pending', busy: false, timer: 0,
@@ -2850,11 +2877,23 @@ function applyLang() {
   $('#cName').placeholder = LANG === 'es' ? 'Tu nombre' : 'Your name';
   document.querySelectorAll('#shead .lt button').forEach(b => b.classList.toggle('on', b.dataset.l === (LANG || 'en')));
 }
+// The hours section at the bottom, straight from M.hours: days in a row with the same hours share a sign, today's sign is yellow
+function renderHours(hn) {
+  const st = $('#hStatus'), now = storeNow().getDay(), days = t('days'), runs = [];
+  st.classList.toggle('closed', !hn.open);
+  st.querySelector('span').textContent = hn.open ? t('open', hr12(hn.c)) : t('closed', hr12(hn.o));
+  [1, 2, 3, 4, 5, 6, 0].forEach(d => {
+    const h = M.hours[d], r = runs[runs.length - 1];
+    if (r && r.h[0] === h[0] && r.h[1] === h[1]) r.d.push(d); else runs.push({h, d: [d]});
+  });
+  $('#hSigns').innerHTML = runs.map(r => `<div class="ohSign ${r.d.includes(now) ? 'ohNow' : ''}"><div class="ohDay"><span>${esc(days[r.d[0]] + (r.d.length > 1 ? ' – ' + days[r.d[r.d.length - 1]] : ''))}</span>${r.d.includes(now) ? `<em>${esc(t('today'))}</em>` : ''}</div><span class="ohTime dsp">${hr12(r.h[0])} – ${hr12(r.h[1])}</span></div>`).join('') + `<p class="ohNote">${esc(t('cutN', M.cutoff))}</p>`;
+}
 function renderStoreHead() {
   const hn = hoursNow(), st = $('#oStatus');
   st.classList.toggle('closed', !hn.open);
   st.querySelector('span').textContent = hn.open ? t('open', hr12(hn.c)) : t('closed', hr12(hn.o));
   $('#oPrep').textContent = t('ready', cfg.prepMin);
+  renderHours(hn);
   const ban = [];
   if (cfg.online === false) ban.push(t('paused'));
   else if (!hn.open) ban.push(t('closedB', hr12(hn.o)));
@@ -2867,7 +2906,7 @@ function renderStoreHead() {
 function featCard(f) {
   const it = M.items[f.id], out = isSold(f.id);
   const img = LANG === 'es' && f.imgEs ? f.imgEs : f.img;
-  return `<button class="fc" data-act="add" data-t="web" data-id="${f.id}">${it.isNew ? `<span class="new">${t('newTag')}</span>` : ''}
+  return `<button class="fc" data-act="add" data-t="web" data-id="${f.id}">${it.isNew && !f.flyer ? `<span class="new">${t('newTag')}</span>` : ''}
     <span class="fi ${f.cover ? 'cv' : ''}" style="background:${f.bg}"><img src="${img}" alt="${esc(iName(it, 'web'))}" loading="lazy"></span>
     <span class="tx"><span class="h dsp">${esc(iName(it, 'web'))}</span><span class="d">${esc(iDesc(it, 'web'))}</span>
     <span class="row"><b>${money(it.price)}</b><span class="addp">${out ? t('soldTag') : t('add') + ' +'}</span></span></span></button>`;
