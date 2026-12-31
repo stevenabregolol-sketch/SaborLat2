@@ -678,6 +678,21 @@ body.pos[data-view=orders],body.pos[data-view=sales]{background:#0e1216}
 /* Sales: the same dark look */
 @media(min-width:700px) and (max-width:1120px){#v-sales .dept th,#v-sales .dept td{padding:8px 4px;font-size:14px}}
 .dept .sum td{font-weight:900;border-top:2px solid #4a5663;font-size:1.05em}.dept .nt{font-weight:900;color:#4fdc8c!important}.dept .dp{font-weight:900;color:#8fd3ff!important}
+@media(max-width:640px){
+  #v-sales .depg{grid-template-columns:minmax(0,1fr)}#v-sales .sday{flex:1 1 100%;flex-wrap:wrap;gap:12px}#v-sales .dep2{gap:12px}#v-sales .dep2 .tot2{padding-left:12px}#v-sales .depn{font-size:clamp(22px,7.6vw,34px)}#v-sales .depg .rcinfo dt{padding-right:10px}
+  #v-sales .scroll{overflow:visible}#v-sales .dept,#v-sales .dept tbody{display:block}#v-sales .dept thead{display:none}
+  #v-sales .dept tr{display:grid;grid-template-columns:repeat(6,1fr);gap:10px 12px;padding:14px;margin-bottom:10px;border-radius:14px;background:#14191f;border:1px solid #2c353f}
+  #v-sales .dept td,#v-sales .dept .sum td{display:block;grid-column:span 2;padding:0;border:0;text-align:left;font-size:16px;font-weight:700}
+  #v-sales .dept td::before{content:attr(data-l);display:block;font-size:13px;font-weight:700;color:#b9c3ce}
+  #v-sales .dept td:first-child{grid-column:1/-1;font-size:18px;font-weight:900}#v-sales .dept td:first-child::before{content:none}
+  #v-sales .dept .nt,#v-sales .dept .dp,#v-sales .dept .sum .nt,#v-sales .dept .sum .dp{grid-column:span 3;order:-1;font-size:24px;font-weight:900}#v-sales .dept td:first-child{order:-2}
+  #v-sales .dept .on{background:#17382a}#v-sales .dept .on td{background:none!important}#v-sales .dept .sum{border:2px solid #4a5663}
+  #v-sales .stack tbody{display:block}#v-sales .stack tr[data-act]{grid-template-columns:auto auto minmax(0,1fr) auto;gap:2px 10px;align-items:baseline;padding:12px 0;cursor:pointer}
+  #v-sales .stack tr[data-act] td{display:block;padding:0;font-size:15px;color:#cdd5de}#v-sales .stack tr[data-act] td::before{content:none}
+  #v-sales .stack td:nth-child(1){grid-area:1/1;font-weight:900;font-size:17px!important;color:#fff!important}#v-sales .stack td:nth-child(2){grid-area:1/2}#v-sales .stack td:nth-child(4){grid-area:1/3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  #v-sales .stack td:nth-child(6){grid-area:1/4;font-weight:900;font-size:17px!important;color:#fff!important;text-align:right}#v-sales .stack td:nth-child(3){grid-area:2/1/3/4}#v-sales .stack td:nth-child(7){grid-area:2/4;text-align:right}
+  #v-sales .stack td:nth-child(5),#v-sales .stack td:nth-child(8),#v-sales .stack td:nth-child(9){display:none!important}
+}
 #v-sales{--mut:#aeb8c4;--ink:#fff;--line:#2c353f;--b50:#262d35;--bd:#fff;color:#fff}
 body.pos #v-sales h1,body.pos #v-sales h2,body.pos #v-sales h3,#v-sales h4{color:#fff}
 body.pos #v-sales .panel,body.pos #v-sales .kpi{background:#1b2128;color:#fff;box-shadow:none;border-color:#2c353f}
@@ -1013,7 +1028,7 @@ body.pos .charge{grid-template-columns:1.4fr 1fr!important}
 #login h1{font:800 34px/1 "Barlow Condensed",system-ui,sans-serif;text-transform:uppercase;text-align:center;margin:0 0 6px}
 #login label{font:700 15px "Nunito Sans",system-ui,sans-serif;color:#c9d1d9}
 #login input{min-height:54px;border-radius:8px;border:0;padding:0 14px;font-size:18px;background:#fff;color:#14181d;-webkit-text-fill-color:#14181d;caret-color:#14181d}
-#login button{min-height:60px;border:0;border-radius:8px;background:#fec00f;color:#14181d;font:800 22px "Barlow Condensed",system-ui,sans-serif;text-transform:uppercase;cursor:pointer}
+#login button{min-height:60px;border:0;border-radius:8px;background:#fec00f;color:#14181d;font:800 22px "Barlow Condensed",system-ui,sans-serif;text-transform:uppercase;text-align:center;cursor:pointer}
 #login .err{color:#ff8a80;min-height:22px;text-align:center;font-weight:700}
 /* printing: only the ticket goes to the printer */
 #printArea{display:none}
@@ -2144,7 +2159,9 @@ let P = null;
    3. Square always answers in Safari, even when the register runs from the home screen icon, and those two share nothing.
       So this app does not wait for that answer: it asks our server, which looks the payment up at Square. The server also
       checks by itself every minute, so a charged card always ends up in the kitchen. */
-const VER = 'b55e0677';   // stamped by tools/make_store_page.py
+// sales.html (made by tools/make_store_page.py) is this same file with this switch on: the phone app that only has Sales
+const SALES_APP = false;
+const VER = '46fa035e';   // stamped by tools/make_store_page.py
 const SQ = {
   mine: new Set(),   // orders sent from this screen: they beep once, when the "sent to the kitchen" pop-up shows
   KEY: 'sabor-sq-pending', busy: false, timer: 0,
@@ -2286,7 +2303,7 @@ function askDoorDash() {
 setInterval(askDoorDash, 20e3);
 document.addEventListener('visibilitychange', askDoorDash);
 async function newVersion() {
-  const idle = () => S.view === 'register' && !P && !S.cart.length && !SQ.pend() && !SQ.busy && !$('#tName').value && !document.querySelector('dialog[open]');
+  const idle = () => S.view === (SALES_APP ? 'sales' : 'register') && !P && !S.cart.length && !SQ.pend() && !SQ.busy && !$('#tName').value && !document.querySelector('dialog[open]');
   if (document.hidden || !idle() || Date.now() - verAt < 60e3) return;
   verAt = Date.now();
   try {
@@ -2723,7 +2740,7 @@ function depHTML(cash, list) {
     // tips: ours, plus the ones on sales rung up in Square itself
     return {tax: t, net: x.net - t, off, cash: m.cash, tips: x.tipsSq !== undefined ? m.tips + x.tipsSq : m.paid ? m.tips : x.tips || 0}; };
   const d = c.r.days[day], me = calc(day, d), about = d.est ? '≈ ' : '', days = Object.entries(c.r.days).reverse().map(([k, x]) => [k, x, calc(k, x)]);
-  const line = (n, x, y, k) => `<tr class="${k}"><td>${n}</td><td>${money(x.cards)}</td><td>${money(y.tips)}</td><td>${y.off && !y.tax ? '?*' : (y.tax ? neg(y.tax) : money(0)) + (y.off ? '*' : '')}</td><td>${x.est ? '≈ ' : ''}${x.fee ? neg(x.fee) : money(0)}</td><td>${x.refunds ? neg(x.refunds) : money(0)}</td><td class="nt">${x.est ? '≈ ' : ''}${amt(y.net)}</td><td class="dp">${x.est ? '≈ ' : ''}${amt(x.net)}</td><td>${money(y.cash)}</td></tr>`;
+  const line = (n, x, y, k) => `<tr class="${k}"><td>${n}</td><td data-l="${p('Cards')}">${money(x.cards)}</td><td data-l="${p('Tips')}">${money(y.tips)}</td><td data-l="${p('Taxes')}">${y.off && !y.tax ? '?*' : (y.tax ? neg(y.tax) : money(0)) + (y.off ? '*' : '')}</td><td data-l="Square">${x.est ? '≈ ' : ''}${x.fee ? neg(x.fee) : money(0)}</td><td data-l="${p('Refunds')}">${x.refunds ? neg(x.refunds) : money(0)}</td><td class="nt" data-l="${p('Net sales')}">${x.est ? '≈ ' : ''}${amt(y.net)}</td><td class="dp" data-l="${p('Total deposit')}">${x.est ? '≈ ' : ''}${amt(x.net)}</td><td data-l="${p('Cash')}">${money(y.cash)}</td></tr>`;
   const add = f => days.reduce((a, v) => a + (f(v) || 0), 0), wk = days.map(([k, x, y]) => line(wd(k), x, y, k === day ? 'on' : '')).join('') +
     line(p('Total'), {cards: add(v => v[1].cards), fee: add(v => v[1].fee), refunds: add(v => v[1].refunds), net: add(v => v[1].net), est: add(v => v[1].est)}, {tips: add(v => v[2].tips), tax: add(v => v[2].tax), off: add(v => v[2].off), net: add(v => v[2].net), cash: add(v => v[2].cash)}, 'sum');
   return `<div class="panel dep">${top}<div class="depg">
@@ -3058,7 +3075,7 @@ function onOrders() {
   }
   primed = true;
   // ring on every staff screen for every new order (online, register or call-in); customer pages stay quiet
-  if (newWeb && S.view !== 'order') { if (ring) chime(); toast(p(newWeb.source === 'online' ? 'New online order #' : 'New order #') + newWeb.num + (newWeb.name ? ' · ' + newWeb.name : '')); }
+  if (newWeb && S.view !== 'order' && !SALES_APP) { if (ring) chime(); toast(p(newWeb.source === 'online' ? 'New online order #' : 'New order #') + newWeb.num + (newWeb.name ? ' · ' + newWeb.name : '')); }
   const open = orders.filter(o => (o.status === 'new' || o.status === 'cooking') && toCook(o)).length;
   $('#bdg').hidden = !open; $('#bdg').textContent = open;
   if (S.view === 'orders') renderBoard();
@@ -3385,7 +3402,7 @@ function render() {
 }
 function route() {
   const h = location.hash.slice(1);
-  const prev = S.view, next = VIEWS.includes(h) ? h : 'register';
+  const prev = S.view, next = SALES_APP ? 'sales' : VIEWS.includes(h) ? h : 'register';
   // the phone screen keeps its own ticket, so a half-rung register order is still there when you come back
   if (prev !== next && (prev === 'phone' || next === 'phone')) {
     if (prev === 'phone') { S.phCart = S.cart; S.phDisc = S.disc; S.cart = S.regCart || []; S.disc = S.regDisc || []; S.red = S.regRed || []; }
@@ -3396,6 +3413,9 @@ function route() {
   window.scrollTo(0, 0);
 }
 window.addEventListener('hashchange', route);
+// the phone app is left open for days: when it comes back, move on to the new day and ask Square again
+if (SALES_APP) { let last = today(); const back = () => { if (document.hidden) return; const t = today(); if (S.salesDay === last && last !== t) S.salesDay = t; last = t; if (!document.querySelector('dialog[open]') && document.activeElement !== $('#sDay')) renderSales(); };
+  for (const ev of ['visibilitychange', 'pageshow']) (ev === 'visibilitychange' ? document : window).addEventListener(ev, back); setInterval(back, 90e3); }
 
 /* ---------- events ---------- */
 document.addEventListener('click', e => {

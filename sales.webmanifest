@@ -1,0 +1,23 @@
+{
+  "id": "./sales.html",
+  "name": "Sabor Latino Sales",
+  "short_name": "Sabor Sales",
+  "start_url": "./sales.html",
+  "scope": "./sales.html",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#14181d",
+  "theme_color": "#14181d",
+  "icons": [
+    {
+      "src": "img/sales-icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "img/sales-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

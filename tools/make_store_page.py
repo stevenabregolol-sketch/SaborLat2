@@ -11,10 +11,30 @@ for f in ('menu.js', 'es.js', 'square-config.js'):   # square-config.js holds th
 blank, n = re.subn(r"const VER = '\w+'", "const VER = '0'", s); assert n == 1
 s = blank.replace("const VER = '0'", "const VER = '" + hashlib.sha1(blank.encode()).hexdigest()[:8] + "'")
 open(sys.argv[1], 'w').write(s)
+# sales.html: the same file with only the Sales screen, laid out for a phone (still behind the staff sign-in)
+def sales(x):
+    def r(a, b):
+        nonlocal x
+        assert x.count(a) == 1, (x.count(a), a[:80]); x = x.replace(a, b)
+    r('const SALES_APP = false;', 'const SALES_APP = true;')
+    r('<meta charset="utf-8">\n', '<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n<meta name="theme-color" content="#14181d">\n<meta name="apple-mobile-web-app-capable" content="yes">\n<meta name="apple-mobile-web-app-title" content="Sabor Sales">\n<meta name="apple-mobile-web-app-status-bar-style" content="black">\n')
+    r('<title>Sabor Latino POS</title>', '<title>Sabor Latino Sales</title>')
+    r('href="pos.webmanifest"', 'href="sales.webmanifest"')
+    r('href="img/apple-touch-icon.png"', 'href="img/sales-icon-180.png"')
+    r('href="img/favicon.png"', 'href="img/sales-icon-192.png"')
+    x = re.sub(r'<meta name="claude:search"[^>]*>\n', '', x, count=1)
+    r('<a class="brand" href="#register">', '<a class="brand" href="#sales">')
+    r('<span data-p="Point of sale">Point of sale</span>', '<span data-p="Sales">Sales</span>')
+    # no menu tabs, no full screen button, and no Print (it would print a ticket in the restaurant)
+    r('</style>\n\n<header', """body{background:#14181d}#nav,#fsBtn,#rcPrint,#v-sales [data-act=sprint]{display:none!important}
+.top{flex-wrap:nowrap}#v-sales{padding-bottom:calc(28px + env(safe-area-inset-bottom,0px))}
+</style>\n\n<header""")
+    return x
+open(os.path.join(os.path.dirname(os.path.abspath(sys.argv[2])), 'sales.html'), 'w').write(sales(s))
 def R(a, b):
     global s
     assert s.count(a) == 1, (s.count(a), a[:80]); s = s.replace(a, b)
-R("  const prev = S.view, next = VIEWS.includes(h) ? h : 'register';", "  const prev = S.view, next = 'order'; // public store page: only the store")
+R("  const prev = S.view, next = SALES_APP ? 'sales' : VIEWS.includes(h) ? h : 'register';", "  const prev = S.view, next = 'order'; // public store page: only the store")
 R('    <a href="#register">Staff</a>\n', '')
 # on its own web address the store is just "/", so it cannot tell by the file name: it is never a staff screen
 R("const staffView = () => !/order(\\.html)?$/.test(location.pathname) && (location.hash.slice(1) || 'register') !== 'order';", "const staffView = () => false;")
