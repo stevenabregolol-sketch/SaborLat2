@@ -29,6 +29,23 @@ def sales(x):
     r('</style>\n\n<header', """body{background:#14181d}#nav,#fsBtn,#rcPrint,#v-sales [data-act=sprint]{display:none!important}
 .top{flex-wrap:nowrap}#v-sales{padding-bottom:calc(28px + env(safe-area-inset-bottom,0px))}
 </style>\n\n<header""")
+    # installing: Samsung Internet needs a service worker; the bar shows only when the phone says it can install
+    r('<section id="v-sales"', """<div id="inst" hidden><button id="instGo">Install app / Instalar app</button><button id="instX" aria-label="Close / Cerrar">×</button></div>
+<script>
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sales-sw.js', {scope: './sales.html'}).catch(() => {});
+(() => {
+  let ask = null; const bar = document.getElementById('inst');
+  addEventListener('beforeinstallprompt', e => { e.preventDefault(); ask = e; bar.hidden = false; });
+  addEventListener('appinstalled', () => { bar.hidden = true; });
+  document.getElementById('instGo').onclick = async () => { if (!ask) return; ask.prompt(); await ask.userChoice; ask = null; bar.hidden = true; };
+  document.getElementById('instX').onclick = () => { bar.hidden = true; };
+})();
+</script>
+<section id="v-sales\"""")
+    r('</style>\n\n<header', """#inst{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:60;display:flex;gap:8px;max-width:460px;margin:auto}
+#instGo{flex:1;min-height:54px;border-radius:12px;background:#fec00f;color:#14181d;font-weight:900;font-size:18px;text-align:center;box-shadow:0 6px 20px rgba(0,0,0,.5)}
+#instX{width:54px;border-radius:12px;background:#2c353f;color:#fff;font-size:26px;text-align:center}
+</style>\n\n<header""")
     return x
 open(os.path.join(os.path.dirname(os.path.abspath(sys.argv[2])), 'sales.html'), 'w').write(sales(s))
 def R(a, b):
