@@ -1087,6 +1087,42 @@ body.edcall #edHead{display:block}
 body.edcall #edHead .f{width:100%}
 .ktk li .kadd{display:table;background:var(--sun);color:#14181d;border-radius:4px;padding:2px 8px;margin-top:4px;font:800 18px/1.25 "Barlow Condensed",system-ui,sans-serif;text-transform:uppercase}
 #holdDlg .btn{min-height:58px;font-size:19px}
+/* kitchen: everything around the orders is slim, so the order boxes get the screen */
+.ksr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+body.pos[data-view=kitchen] .top{padding-top:calc(2px + env(safe-area-inset-top,0px));padding-bottom:0;gap:0 14px}
+body.pos[data-view=kitchen] .brand,body.pos[data-view=kitchen] .sync{padding-bottom:0}
+body.pos[data-view=kitchen] .brand img{width:34px;height:34px}
+body.pos[data-view=kitchen] .brand b{font-size:19px}body.pos[data-view=kitchen] .brand small{font-size:11.5px;margin-top:1px}
+body.pos[data-view=kitchen] .top .ut{min-height:44px}
+body.pos[data-view=kitchen] .fsb{width:44px;height:40px}
+body[data-view=kitchen] .pad#v-kitchen{padding:8px max(14px,env(safe-area-inset-right)) 6px max(14px,env(safe-area-inset-left))}
+body.pos[data-view=kitchen] .top{padding-left:max(14px,env(safe-area-inset-left));padding-right:max(14px,env(safe-area-inset-right))}
+/* ready orders: one line, newest first, swipe for the rest */
+#v-kitchen .krb{display:flex;gap:6px;flex:1;min-width:0;overflow-x:auto;scrollbar-width:none}#v-kitchen .krb::-webkit-scrollbar{display:none}#v-kitchen .krb button{flex:none;white-space:nowrap}
+#v-kitchen .krail>b{flex:none}#v-kitchen .kclr{flex:none}
+@media(max-width:700px){#v-kitchen .khead .krail{order:5;flex:1 1 100%;border:0;padding:0}}
+#v-kitchen .kd{display:flex;flex-direction:column;gap:8px;min-height:calc(100vh - var(--hh,48px) - 14px);min-height:calc(100dvh - var(--hh,48px) - 14px)}
+#v-kitchen .khead{gap:6px 12px}
+#v-kitchen .know{font-size:30px}
+#v-kitchen .kcount{gap:6px}#v-kitchen .kcount span{font-size:16px;padding:7px 10px}#v-kitchen .kcount b{font-size:18px}
+#v-kitchen .kbtn{min-height:40px;padding:0 12px;font-size:16px}
+#v-kitchen .krail{flex:1 1 320px;flex-wrap:nowrap;align-items:center;min-height:40px;padding:0 0 0 12px;gap:6px;background:none;border-left:2px solid #2c353f;border-radius:0}
+#v-kitchen .krail button{min-height:40px;padding:0 12px}
+#v-kitchen .klegend{font-size:13px;gap:4px 12px}#v-kitchen .klegend i{width:11px;height:11px;vertical-align:-1px}
+#v-kitchen .kgrid{flex:1 0 auto;gap:10px;align-content:start}
+/* all the orders fit in one row: the boxes run the full height of the screen */
+#v-kitchen .kgrid.one{grid-template-rows:minmax(0,1fr);align-content:stretch;align-items:stretch}
+#v-kitchen .ktk .kn1{font-size:27px}
+#v-kitchen .ktk li .kn{font-size:26px}
+#v-kitchen .ktk li .ch.kpk{font-size:24px}
+#v-kitchen .ktk li .ch.kside{font-size:21px;padding-left:15px}
+#v-kitchen .ktk li .ch.no,#v-kitchen .ktk li .ch.extra,#v-kitchen .ktk li .ch.lite,#v-kitchen .ktk li .ch.side,#v-kitchen .ktk li .ch.only,#v-kitchen .ktk li .ch.plain{font-size:20px}
+/* drinks: on the ticket, but small */
+#v-kitchen .ktk li .ch.kdk{font-size:16px;line-height:1.25;color:#4a5663;margin-top:3px}
+#v-kitchen .ktk li.kdrink{padding-top:5px;padding-bottom:5px;align-items:start}
+#v-kitchen .ktk li.kdrink .q{font-size:17px;padding:3px 0;width:26px;justify-self:center;background:#5b6672}
+#v-kitchen .ktk li.kdrink .kn{font-size:17px;line-height:1.35;font-weight:700;color:#3c4650}
+#v-kitchen .ktk li.kdrink .kadd{font-size:15px}
 /* kitchen: clear / undo on the ready rail */
 .krail .kclr{margin-left:auto;display:flex;gap:8px}
 .krail .kclr button{background:#3a4552;font-size:17px}
@@ -1187,11 +1223,10 @@ body.edcall #edHead .f{width:100%}
 <!-- KITCHEN -->
 <section id="v-kitchen" class="pad" hidden>
   <div class="kd">
-    <div class="khead"><h1 data-p="Kitchen">Kitchen</h1><span class="know" id="kNow"></span><div class="kcount" id="kCount"></div><span class="sp"></span>
-      <div class="klegend"><span><i class="k-dd"></i>DoorDash</span><span><i class="k-go"></i><span data-p="To go">To go</span></span><span><i class="k-here"></i><span data-p="For here">For here</span></span><span class="kl2"><i class="ty"></i><span data-p="Over 10 min">Over 10 min</span></span><span><i class="tr"></i><span data-p="Over 15 min">Over 15 min</span></span></div>
-      <button class="kbtn" data-act="sndpick" id="sndBtn2">Order sound</button><button class="kbtn" data-act="kfull" id="kFull" data-p="Full screen">Full screen</button></div>
-    <div class="krail" id="kRail"></div>
+    <div class="khead"><h1 class="ksr" data-p="Kitchen">Kitchen</h1><span class="know" id="kNow"></span><div class="kcount" id="kCount"></div><div class="krail" id="kRail"></div>
+      <button class="kbtn" data-act="sndpick" id="sndBtn2">Order sound</button></div>
     <div class="kgrid" id="kGrid"></div>
+    <div class="klegend"><span><i class="k-dd"></i>DoorDash</span><span><i class="k-go"></i><span data-p="To go">To go</span></span><span><i class="k-here"></i><span data-p="For here">For here</span></span><span class="kl2"><i class="ty"></i><span data-p="Over 10 min">Over 10 min</span></span><span><i class="tr"></i><span data-p="Over 15 min">Over 15 min</span></span></div>
   </div>
 </section>
 
@@ -2309,7 +2344,7 @@ let P = null;
       checks by itself every minute, so a charged card always ends up in the kitchen. */
 // sales.html (made by tools/make_store_page.py) is this same file with this switch on: the phone app that only has Sales
 const SALES_APP = false;
-const VER = '11b79698';   // stamped by tools/make_store_page.py
+const VER = '8b3b76a0';   // stamped by tools/make_store_page.py
 const SQ = {
   mine: new Set(),   // orders sent from this screen: they beep once, when the "sent to the kitchen" pop-up shows
   KEY: 'sabor-sq-pending', busy: false, timer: 0,
@@ -3224,6 +3259,7 @@ function renderSnd() {
     <button class="play" data-act="sndplay" data-s="${x.id}" aria-label="${esc(p('Play') + ' ' + x[L][0])}">▶ ${p('Play')}</button>
     <button class="use" data-act="sndset" data-s="${x.id}" aria-pressed="${x.id === cur}">${x.id === cur ? '✓ ' + p('In use') : p('Use')}</button></div>`).join('');
   ['#sndBtn1', '#sndBtn2'].forEach(k => { const b = $(k); if (b) b.textContent = sndLabel(); });
+  const kb = $('#sndBtn2'); if (kb) { kb.setAttribute('aria-label', sndLabel()); kb.title = sndLabel(); kb.textContent = '♪ ' + sndLabel().split(': ')[1]; }
 }
 function onOrders() {
   let newWeb = null, ring = false;
@@ -3278,7 +3314,7 @@ function kLeft(due) {
 setInterval(() => document.querySelectorAll('.kdue').forEach(el => { const [c, t] = kLeft(Number(el.dataset.due)), b = el.lastElementChild; if (b.textContent !== t) b.textContent = t; if (el.className !== ('kdue ' + c)) el.className = 'kdue ' + c; }), 5000);
 const kName = l => M.items[l.id] && !l.custom ? iName(M.items[l.id], 'pos') : l.name;
 const kType = o => isDD(o) ? 'DOORDASH' : o.source === 'online' ? 'PICKUP' : o.callin ? 'PICKUP' : o.type === 'For here' ? 'FOR HERE' : o.type === 'To go' ? 'TO GO' : '';
-// The kitchen makes the food: drinks stay off its screen, and every combo names the side that goes with it.
+// Drinks show small on the ticket, after the food. An order with only drinks stays off the kitchen screen. Every combo names its side.
 const DRINK_OPT = new Set(['sd', 'sd16', 'sdp', 'kidd', 'glc'].flatMap(g => M.groups[g].opts.map(x => x[0].toLowerCase())));
 const DRINK_RX = /horchata|cebada|\bcoke\b|coca|sprite|dr\.? ?pepper|lemonade|powerade|jarritos|mundet|fanta|sangria|soft ?drink|glass drink|kolashampan|water bottle|coffee|hot chocolate|milkshake|monster|orange juice|coconut milk|juice box/i;
 const kNorm = n => String(n || '').toLowerCase().normalize('NFD').replace(/\(.*?\)|[^a-z(]/g, '').replace('omellete', 'omelette');
@@ -3297,21 +3333,24 @@ function kTicket(o) {
   const ms = kAge(o), src = isDD(o) ? '' : o.source === 'online' ? 'ONLINE' : o.callin ? 'PHONE' : 'IN STORE';
   const when = o.pickup && o.pickup !== 'ASAP' && !kDue(o) ? o.pickup : '';
   const nth = {};
-  const items = o.lines.map(l => {
-    if (l.gift || isDrink(l) || (o.addOnly && !l.added)) return '';
+  const items = [...o.lines.filter(l => !isDrink(l)), ...o.lines.filter(isDrink)].map(l => {
+    if (l.gift || (o.addOnly && !l.added)) return '';
+    const dk = isDrink(l);
     // crossed-off marks follow the food, not its place on the ticket, so editing the order does not move them
     let k = o.id + ':' + lineSig(l) + '|' + l.name + 'x' + l.qty; nth[k] = (nth[k] || 0) + 1; k += '#' + nth[k];
     const x = S.kx.has(k), tag = !l.added ? '' : `<span class="kadd">${p(l.chg ? 'Changed' : 'Added')}${!o.addOnly && l.added < l.qty ? ' +' + l.added : ''}</span>`;
     if (o.addOnly) l = {...l, qty: l.added};
-    const side = kSide(l), picks = l.mods.filter(m => !m.fee && !drinkMod(m.name) && !/^onion rings instead/i.test(m.name)).map(m => {
+    const side = kSide(l), picks = l.mods.filter(m => !m.fee && !/^onion rings instead/i.test(m.name)).map(m => {
       const [, c, n] = m.name.match(/^(?:(\d+)× )?(.*)$/), t = modName(n, 'pos'), k2 = kMod(n) || kMod(t);
+      if (!k2 && (dk || drinkMod(m.name))) return {dk: 1, t: ((c || 1) * l.qty > 1 ? (c || 1) * l.qty + '× ' : '') + t};
       return kCounts(n) && !k2 ? {n: Number(c || 1) * l.qty, t} : {t: (c ? c + '× ' : '') + t, k: k2};
     });
     const mods = (l.qty > 1 && picks.some(x => x.n) ? `<span class="ktot">${p('Total to make')}</span>` : '')
-      + picks.map(x => x.n ? `<span class="ch kpk"><b>${x.n}×</b>${esc(x.t)}</span>` : `<span class="ch ${x.k}">${esc(x.t)}</span>`).join('')
+      + picks.filter(x => !x.dk).map(x => x.n ? `<span class="ch kpk"><b>${x.n}×</b>${esc(x.t)}</span>` : `<span class="ch ${x.k}">${esc(x.t)}</span>`).join('')
       + ingText(l).map(n => `<span class="ch ${kMod(n)}">${esc(n)}</span>`).join('')
-      + (side ? `<span class="ch kside">${l.qty > 1 ? l.qty + '× ' : ''}${esc(side === 'Onion rings' && SL === 'es' ? 'Aros de cebolla' : modName(side, 'pos'))}</span>` : '');
-    return `<li class="${x ? 'kdone' : ''}" data-act="kx" data-k="${esc(k)}" role="button" tabindex="0" aria-pressed="${x}"><b class="q">${l.qty}</b><div><span class="kn">${esc(kName(l))}</span>${tag}${mods}${l.note ? `<span class="kno">${esc(l.note)}</span>` : ''}</div></li>`;
+      + (side ? `<span class="ch kside">${l.qty > 1 ? l.qty + '× ' : ''}${esc(side === 'Onion rings' && SL === 'es' ? 'Aros de cebolla' : modName(side, 'pos'))}</span>` : '')
+      + picks.filter(x => x.dk).map(x => `<span class="ch kdk">${esc(x.t)}</span>`).join('');
+    return `<li class="${x ? 'kdone' : ''}${dk ? ' kdrink' : ''}" data-act="kx" data-k="${esc(k)}" role="button" tabindex="0" aria-pressed="${x}"><b class="q">${l.qty}</b><div><span class="kn">${esc(kName(l))}</span>${tag}${mods}${l.note ? `<span class="kno">${esc(l.note)}</span>` : ''}</div></li>`;
   }).join('');
   const go = o.status === 'new' ? `<button class="kgo" data-act="kgo" data-id="${esc(o.id)}" data-s="cooking">${p('START')}</button>`
     : `<button class="kgo bump" data-act="kgo" data-id="${esc(o.id)}" data-s="ready">${p('BUMP · READY')}</button>`;
@@ -3333,15 +3372,18 @@ function renderKitchen() {
   const line = orders.filter(o => (o.status === 'new' || o.status === 'cooking') && kFood(o)).sort((a, b) => kFrom(a) - kFrom(b));
   const cut = kClearCut();
   const allReady = orders.filter(o => o.status === 'ready' && kFood(o));
-  const ready = allReady.filter(o => (o.at_ready || o.at) > cut).sort((a, b) => (a.at_ready || a.at) - (b.at_ready || b.at));
+  const ready = allReady.filter(o => (o.at_ready || o.at) > cut).sort((a, b) => (b.at_ready || b.at) - (a.at_ready || a.at));
   const undoable = (cfg.kClearHist || []).length && (cfg.kClearAt || 0) > kSeven();
   const nNew = line.filter(o => o.status === 'new').length;
   $('#kCount').innerHTML = `<span><b>${line.length}</b>${p('on the line')}</span>` + (nNew ? `<span class="nnew"><b>${nNew}</b>${p('new')}</span>` : '');
-  $('#kRail').innerHTML = `<b>${p('Ready for pickup')}</b>` + (ready.length ? ready.map(o => `<button class="k-${kKind(o)}" data-act="krecall" data-id="${esc(o.id)}" title="${p('Tap one to bring it back')}">#${o.num}${o.name ? `<small>${esc(o.name)}</small>` : ''}</button>`).join('') + `<span class="mut">${p('Tap one to bring it back')}</span>` : `<span class="mut">${p('Nothing ready yet')}</span>`)
+  $('#kRail').innerHTML = `<b>${p('Ready for pickup')}</b>` + (ready.length ? '<span class="krb">' + ready.map(o => `<button class="k-${kKind(o)}" data-act="krecall" data-id="${esc(o.id)}" title="${p('Tap one to bring it back')}">#${o.num}${o.name ? `<small>${esc(o.name)}</small>` : ''}</button>`).join('') + '</span>' : `<span class="mut">${p('Nothing ready yet')}</span>`)
     + `<span class="kclr">${undoable ? `<button class="kun" data-act="kundo">↶ ${p('Undo clear')}</button>` : ''}${ready.length ? `<button data-act="kclear">${p('Clear')}</button>` : ''}</span>`;
   $('#kGrid').innerHTML = line.map(kTicket).join('') || `<div class="kempty"><img src="img/mascot.webp" alt=""><div><b>${p('No orders on the line')}</b>${p('New orders from the register, the phone and the online store show up here with a chime.')}</div></div>`;
-  $('#kFull').textContent = p(fsEl() ? 'Exit full screen' : 'Full screen'); $('#kFull').hidden = !FS_OK;
+  kFit();
 }
+// orders that all fit in one row get boxes as tall as the screen
+function kFit() { const g = $('#kGrid'), n = g.querySelectorAll('.ktk').length; g.classList.toggle('one', n > 0 && n <= getComputedStyle(g).gridTemplateColumns.split(' ').length); }
+addEventListener('resize', () => { if (S.view === 'kitchen') kFit(); });
 // timers tick every second without redrawing the tickets
 setInterval(() => {
   if (S.view !== 'kitchen') return;
