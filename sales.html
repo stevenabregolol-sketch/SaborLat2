@@ -131,7 +131,7 @@ body.pos .adj{font-family:"Barlow Condensed",system-ui,sans-serif;font-size:18px
 .adjg{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .adjg button{min-height:72px;padding:10px 14px;border:2px solid #c9d2e0;border-radius:12px;background:#fff;color:var(--ink);font:800 18px/1.15 inherit;font-family:inherit;text-align:left;display:flex;flex-direction:column;justify-content:center;gap:4px}
 .adjg button small{font-size:15px;font-weight:700;color:#1b7f3b}.adjg button.on{border-color:#1b7f3b;background:#e5f6ec}.adjg.mid button{align-items:center;text-align:center;font-size:24px}
-body.pos .ktk .ch.kside{font-size:21px !important;font-weight:800;color:#14181d;line-height:1.25}
+body.pos .ktk .ch.kside{color:#14181d;line-height:1.25}
 #sales .sh{padding-top:14px}
 .sday{display:flex;gap:18px;align-items:flex-end;flex:none}.sday>div{flex:0 0 176px;width:176px;min-width:0}
 /* iPad draws the date box at its own width unless told otherwise, and it slid under the button */
@@ -1118,11 +1118,12 @@ body.pos[data-view=kitchen] .top{padding-left:max(14px,env(safe-area-inset-left)
 #v-kitchen .kgrid.one{grid-template-rows:minmax(0,1fr);align-content:stretch;align-items:stretch}
 #v-kitchen .ktk .kn1{font-size:27px}
 #v-kitchen .ktk li .kn{font-size:26px}
-#v-kitchen .ktk li .ch.kpk{font-size:24px}
-#v-kitchen .ktk li .ch.kside{font-size:21px;padding-left:15px}
-#v-kitchen .ktk li .ch.no,#v-kitchen .ktk li .ch.extra,#v-kitchen .ktk li .ch.lite,#v-kitchen .ktk li .ch.side,#v-kitchen .ktk li .ch.only,#v-kitchen .ktk li .ch.plain{font-size:20px}
+/* everything listed under an item (flavors, eggs, sides) is small; the item name stays big */
+#v-kitchen .ktk li .ch{font-size:16px;line-height:1.25}#v-kitchen .ktk li .ch:not([class*=" "]),#v-kitchen .ktk li .ch[class="ch "]{color:#14181d}
+#v-kitchen .ktk li .ch.kpk{font-size:16px;margin-top:1px;gap:5px}
+#v-kitchen .ktk li .ch.no,#v-kitchen .ktk li .ch.extra,#v-kitchen .ktk li .ch.lite,#v-kitchen .ktk li .ch.side,#v-kitchen .ktk li .ch.only,#v-kitchen .ktk li .ch.plain{font-size:17px}
 /* drinks: on the ticket, but small */
-#v-kitchen .ktk li .ch.kdk{font-size:16px;line-height:1.25;color:#4a5663;margin-top:3px}
+#v-kitchen .ktk li .ch.kdk{font-size:14px;line-height:1.25;color:#4a5663;margin-top:3px}
 #v-kitchen .ktk li.kdrink{padding-top:5px;padding-bottom:5px;align-items:start}
 #v-kitchen .ktk li.kdrink .q{font-size:17px;padding:3px 0;width:26px;justify-self:center;background:#5b6672}
 #v-kitchen .ktk li.kdrink .kn{font-size:17px;line-height:1.35;font-weight:700;color:#3c4650}
@@ -2364,7 +2365,7 @@ let P = null;
       checks by itself every minute, so a charged card always ends up in the kitchen. */
 // sales.html (made by tools/make_store_page.py) is this same file with this switch on: the phone app that only has Sales
 const SALES_APP = true;
-const VER = '8b3b76a0';   // stamped by tools/make_store_page.py
+const VER = '5f3e6a88';   // stamped by tools/make_store_page.py
 const SQ = {
   mine: new Set(),   // orders sent from this screen: they beep once, when the "sent to the kitchen" pop-up shows
   KEY: 'sabor-sq-pending', busy: false, timer: 0,
