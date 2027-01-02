@@ -26,7 +26,7 @@
     f1:   { label: 'Pupusa flavor', n: 1, opts: flav(SPECIAL) },
     f2:   { label: 'Choose your pupusas', n: 2, extra: 450, cap: 40, opts: flav(SPECIAL) },
     f2c:  { label: 'Choose your pupusas', n: 2, extra: 450, cap: 40, opts: flav(0) },
-    f2z:  { label: 'Choose 2 pupusas (any flavor)', n: 2, opts: flav(0) },
+    f2z:  { label: 'Choose your pupusas (any flavor)', n: 2, extra: 450, cap: 40, opts: flav(0) },
     f6:   { label: 'Choose 6 pupusas', n: 6, opts: flav(70) },
     meat: { label: 'Meat', n: 1, opts: [['Chicken', 0], ['Carne asada', 0]] },
     side2:{ label: 'Choose your sides', n: 2, extra: 350, cap: 3, xname: 'Extra side', opts: [['Rice', 0], ['Fries', 0], ['Salad', 0]] },
@@ -84,7 +84,7 @@
     ['Pupusas', [
       ['pupusa', 'Pupusa', 478, 'One handmade pupusa with curtido and salsa. Revuelta $4.78, specialty flavors $5.78.', ['f1']],
       ['pup-meal', 'Pupusa Meal', 1225, '2 revuelta pupusas with curtido and salsa, and a soft drink. Other flavors +$1 each. Add more pupusas for $4.50 each.', ['f2', 'sd']],
-      ['two-horch', '2 Pupusas + Horchata', 1378, 'Two handmade pupusas (any flavor) with curtido and salsa, plus a horchata.', ['f2z']],
+      ['two-horch', '2 Pupusas + Horchata', 1378, 'Two handmade pupusas (any flavor) with curtido and salsa, plus a horchata. Add more pupusas for $4.50 each.', ['f2z']],
       ['country', 'Country Combo', 1578, '2 pupusas (any flavor), 3 plantains, salsa, curtido and a glass-bottle drink. Add more pupusas for $4.50 each.', ['f2c', 'glc']]
     ]],
     ['Pupusa Bundles', [

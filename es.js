@@ -2,7 +2,7 @@
 window.MENU_ES = {
   sections: {'Pupusas': 'Pupusas', 'Breakfast': 'Desayunos', 'Breakfast Combos': 'Combos de Desayuno', 'Burgers & More': 'Hamburguesas y Más', 'Lunch Combos': 'Combos de Almuerzo', 'Plates & Soup': 'Platos y Sopa', 'Sides & Sweets': 'Acompañantes y Postres', 'Desserts': 'Postres', 'Extras': 'Extras', 'Drinks': 'Bebidas', 'Kids Menu': 'Menú para Niños',
     'Pupusa Bundles': 'Paquetes de Pupusas', 'Breakfast Platters': 'Platos de Desayuno', 'Burgers & Entrees': 'Hamburguesas y Más', 'Plates': 'Platos', 'Soup': 'Sopa', 'Sides': 'Acompañantes', 'Extras': 'Extras', 'Sweets': 'Postres', 'Snacks': 'Snacks'},
-  groups: {f1: 'Sabor de pupusa', f2: 'Elige tus pupusas', f2c: 'Elige tus pupusas', f2z: 'Elige 2 pupusas (cualquier sabor)', f6: 'Elige 6 pupusas', meat: 'Carne', side2: 'Elige tus acompañantes', ssal: 'Salsa', cook: 'Sabor de galleta',
+  groups: {f1: 'Sabor de pupusa', f2: 'Elige tus pupusas', f2c: 'Elige tus pupusas', f2z: 'Elige tus pupusas (cualquier sabor)', f6: 'Elige 6 pupusas', meat: 'Carne', side2: 'Elige tus acompañantes', ssal: 'Salsa', cook: 'Sabor de galleta',
     sd: 'Refresco', sdp: 'Refresco', kidd: 'Bebida para niños', sd16: 'Bebida (16 oz)', glc: 'Bebida', rgf: 'Mejora tu acompañante', rgh: 'Mejora tu acompañante', rgp: 'Mejora tu acompañante', gls: 'Sabor de soda', coco: 'Sabor del agua de coco', eggs: 'Huevos', caf: 'Cambios'},
   opts: {'Banana milkshake instead': 'Cambiar por malteada de guineo', 'Strawberry milkshake instead': 'Cambiar por malteada de fresa', 'Coconut milk instead': 'Cambiar por leche de coco', 'Mango coconut milk instead': 'Cambiar por leche de coco con mango', 'Strawberry coconut milk instead': 'Cambiar por leche de coco con fresa', 'Onion rings instead of fries': 'Aros de cebolla en vez de papas', 'Onion rings instead of hash brown': 'Aros de cebolla en vez de hash brown', 'Onion rings instead of plantains': 'Aros de cebolla en vez de plátanos',
     'EXTRA Bacon': 'EXTRA Tocino', 'EXTRA Patty': 'EXTRA Carne', 'EXTRA Smashed patty': 'EXTRA Carne smash', 'Hi-C juice box': 'Jugo Hi-C en cajita', 'Orange juice': 'Jugo de naranja', 'Extra pupusa': 'Pupusa extra', 'Extra side': 'Acompañante extra', 'Salsa on the side': 'Salsa aparte', 'Revuelta / Mix': 'Revuelta / Mixta', 'Beans + Cheese': 'Frijol con Queso', 'Cheese': 'Queso', 'Loroco': 'Loroco', 'Ayote': 'Ayote', 'Jalapeños': 'Jalapeño', 'Chicken Revuelta': 'Revuelta de Pollo', 'Chicken': 'Pollo', 'Pork + Cheese': 'Chicharrón con Queso',
@@ -42,7 +42,7 @@ window.MENU_ES = {
     'plantain-pl': ['Plato de Plátanos', '6 plátanos, frijoles pintos, crema.'],
     'pupusa': ['Pupusa', 'Una pupusa hecha a mano con curtido y salsa. Revuelta $4.78, sabores especiales $5.78.'],
     'pup-meal': ['Comida de Pupusas', '2 pupusas revueltas con curtido y salsa, y un refresco. Otros sabores +$1 c/u. Agrega más pupusas por $4.50 c/u.'],
-    'two-horch': ['2 Pupusas + Horchata', 'Dos pupusas hechas a mano (cualquier sabor) con curtido y salsa, y una horchata.'],
+    'two-horch': ['2 Pupusas + Horchata', 'Dos pupusas hechas a mano (cualquier sabor) con curtido y salsa, y una horchata. Agrega más pupusas por $4.50 cada una.'],
     'country': ['Country Combo', '2 pupusas (cualquier sabor), 3 plátanos, salsa, curtido y una bebida de vidrio. Agrega más pupusas por $4.50 c/u.'],
     'half-doz': ['Media Docena de Pupusas', 'Seis pupusas hechas a mano con más curtido y salsa. Combina tus sabores.'],
     'half-plant': ['Media Docena + Plátanos', 'Seis pupusas con más curtido y salsa, y una orden de plátanos fritos.'],
