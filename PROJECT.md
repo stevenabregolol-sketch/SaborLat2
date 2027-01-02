@@ -103,7 +103,7 @@ DoorDash status and due time: the server copies Square's due time to `order.due`
 - Kitchen screen: time of day next to the title (`kNow`), and each ticket shows the time it was ordered. The running clock on the ticket is still the wait.
 
 ## Dec 30, 2026: extras, shakes, onion rings, register-only sides
-- Combo drinks (`sd`, `sd16`, `glc`): banana or strawberry milkshake for +$3.50. New choices go at the END of a list, since saved tickets keep choices by position.
+- Combo drinks (`sd`, `sd16`, `glc`): banana or strawberry milkshake for +$3.50. Coconut milk (coconut, mango or strawberry) for +$4.00 since Jan 1, 2027; that menu's payment server is BUILD = '9c1aa14f'. New choices go at the END of a list, since saved tickets keep choices by position.
 - Combos have an optional onion ring swap for their side, +$2 (`rgf` fries, `rgh` hash brown, `rgp` plantains).
 - Ingredients tab: Extra on Bacon is +$2.75, on a patty +$2, on the Jalapeño Smashed patty +$5 (`extraOf` in menu.js). Other extras are free. They become priced `mods` named "EXTRA ...".
 - **Extras** is its own section on the register and tab on the website (bacon, rice, rice + beans, 2 eggs, avocado, queso fresco, sour cream, tortilla, lime). Stev's rule: only extras with a photo go in it (so no patties until there are patty photos). Prices: the Square price plus $0.25, rounded up so the price with tax ends in 0 or 5; bacon is $2.75 flat, as asked. `posOnly: true` on an item still hides it online (nothing uses it now).

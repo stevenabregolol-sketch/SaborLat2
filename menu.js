@@ -16,6 +16,9 @@
   // Milkshake as the drink of any combo. Kept at the end of each list so saved tickets keep their choices.
   const SHAKE_UP = 350;
   const shakes = [['Banana milkshake instead', SHAKE_UP], ['Strawberry milkshake instead', SHAKE_UP]];
+  // Coconut milk as the drink of any combo, in its three flavors. Also at the end of each list.
+  const COCO_UP = 400;
+  const cocos = [['Coconut milk instead', COCO_UP], ['Mango coconut milk instead', COCO_UP], ['Strawberry coconut milk instead', COCO_UP]];
 
   // extra = price of each pick past n (these groups have no fixed limit, only a sanity cap)
   // Modifier groups. n = how many picks the guest must make (counts can repeat).
@@ -30,15 +33,15 @@
     ssal: { label: 'Salsa', n: 0, max: 1, opts: [['Salsa on the side', 0]] },   // only when they ask for it
     cook: { label: 'Cookie flavor', n: 1, opts: [['Red Velvet', 0], ['Triple Chocolate', 0], ['Peanut', 0], ['Choco Chip', 0], ['Oatmeal', 0], ['Marshmallow', 0]] },
     // Drinks: same choices and upcharges as the Square menu.
-    sd:   { label: 'Soft drink', n: 1, opts: [...soft, ['Glass Coke instead', GLASS_UP, 'g'], ['Glass Dr Pepper instead', GLASS_UP, 'g'], ...glassPop, ['Glass Fanta instead', GLASS_UP, 'g'], ...shakes] },   // combos
+    sd:   { label: 'Soft drink', n: 1, opts: [...soft, ['Glass Coke instead', GLASS_UP, 'g'], ['Glass Dr Pepper instead', GLASS_UP, 'g'], ...glassPop, ['Glass Fanta instead', GLASS_UP, 'g'], ...shakes, ...cocos] },   // combos
     kidd: { label: 'Kids drink', n: 1, opts: [...soft.slice(0, 6), ['Hi-C juice box', 0], ['Orange juice', 200]] },   // included with every kids meal
     sdp:  { label: 'Soft drink', n: 1, opts: soft },   // a soft drink on its own
-    sd16: { label: 'Drink (16 oz)', n: 1, opts: [['Coke', 0], ['Diet Coke', 0], ['Sprite', 0], ['Blue Powerade', 0], ['Lemonade', 0], ['Dr Pepper', 0], ['Glass Coke instead', GLASS_UP, 'g'], ['Glass Dr Pepper instead', GLASS_UP, 'g'], ['Glass Fanta instead', GLASS_UP, 'g'], ['Horchata instead', 350], ['Cebada instead', 350], ...glassPop, ...shakes] },
+    sd16: { label: 'Drink (16 oz)', n: 1, opts: [['Coke', 0], ['Diet Coke', 0], ['Sprite', 0], ['Blue Powerade', 0], ['Lemonade', 0], ['Dr Pepper', 0], ['Glass Coke instead', GLASS_UP, 'g'], ['Glass Dr Pepper instead', GLASS_UP, 'g'], ['Glass Fanta instead', GLASS_UP, 'g'], ['Horchata instead', 350], ['Cebada instead', 350], ...glassPop, ...shakes, ...cocos] },
     // onion rings in place of the side that comes with a combo
     rgf:  { label: 'Side upgrade', n: 0, max: 1, opts: [['Onion rings instead of fries', 200]] },
     rgh:  { label: 'Side upgrade', n: 0, max: 1, opts: [['Onion rings instead of hash brown', 200]] },
     rgp:  { label: 'Side upgrade', n: 0, max: 1, opts: [['Onion rings instead of plantains', 200]] },
-    glc:  { label: 'Drink', n: 1, opts: [['Glass Coke', 0], ['Glass Dr Pepper', 0], ['Jarritos Mandarin', 0], ['Jarritos Mango', 0], ['Jarritos Pineapple', 0], ['Jarritos Tamarind', 0], ['Jarritos Mexican Cola', 0], ['Mundet Apple', 0], ['Glass Fanta', 0], ['Sangria', 0], ...shakes, ['Horchata instead', 350], ['Cebada instead', 350]] },
+    glc:  { label: 'Drink', n: 1, opts: [['Glass Coke', 0], ['Glass Dr Pepper', 0], ['Jarritos Mandarin', 0], ['Jarritos Mango', 0], ['Jarritos Pineapple', 0], ['Jarritos Tamarind', 0], ['Jarritos Mexican Cola', 0], ['Mundet Apple', 0], ['Glass Fanta', 0], ['Sangria', 0], ...shakes, ['Horchata instead', 350], ['Cebada instead', 350], ...cocos] },
     gls:  { label: 'Soda flavor', n: 1, opts: [['Coke', 0], ['Dr Pepper', 0], ['Jarritos Mango', 0], ['Jarritos Tamarind', 0], ['Sangria', 0], ['Jarritos Pineapple', 0], ['Jarritos Mandarin', 0], ['Jarritos Mexican Cola', 0], ['Mundet Apple', 0], ['Fanta', 0]] },
     coco: { label: 'Coconut milk flavor', n: 0, max: 1, opts: [['Coconut', 0], ['Mango', 0], ['Strawberry', 0]] },
     eggs: { label: 'Eggs', n: 1, opts: [['Fried', 0], ['Scrambled', 0], ['Over easy', 0], ['Over medium', 0], ['Over hard', 0]] },
