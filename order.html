@@ -711,7 +711,7 @@ body.pos #v-sales .kpi b{color:#fff}body.pos #v-sales .kpi span{color:#cdd5de}bo
 #v-sales .bar span,#v-sales .bar b,#v-sales td,#v-sales .rcinfo dd{color:#fff}#v-sales .mut,#v-sales .note,#v-sales th,#v-sales .rcinfo dt{color:#b9c3ce}
 #v-sales .bar i,#v-sales .hrs i{background:#4c8dff}#v-sales .bar i.s{background:var(--sun)}#v-sales .hrs{color:#b9c3ce}
 #v-sales td,#v-sales th,#v-sales .rcinfo dt,#v-sales .rcinfo dd,#v-sales .dept td,#v-sales .dept th{border-color:#2c353f}#v-sales tr[data-act]:hover td{background:#262d35}
-#v-sales .depn{color:#4fdc8c}#v-sales .tot2 .depn{color:#8fd3ff}#v-sales .per{background:#14191f}#v-sales .pern b{color:var(--sun)}#v-sales .pern small{color:#cdd5de}#v-sales .rcinfo .pout{color:#8fd3ff}#v-sales .dept .on td{background:#17382a}#v-sales .rcinfo dd.cut{color:#ff9d94}
+#v-sales .depn{color:#4fdc8c}#v-sales .ddp .depn,#v-sales .ddc,#v-sales .rcinfo .ddr{color:#ff8a80!important;font-weight:900}.ddcut{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px;font-weight:800;font-size:16px}.ddcut button{min-height:44px;min-width:64px;padding:0 14px;border-radius:10px;border:2px solid #4a5663;background:none;color:#fff;font:inherit;cursor:pointer}.ddcut button[aria-pressed=true]{background:#ffce32;border-color:#ffce32;color:#14181d}#v-sales .tot2 .depn{color:#8fd3ff}#v-sales .per{background:#14191f}#v-sales .pern b{color:var(--sun)}#v-sales .pern small{color:#cdd5de}#v-sales .rcinfo .pout{color:#8fd3ff}#v-sales .dept .on td{background:#17382a}#v-sales .rcinfo dd.cut{color:#ff9d94}
 #v-orders{--mut:#aeb8c4;color:#fff}
 body.pos #v-orders .bhead h1{color:#fff}
 #v-orders #doneN{color:#ffb4ac;font-weight:800;font-size:18px}
@@ -1463,7 +1463,7 @@ const PES = {
   'Plays on this screen when a new order comes in. Each screen keeps its own pick, so the kitchen can be loud and the register quiet.': 'Suena en esta pantalla cuando llega una orden nueva. Cada pantalla guarda su propia opción: la cocina puede ser fuerte y la caja suave.',
   'Turn the iPad around. The customer picks a tip and pays on their side.': 'Voltea el iPad. El cliente escoge la propina y paga de su lado.', 'Show customer screen': 'Mostrar pantalla del cliente',
   'Reset': 'Reiniciar', 'No changes. Made the usual way.': 'Sin cambios. Como siempre.', 'In': 'Con', 'Lite': 'Poco', 'Side': 'Aparte', 'Only': 'Solo', 'No': 'Sin',
-  'Kitchen': 'Cocina', 'Phone order': 'Orden por teléfono', 'Mobile': 'Móvil', 'Over 10 min': 'Más de 10 min', 'DoorDash (not in totals)': 'DoorDash (fuera del total)', 'Over 15 min': 'Más de 15 min', 'Test sound': 'Probar sonido', 'Full screen': 'Pantalla completa', 'Exit full screen': 'Salir de pantalla completa',
+  'Kitchen': 'Cocina', 'Phone order': 'Orden por teléfono', 'Mobile': 'Móvil', 'Over 10 min': 'Más de 10 min', 'DoorDash, after its cut': 'DoorDash, sin su comisión', 'From DoorDash, after its cut': 'De DoorDash, sin su comisión', 'DoorDash sales, before tax': 'Ventas de DoorDash, sin impuesto', 'DoorDash takes': 'DoorDash se queda con', 'store and online': 'tienda y en línea', '25% is a guess until you tap your real one.': '25% es un estimado hasta que toques el correcto.', 'DoorDash pays this on its own, so it is not part of the deposits from Square.': 'DoorDash paga esto por su cuenta, así que no va en los depósitos de Square.', 'Over 15 min': 'Más de 15 min', 'Test sound': 'Probar sonido', 'Full screen': 'Pantalla completa', 'Exit full screen': 'Salir de pantalla completa',
   'Due': 'Para las', 'left': 'quedan', 'late': 'tarde', 'NOW': 'YA', 'Square did not take the change for': 'Square no aceptó el cambio de', 'Change it in Square too.': 'Cámbialo también en Square.',
   'Ready for pickup': 'Listas para recoger', 'Tap one to bring it back': 'Toca una para regresarla', 'Nothing ready yet': 'Nada listo todavía', 'on the line': 'en la línea', 'new': 'nuevas', 'START': 'EMPEZAR', 'BUMP · READY': 'LISTO',
   'No orders on the line': 'No hay órdenes en la línea', 'New orders from the register, the phone and the online store show up here with a chime.': 'Las órdenes nuevas de la caja, el teléfono y la tienda en línea aparecen aquí con un timbre.',
@@ -1753,6 +1753,7 @@ async function connect() {
   subscribeDay(today());
   setTimeout(() => archiveOld().catch(() => {}), 8000);
   db.doc('config/main').onSnapshot(s => { if (s.exists) { cfg = {...structuredClone(M.defaults), ...s.data()}; render(); } }, () => {});
+  db.doc('archive/ddcut').onSnapshot(s => { const v = s.exists ? s.data().pct || 0 : 0; if (v !== S.ddPct) { S.ddPct = v; if (S.view === 'sales') renderSales(); } }, () => {});
   db.doc('config/stock').onSnapshot(s => { const v = s.exists ? s.data().left || {} : {}; if (JSON.stringify(v) !== JSON.stringify(stock)) { stock = v; render(); } }, () => {});
 }
 setInterval(() => {
@@ -1813,11 +1814,11 @@ async function exportMonth() {
     const list = (await monthOrders(ym)).filter(o => o.status !== 'paying');
     const q = v => { const t = String(v == null ? '' : v); return /[",\n]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t; };
     const c = v => (v / 100).toFixed(2);
-    const head = ['Date', 'Time', 'Order', 'From', 'Type', 'Name', 'Phone', 'Items', 'Subtotal', 'Tax', 'Tip', 'Total', 'Paid', 'Status', 'Cash amount', 'Card amount', 'Discounts', 'Discount amount', 'Gift certificates sold', 'Gift certificate redeemed', 'Gift certificate balance left'];
+    const head = ['Date', 'Time', 'Order', 'From', 'Type', 'Name', 'Phone', 'Items', 'Subtotal', 'Tax', 'Tip', 'Total', 'Paid', 'Status', 'Cash amount', 'Card amount', 'Discounts', 'Discount amount', 'Gift certificates sold', 'Gift certificate redeemed', 'Gift certificate balance left', 'DoorDash after its cut'];
     const rows = list.map(o => [o.day, tfmt(o.at), o.num, o.source === 'online' ? 'Online' : isDD(o) ? 'DoorDash' : o.callin ? 'Phone' : 'In store', o.type || '', o.name || '', o.phone || '',
       o.lines.map(l => l.qty + ' ' + l.name + (l.mods && l.mods.length ? ' (' + l.mods.map(m => m.name).join(', ') + ')' : '') + (ingText(l).length ? ' [' + ingText(l).join(', ') + ']' : '')).join('; '),
       c(o.sub), c(o.tax), c(o.tip || 0), c(o.total + (o.gift || 0)), (o.cashPart ? 'cash + card' : o.pay === 'gift' ? 'gift certificate' : o.pay === 'free' ? 'no charge' : o.pay) + (o.gift && o.pay !== 'gift' ? ' + gift certificate' : ''), o.status, o.pay === 'cash' ? c(o.total) : o.cashPart ? c(o.cashPart) : '', o.pay === 'card' ? c(o.total - (o.cashPart || 0)) : '',
-      (o.disc || []).map(d => d.name).join('; '), o.disc ? c(-o.disc.reduce((a, d) => a + d.amt, 0)) : '', o.giftSold ? c(o.giftSold) : '', o.gift ? c(o.gift) : '', o.giftLeft ? c(o.giftLeft) : '']);
+      (o.disc || []).map(d => d.name).join('; '), o.disc ? c(-o.disc.reduce((a, d) => a + d.amt, 0)) : '', o.giftSold ? c(o.giftSold) : '', o.gift ? c(o.gift) : '', o.giftLeft ? c(o.giftLeft) : '', isDD(o) && o.status !== 'void' ? c(ddKeep(o)) : '']);
     const csv = '\ufeff' + [head, ...rows].map(r => r.map(q).join(',')).join('\r\n');
     const dl = window.claude && window.claude.use ? await window.claude.use('downloads') : {save: async r => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([r.data], {type: 'text/csv'})); a.download = r.filename; document.body.appendChild(a); a.click(); a.remove(); }};
     await dl.save({filename: `Sabor Latino orders ${ym}.csv`, data: csv});
@@ -2351,7 +2352,7 @@ let P = null;
       checks by itself every minute, so a charged card always ends up in the kitchen. */
 // sales.html (made by tools/make_store_page.py) is this same file with this switch on: the phone app that only has Sales
 const SALES_APP = false;
-const VER = 'ed6d1ea7';   // stamped by tools/make_store_page.py
+const VER = '850703d7';   // stamped by tools/make_store_page.py
 const SQ = {
   mine: new Set(),   // orders sent from this screen: they beep once, when the "sent to the kitchen" pop-up shows
   KEY: 'sabor-sq-pending', busy: false, timer: 0,
@@ -2786,12 +2787,29 @@ function renderBoard() {
 }
 
 /* ---------- sales ---------- */
+/* DoorDash: Square sends the order but not DoorDash's cut, so the cut is a percent of the food, set with the buttons in Sales.
+   S.ddPct is empty until somebody picks one; until then 25% is used and marked ≈. Saved in archive/ddcut, which only staff can read. */
+if (!window.FB_CONFIG) try { S.ddPct = +localStorage.getItem('sabor-ddcut') || 0; } catch (e) {}
+const DD_CUTS = [15, 25, 30], ddPct = () => S.ddPct || 25, ddAbout = () => S.ddPct ? '' : '≈ ';
+const ddKeep = o => o.sub - Math.round(o.sub * ddPct() / 100);
+const ddList = list => list.filter(o => o.pay === 'doordash' && o.status !== 'void' && o.status !== 'paying');
+function ddSetCut(v) {
+  S.ddPct = v; renderSales();
+  if (db) db.doc('archive/ddcut').set({pct: v}).catch(fail); else try { localStorage.setItem('sabor-ddcut', v); } catch (e) {}
+}
+function ddHTML(dds) {
+  const gross = dds.reduce((a, o) => a + o.sub, 0), keep = dds.reduce((a, o) => a + ddKeep(o), 0);
+  return `<div class="panel dep ddp"><h3>DoorDash</h3><div class="depg"><div><div class="depn">${keep ? ddAbout() : ''}${money(keep)}</div><p class="mut">${p('From DoorDash, after its cut')}</p></div>
+    <div><dl class="rcinfo"><dt>${p('DoorDash sales, before tax')} (${dds.length})</dt><dd>${money(gross)}</dd><dt class="cut">${p('DoorDash takes')} ${ddPct()}%</dt><dd class="cut">${gross ? ddAbout() + neg(gross - keep) : money(0)}</dd></dl>
+      <div class="ddcut" role="group" aria-label="${p('DoorDash takes')}"><span>${p('DoorDash takes')}</span>${DD_CUTS.map(v => `<button data-act="ddcut" data-v="${v}" aria-pressed="${S.ddPct === v}">${v}%</button>`).join('')}</div></div></div>
+    <p class="note">${S.ddPct ? '' : p('25% is a guess until you tap your real one.') + ' '}${p('DoorDash pays this on its own, so it is not part of the deposits from Square.')}</p></div>`;
+}
 function renderSales() {
   const isToday = S.salesDay === today();
   const all = (isToday ? orders : (S.salesOther || [])).filter(o => o.status !== 'void' && o.status !== 'paying');
   const list = all.filter(o => o.pay !== 'unpaid' && o.pay !== 'doordash'), dds = all.filter(o => o.pay === 'doordash'), open = all.filter(o => o.pay === 'unpaid');
   const sum = f => list.reduce((a, o) => a + f(o), 0);
-  const net = sum(o => o.sub), n = list.filter(toCook).length, tips = sum(o => o.tip || 0), tax = sum(o => o.tax);
+  const store = sum(o => o.sub), ddNet = dds.reduce((a, o) => a + ddKeep(o), 0), net = store + ddNet, n = list.filter(toCook).length + dds.length, tips = sum(o => o.tip || 0), tax = sum(o => o.tax);
   const byPay = [['Card (in store)', 'card'], ['Cash', 'cash'], ['Online', 'online']].map(([l, k]) => [p(l), list.reduce((a, o) => a + (o.pay === k ? o.total - (o.cashPart || 0) : 0) + (k === 'cash' ? o.cashPart || 0 : 0), 0), list.filter(o => o.pay === k || (k === 'cash' && o.cashPart)).length]);
   const gUsed = list.filter(o => o.gift), free = list.filter(o => o.pay === 'free'), gSold = list.reduce((a, o) => a + (o.giftSold || 0), 0);
   if (gUsed.length) byPay.push([p('Gift certificate'), sum(o => o.gift || 0), gUsed.length]);
@@ -2802,19 +2820,19 @@ function renderSales() {
   if (adjRows.length > 1) adjRows.push([p('All discounts'), adjRows.reduce((a, x) => a + x[1], 0), neg(Object.values(adj).reduce((a, x) => a + x.r, 0))]);
   if (gSold) adjRows.push([p('Gift certificates sold (not in sales)'), list.reduce((a, o) => a + o.lines.reduce((b, l) => b + (l.gift ? l.qty : 0), 0), 0), money(gSold)]);
   if (gUsed.length) adjRows.push([p('Gift certificates redeemed'), gUsed.length, money(sum(o => o.gift || 0))]);
-  if (dds.length) byPay.push([p('DoorDash (not in totals)'), dds.reduce((a, o) => a + o.total, 0), dds.length]);
+  if (dds.length) byPay.push([p('DoorDash, after its cut'), ddNet, dds.length]);
   if (open.length) byPay.push([p('Not paid yet'), open.reduce((a, o) => a + o.total, 0), open.length]);
   const maxPay = Math.max(1, ...byPay.map(x => x[1]));
   const im = {};
   list.forEach(o => o.lines.filter(l => !l.gift).forEach(l => { const x = im[l.name] || (im[l.name] = {q: 0, r: 0}); x.q += l.qty; x.r += l.total; }));
   const top = Object.entries(im).sort((a, b) => b[1].q - a[1].q).slice(0, 8);
   const maxQ = Math.max(1, ...top.map(x => x[1].q));
-  const hrs = []; for (let h = 8; h < 20; h++) hrs.push([h, list.filter(o => new Date(o.at).getHours() === h).reduce((a, o) => a + o.sub, 0)]);
+  const hrs = []; for (let h = 8; h < 20; h++) hrs.push([h, list.filter(o => new Date(o.at).getHours() === h).reduce((a, o) => a + o.sub, 0) + dds.filter(o => new Date(o.at).getHours() === h).reduce((a, o) => a + ddKeep(o), 0)]);
   const maxH = Math.max(1, ...hrs.map(x => x[1]));
   const when = isToday ? p('today') : p('on') + ' ' + new Date(S.salesDay + 'T12:00').toLocaleDateString(SL === 'es' ? 'es' : [], {month: 'short', day: 'numeric'});
   const rows = [...all].sort((a, b) => b.at - a.at).map(o => `<tr data-act="sview" data-id="${esc(o.id)}"><td>#${o.num}</td><td>${tfmt(o.at)}</td><td>${p(srcName(o))}</td><td>${esc(o.name)}</td><td>${o.lines.reduce((a, l) => a + l.qty, 0)}</td><td>${money(o.total + (o.gift || 0))}</td><td>${o.cashPart ? p('Cash + card') : p({online: 'Online', card: 'Card', cash: 'Cash', doordash: 'DoorDash', unpaid: 'Not paid', gift: 'Gift certificate', free: 'No charge'}[o.pay])}${o.gift && o.pay !== 'gift' ? ' + ' + p('Gift certificate') : ''}</td><td>${p(ST_NAME[o.status])}</td><td><div class="rowb"><button class="btn pri sm" data-act="sview" data-id="${esc(o.id)}" aria-label="${p('View receipt')} #${o.num}">${p('View')}</button><button class="btn ghost sm" data-act="sprint" data-id="${esc(o.id)}" aria-label="${p('Print ticket')} #${o.num}">${p('Print')}</button></div></td></tr>`).join('');
   $('#sales').innerHTML = `
-    <div class="sh"><div><h1 class="dsp">${n ? money(net) + ' ' + p('in sales') + ' ' + when : p('No sales yet') + ' ' + when}</h1>${list.length ? `<p class="smath">${p('Before tax and tips.')} <span>${money(net)}</span> + <span>${money(tax)} ${p('tax')}</span> + <span>${money(tips)} ${p('tips')}</span>${gSold ? ` + <span>${money(gSold)} ${p('certificates sold')}</span>` : ''} = <b>${money(net + tax + tips + gSold)} ${p('collected')}</b></p>` : ''}</div>
+    <div class="sh"><div><h1 class="dsp">${n ? (ddNet ? ddAbout() : '') + money(net) + ' ' + p('in sales') + ' ' + when : p('No sales yet') + ' ' + when}</h1>${n ? `<p class="smath">${p('Before tax and tips.')} <span>${money(store)}${ddNet ? ' ' + p('store and online') : ''}</span>${ddNet ? ` + <span>${ddAbout()}${money(ddNet)} ${p('DoorDash, after its cut')}</span>` : ''} + <span>${money(tax)} ${p('tax')}</span> + <span>${money(tips)} ${p('tips')}</span>${gSold ? ` + <span>${money(gSold)} ${p('certificates sold')}</span>` : ''} = <b>${ddNet ? ddAbout() : ''}${money(net + tax + tips + gSold)} ${p('collected')}</b></p>` : ''}</div>
       <div class="sday"><div><label class="l" for="sDay" style="margin-top:0">${p('Day')}</label><input class="f" type="date" id="sDay" value="${S.salesDay}" max="${today()}"></div><button class="btn ghost" id="sExport" data-act="sexport">${p('Download month')}</button></div></div>
     <div class="kpis">
       <div class="kpi hi"><b>${n}</b><span>${p('Orders')}</span></div>
@@ -2822,7 +2840,8 @@ function renderSales() {
       <div class="kpi"><b>${money(tips)}</b><span>${p('Tips')}</span></div>
       <div class="kpi"><b>${money(tax)}</b><span>${p('Sales tax collected')}</span></div>
     </div>
-    <div id="depBox">${depHTML(sum(o => o.pay === 'cash' ? o.total : o.cashPart || 0), list)}</div>
+    <div id="ddBox">${ddHTML(dds)}</div>
+    <div id="depBox">${depHTML(sum(o => o.pay === 'cash' ? o.total : o.cashPart || 0), [...list, ...dds])}</div>
     <div id="perBox">${perHTML(list)}</div>
     <div class="two">
       <div class="panel"><h3>${p('How people paid')}</h3>${byPay.map(([l, v, c]) => `<div class="bar"><span>${l} <span class="mut">(${c})</span></span><i class="${l === p('Online') ? 's' : ''}" style="width:${v / maxPay * 100}%"></i><b>${money(v)}</b></div>`).join('')}</div>
@@ -2843,7 +2862,8 @@ function cardTax(list) {
   return {tax, paid, tips};
 }
 // Everything taxed that was paid here that day: cards, cash and gift certificates. DoorDash and unpaid orders are left out.
-const dayTax = list => { const l = list.filter(o => !/^(unpaid|doordash)$/.test(o.pay) && o.status !== 'void' && o.status !== 'paying'); return {...cardTax(l), all: l.reduce((a, o) => a + (o.tax || 0), 0), cash: l.reduce((a, o) => a + (o.pay === 'cash' ? o.total : o.cashPart || 0), 0)}; };
+const dayTax = list => { const l = list.filter(o => !/^(unpaid|doordash)$/.test(o.pay) && o.status !== 'void' && o.status !== 'paying'); return {...cardTax(l), all: l.reduce((a, o) => a + (o.tax || 0), 0), cash: l.reduce((a, o) => a + (o.pay === 'cash' ? o.total : o.cashPart || 0), 0), dd: ddList(list).map(o => o.sub)}; };
+const ddSum = t => ((t && t.dd) || []).reduce((a, sub) => a + ddKeep({sub}), 0);
 const dayAdd = (d, n) => { const t = new Date(d + 'T12:00'); t.setDate(t.getDate() + n); return t.toLocaleDateString('en-CA'); };
 // tax per day from this POS. Past days are read from the database once every half hour; today comes from the live orders
 async function taxDays(first, last) {
@@ -2892,16 +2912,16 @@ function perHTML(list) {
   const sh = d => new Date(d + 'T12:00').toLocaleDateString(SL === 'es' ? 'es' : 'en-US', {month: 'short', day: 'numeric'}), amt = v => v < 0 ? neg(-v) : money(v), row = (a, b, k = '') => `<dt class="${k}">${p(a)}</dt><dd class="${k}">${b}</dd>`;
   const {tax, days, sent} = x.data; let star = false;
   const cards = P.map(q => {
-    let owed = 0, cash = 0, net = 0, cardsIn = 0, fee = 0, est = 0, ref = 0, off = false;
+    let owed = 0, cash = 0, net = 0, cardsIn = 0, fee = 0, est = 0, ref = 0, dd = 0, off = false;
     for (let k = q.a; k <= q.to; k = dayAdd(k, 1)) {
       const t = k === today() ? dayTax(orders) : tax[k] || dayTax([]), d = days[k] || {cards: 0, fee: 0, refunds: 0, net: 0, est: 0}, sq = d.tax || 0, sqc = d.taxCash || 0;
-      owed += t.all + sq + sqc; cash += t.all - t.tax + sqc; net += d.net - t.tax - sq; cardsIn += d.cards; fee += d.fee; est += d.est; ref += d.refunds;
+      owed += t.all + sq + sqc; cash += t.all - t.tax + sqc; net += d.net - t.tax - sq; cardsIn += d.cards; fee += d.fee; est += d.est; ref += d.refunds; dd += ddSum(t);
       if (d.tax === undefined && Math.min(d.cards, d.cards - d.refunds) - t.paid > 0) off = true;
     }
     star = star || off;
     const out = sent ? sent.filter(v => v.day >= q.a && v.day <= q.b).reduce((a, v) => a + v.amt, 0) : null;
     return `<div class="per"><h4>${p(q.name)} <span class="mut">${sh(q.a)} - ${sh(q.b)}</span></h4><div class="pern"><small>${p('Taxes owed')}</small><b>${off && !owed ? '?' : money(owed)}${off ? '*' : ''}</b></div>
-      <dl class="rcinfo">${cash ? row('Of that, from cash sales', money(cash), 'sub') : ''}${row('Card payments', money(cardsIn))}${row('Square takes', (est ? '≈ ' : '') + neg(fee), 'cut')}${ref ? row('Refunds', neg(ref), 'cut') : ''}${row('Net sales', `<b>${est ? '≈ ' : ''}${amt(net)}${off ? '*' : ''}</b>`)}${row('Paid out', out == null ? '-' : amt(out), 'pout')}</dl></div>`;
+      <dl class="rcinfo">${cash ? row('Of that, from cash sales', money(cash), 'sub') : ''}${row('Card payments', money(cardsIn))}${row('Square takes', (est ? '≈ ' : '') + neg(fee), 'cut')}${ref ? row('Refunds', neg(ref), 'cut') : ''}${row('Net sales', `<b>${est ? '≈ ' : ''}${amt(net)}${off ? '*' : ''}</b>`)}${row('Paid out', out == null ? '-' : amt(out), 'pout')}${row('DoorDash, after its cut', (dd ? ddAbout() : '') + money(dd), 'ddr')}</dl></div>`;
   }).join('');
   return `<div class="panel dep">${top}<div class="pers">${cards}</div><p class="note">${p('Weeks run Monday to Sunday. Paid out is what Square sent, with tax and tips in it. The last sales always go in the next deposit.')}${star ? ' ' + p('* Some card sales then were not rung up on this POS, so their tax is missing here.') : ''}</p></div>`;
 }
@@ -2928,17 +2948,17 @@ function depHTML(cash, list) {
   // off = card money Square has that this POS did not ring up: its tax is unknown, so it is still inside the number
   const calc = (k, x) => { const m = k === day ? mine : (c.wk || {})[k] || dayTax([]); const t = m.tax + (x.tax || 0); const off = x.tax === undefined && Math.min(x.cards, x.cards - x.refunds) - m.paid > 0 ? x.cards - m.paid : 0;
     // tips: ours, plus the ones on sales rung up in Square itself
-    return {tax: t, net: x.net - t, off, cash: m.cash, tips: x.tipsSq !== undefined ? m.tips + x.tipsSq : m.paid ? m.tips : x.tips || 0}; };
+    return {tax: t, net: x.net - t, off, cash: m.cash, dd: ddSum(m), tips: x.tipsSq !== undefined ? m.tips + x.tipsSq : m.paid ? m.tips : x.tips || 0}; };
   const d = c.r.days[day], me = calc(day, d), about = d.est ? '≈ ' : '', days = Object.entries(c.r.days).reverse().map(([k, x]) => [k, x, calc(k, x)]);
-  const line = (n, x, y, k) => `<tr class="${k}"><td>${n}</td><td data-l="${p('Cards')}">${money(x.cards)}</td><td data-l="${p('Tips')}">${money(y.tips)}</td><td data-l="${p('Taxes')}">${y.off && !y.tax ? '?*' : (y.tax ? neg(y.tax) : money(0)) + (y.off ? '*' : '')}</td><td data-l="Square">${x.est ? '≈ ' : ''}${x.fee ? neg(x.fee) : money(0)}</td><td data-l="${p('Refunds')}">${x.refunds ? neg(x.refunds) : money(0)}</td><td class="nt" data-l="${p('Net sales')}">${x.est ? '≈ ' : ''}${amt(y.net)}</td><td class="dp" data-l="${p('Total deposit')}">${x.est ? '≈ ' : ''}${amt(x.net)}</td><td data-l="${p('Cash')}">${money(y.cash)}</td></tr>`;
+  const line = (n, x, y, k) => `<tr class="${k}"><td>${n}</td><td data-l="${p('Cards')}">${money(x.cards)}</td><td data-l="${p('Tips')}">${money(y.tips)}</td><td data-l="${p('Taxes')}">${y.off && !y.tax ? '?*' : (y.tax ? neg(y.tax) : money(0)) + (y.off ? '*' : '')}</td><td data-l="Square">${x.est ? '≈ ' : ''}${x.fee ? neg(x.fee) : money(0)}</td><td data-l="${p('Refunds')}">${x.refunds ? neg(x.refunds) : money(0)}</td><td class="nt" data-l="${p('Net sales')}">${x.est ? '≈ ' : ''}${amt(y.net)}</td><td class="dp" data-l="${p('Total deposit')}">${x.est ? '≈ ' : ''}${amt(x.net)}</td><td data-l="${p('Cash')}">${money(y.cash)}</td><td class="ddc" data-l="DoorDash">${y.dd ? ddAbout() : ''}${money(y.dd)}</td></tr>`;
   const add = f => days.reduce((a, v) => a + (f(v) || 0), 0), wk = days.map(([k, x, y]) => line(wd(k), x, y, k === day ? 'on' : '')).join('') +
-    line(p('Total'), {cards: add(v => v[1].cards), fee: add(v => v[1].fee), refunds: add(v => v[1].refunds), net: add(v => v[1].net), est: add(v => v[1].est)}, {tips: add(v => v[2].tips), tax: add(v => v[2].tax), off: add(v => v[2].off), net: add(v => v[2].net), cash: add(v => v[2].cash)}, 'sum');
+    line(p('Total'), {cards: add(v => v[1].cards), fee: add(v => v[1].fee), refunds: add(v => v[1].refunds), net: add(v => v[1].net), est: add(v => v[1].est)}, {tips: add(v => v[2].tips), tax: add(v => v[2].tax), off: add(v => v[2].off), net: add(v => v[2].net), cash: add(v => v[2].cash), dd: add(v => v[2].dd)}, 'sum');
   return `<div class="panel dep">${top}<div class="depg">
     <div><div class="dep2"><div><div class="depn">${about}${amt(me.net)}</div><p class="mut">${p('Ours to keep from cards on')} ${wd(day)}</p></div><div class="tot2"><div class="depn">${about}${amt(d.net)}</div><p class="mut">${p('Total deposit, with tax')}</p></div></div>
       <dl class="rcinfo">${row(p('Card payments') + ` (${d.n})`, money(d.cards))}${row(p('Square takes'), about + neg(d.fee), 'cut')}${row(p('Taxes take'), neg(me.tax) + (me.off ? '*' : ''), 'cut')}${d.refunds ? row(p('Refunds'), neg(d.refunds), 'cut') : ''}${row(p('Cash taken (stays in the drawer)'), money(cash))}</dl>
       <p class="note">${mine.tips ? p('Includes tips:') + ' ' + money(mine.tips) + '. ' : ''}${p('The tax still lands in the bank with the deposit, so set it aside. DoorDash pays you on its own, so it is not in here.')}${d.est ? ' ' + p('≈ means Square has not posted some fees yet.') : ''}</p></div>
     <div>${c.r.sent && c.r.sent.length ? `<h4>${p('Deposits Square sent')}</h4><dl class="rcinfo">${c.r.sent.slice(0, 5).map(x => row(wd(x.day) + (x.arrives ? ` <span class="mut">· ${p('arrives')} ${wd(x.arrives)}</span>` : ''), money(x.amt))).join('')}</dl><p class="note">${p('Square closes each deposit before the day ends, so evening sales go in the next one.')}</p>` : ''}</div></div>
-    <h4 style="margin-top:14px">${p('Last 7 days')}</h4><div class="scroll"><table class="dept"><thead><tr><th></th>${['Cards', 'Tips', 'Taxes', 'Square takes', 'Refunds', 'Net sales', 'Total deposit', 'Cash'].map(x => `<th>${p(x)}</th>`).join('')}</tr></thead><tbody>${wk}</tbody></table></div>
+    <h4 style="margin-top:14px">${p('Last 7 days')}</h4><div class="scroll"><table class="dept"><thead><tr><th></th>${['Cards', 'Tips', 'Taxes', 'Square takes', 'Refunds', 'Net sales', 'Total deposit', 'Cash', 'DoorDash'].map(x => `<th>${p(x)}</th>`).join('')}</tr></thead><tbody>${wk}</tbody></table></div>
     ${days.some(x => x[2].off) ? `<p class="note" style="margin-top:0">${p('* Some card sales that day were not rung up on this POS, so their tax is still in the net.')}</p>` : ''}</div>`;
 }
 const payName = o => (o.gift ? p('Gift certificate') + ' ' + money(o.gift) + (o.pay === 'gift' ? '' : ' + ') : '') + (o.pay === 'gift' ? '' : payName1(o));
@@ -3852,6 +3872,7 @@ document.addEventListener('click', e => {
   else if (a === 'edcancel') editEnd();
   else if (a === 'holdprint') { const o = orders.find(x => x.id === S.holdId); $('#holdDlg').close(); if (o) printTicket(o); }
   else if (a === 'sexport') exportMonth();
+  else if (a === 'ddcut') ddSetCut(+ds.v);
   else if (a === 'sndpick') { renderSnd(); $('#sndDlg').showModal(); }
   else if (a === 'sndplay') playSound(ds.s);
   else if (a === 'sndset') { try { localStorage.setItem('sabor-sound', ds.s); } catch {} playSound(ds.s); prepSound(); renderSnd(); }
