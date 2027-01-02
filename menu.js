@@ -34,7 +34,7 @@
     cook: { label: 'Cookie flavor', n: 1, opts: [['Red Velvet', 0], ['Triple Chocolate', 0], ['Peanut', 0], ['Choco Chip', 0], ['Oatmeal', 0], ['Marshmallow', 0]] },
     // Drinks: same choices and upcharges as the Square menu.
     sd:   { label: 'Soft drink', n: 1, opts: [...soft, ['Glass Coke instead', GLASS_UP, 'g'], ['Glass Dr Pepper instead', GLASS_UP, 'g'], ...glassPop, ['Glass Fanta instead', GLASS_UP, 'g'], ...shakes, ...cocos] },   // combos
-    kidd: { label: 'Kids drink', n: 1, opts: [...soft.slice(0, 6), ['Hi-C juice box', 0], ['Orange juice', 200]] },   // included with every kids meal
+    kidd: { label: 'Kids drink', n: 1, opts: [...soft.slice(0, 6), ['Hi-C juice box', 0], ['Orange juice', 200], ...shakes, ...cocos] },   // included with every kids meal
     sdp:  { label: 'Soft drink', n: 1, opts: soft },   // a soft drink on its own
     sd16: { label: 'Drink (16 oz)', n: 1, opts: [['Coke', 0], ['Diet Coke', 0], ['Sprite', 0], ['Blue Powerade', 0], ['Lemonade', 0], ['Dr Pepper', 0], ['Glass Coke instead', GLASS_UP, 'g'], ['Glass Dr Pepper instead', GLASS_UP, 'g'], ['Glass Fanta instead', GLASS_UP, 'g'], ['Horchata instead', 350], ['Cebada instead', 350], ...glassPop, ...shakes, ...cocos] },
     // onion rings in place of the side that comes with a combo
